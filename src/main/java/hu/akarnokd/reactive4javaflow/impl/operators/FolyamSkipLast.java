@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
-
 import java.util.ArrayDeque;
 import java.util.concurrent.Flow;
 
@@ -35,11 +33,7 @@ public final class FolyamSkipLast<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new SkipLastConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, n));
-        } else {
-            source.subscribe(new SkipLastSubscriber<>(s, n));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class SkipLastSubscriber<T> implements FolyamSubscriber<T>, Flow.Subscription {
@@ -60,40 +54,32 @@ public final class FolyamSkipLast<T> extends Folyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            actual.onSubscribe(this);
-            subscription.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            ArrayDeque<T> q = this.queue;
-            if (q.size() == n) {
-                actual.onNext(q.poll());
-            }
-            q.offer(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            queue.clear();
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            queue.clear();
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -115,51 +101,37 @@ public final class FolyamSkipLast<T> extends Folyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            actual.onSubscribe(this);
-            subscription.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            ArrayDeque<T> q = this.queue;
-            if (q.size() == n) {
-                actual.onNext(q.poll());
-            }
-            q.offer(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            ArrayDeque<T> q = this.queue;
-            boolean b = true;
-            if (q.size() == n) {
-                b = actual.tryOnNext(q.poll());
-            }
-            q.offer(item);
-            return b;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            queue.clear();
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            queue.clear();
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

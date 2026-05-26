@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -30,10 +29,6 @@ public final class EsetlegOnTerminateDetach<T> extends Esetleg<T> {
     @Override
     @SuppressWarnings("unchecked")
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new FolyamOnTerminateDetach.OnTerminateDetachConditionalSubscriber<>((ConditionalSubscriber<? super T>)s));
-        } else {
-            source.subscribe(new FolyamOnTerminateDetach.OnTerminateDetachSubscriber<>(s));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

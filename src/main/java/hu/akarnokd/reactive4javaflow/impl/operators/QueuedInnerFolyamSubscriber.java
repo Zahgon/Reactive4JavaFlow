@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.FolyamSubscriber;
 import hu.akarnokd.reactive4javaflow.fused.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.*;
-
 import java.lang.invoke.*;
 import java.util.concurrent.Flow;
 import java.util.concurrent.atomic.AtomicReference;
@@ -36,9 +34,11 @@ public final class QueuedInnerFolyamSubscriber<T> extends AtomicReference<Flow.S
     final int limit;
 
     boolean done;
+
     static final VarHandle DONE = VH.find(MethodHandles.lookup(), QueuedInnerFolyamSubscriber.class, "done", Boolean.TYPE);
 
     FusedQueue<T> queue;
+
     static final VarHandle QUEUE = VH.find(MethodHandles.lookup(), QueuedInnerFolyamSubscriber.class, "queue", FusedQueue.class);
 
     int consumed;
@@ -54,88 +54,45 @@ public final class QueuedInnerFolyamSubscriber<T> extends AtomicReference<Flow.S
 
     @Override
     public void onSubscribe(Flow.Subscription subscription) {
-        if (SubscriptionHelper.replace(this, subscription)) {
-            if (subscription instanceof FusedSubscription) {
-                FusedSubscription fs = (FusedSubscription) subscription;
-                int m = fs.requestFusion(FusedSubscription.ANY | FusedSubscription.BOUNDARY);
-                if (m == FusedSubscription.SYNC) {
-                    QUEUE.setRelease(this, fs);
-                    DONE.setRelease(this, true);
-                    parent.drain();
-                    return;
-                }
-                if (m == FusedSubscription.ASYNC) {
-                    allowRequest = true;
-                    QUEUE.setRelease(this, fs);
-                    subscription.request(prefetch);
-                    return;
-                }
-            }
-
-            allowRequest = true;
-            int pf = prefetch;
-            if (pf == 1) {
-                QUEUE.setRelease(this, new SpscOneQueue<>());
-            } else {
-                QUEUE.setRelease(this, new SpscArrayQueue<>(pf));
-            }
-            subscription.request(pf);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T item) {
-        if (item != null) {
-            queue.offer(item);
-        }
-        parent.drain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable throwable) {
-        setPlain(SubscriptionHelper.CANCELLED);
-        parent.innerError(this, index, throwable);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        setPlain(SubscriptionHelper.CANCELLED);
-        DONE.setRelease(this, true);
-        parent.drain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void request() {
-        if (allowRequest) {
-            int c = consumed + 1;
-            if (c == limit) {
-                consumed = 0;
-                getPlain().request(c);
-            } else {
-                consumed = c;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void cancel() {
-        SubscriptionHelper.cancel(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void clear() {
-        FusedQueue<T> q = getQueue();
-        if (q != null) {
-            q.clear();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public FusedQueue<T> getQueue() {
-        return (FusedQueue<T>)QUEUE.getAcquire(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isDone() {
-        return (boolean)DONE.getAcquire(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setDone() {
-        DONE.setRelease(this, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

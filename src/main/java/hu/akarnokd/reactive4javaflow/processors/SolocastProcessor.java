@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.processors;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.FusedSubscription;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.SpscLinkedArrayQueue;
-
 import java.lang.invoke.*;
 import java.util.Objects;
 import java.util.concurrent.Flow;
@@ -30,25 +28,33 @@ public final class SolocastProcessor<T> extends FolyamProcessor<T> {
     final SpscLinkedArrayQueue<T> queue;
 
     long requested;
+
     static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), SolocastProcessor.class, "requested", Long.TYPE);
 
     int wip;
+
     static final VarHandle WIP = VH.find(MethodHandles.lookup(), SolocastProcessor.class, "wip", Integer.TYPE);
 
     boolean done;
+
     static final VarHandle DONE = VH.find(MethodHandles.lookup(), SolocastProcessor.class, "done", Boolean.TYPE);
+
     Throwable error;
 
     FolyamSubscriber<? super T> actual;
+
     static final VarHandle ACTUAL = VH.find(MethodHandles.lookup(), SolocastProcessor.class, "actual", FolyamSubscriber.class);
 
     boolean once;
+
     static final VarHandle ONCE = VH.find(MethodHandles.lookup(), SolocastProcessor.class, "once", Boolean.TYPE);
 
     boolean cancelled;
+
     static final VarHandle CANCELLED = VH.find(MethodHandles.lookup(), SolocastProcessor.class, "cancelled", Boolean.TYPE);
 
     Runnable onTerminate;
+
     static final VarHandle ON_TERMINATE = VH.find(MethodHandles.lookup(), SolocastProcessor.class, "onTerminate", Runnable.class);
 
     boolean outputFused;
@@ -70,221 +76,72 @@ public final class SolocastProcessor<T> extends FolyamProcessor<T> {
 
     @Override
     public boolean hasThrowable() {
-        return (boolean)DONE.getAcquire(this) && error != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Throwable getThrowable() {
-        return (boolean)DONE.getAcquire(this) ? error : null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasComplete() {
-        return (boolean)DONE.getAcquire(this) && error == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasSubscribers() {
-        return ACTUAL.getAcquire(this) != null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if ((boolean)ONCE.compareAndSet(this, false, true)) {
-            SolocastSubscription<T> parent = new SolocastSubscription<>(this);
-            s.onSubscribe(parent);
-            if (ACTUAL.compareAndSet(this, null, s)) {
-                if ((boolean)CANCELLED.getAcquire(this)) {
-                    actual = null;
-                } else {
-                    drain();
-                }
-            }
-        } else {
-            EmptySubscription.error(s, new IllegalStateException("SolocastProcessor allows only one Flow.Subscriber over its lifetime."));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void terminate() {
-        Runnable r = (Runnable)ON_TERMINATE.getAcquire(this);
-        if (r != null) {
-            r = (Runnable)ON_TERMINATE.getAndSet(this, null);
-            if (r != null) {
-                r.run();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Flow.Subscription subscription) {
-        if (!done && !(boolean)CANCELLED.getAcquire(this)) {
-            subscription.request(Long.MAX_VALUE);
-        } else {
-            subscription.cancel();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T item) {
-        Objects.requireNonNull(item, "item == null");
-        if (!done && !(boolean)CANCELLED.getAcquire(this)) {
-            queue.offer(item);
-            drain();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable throwable) {
-        Objects.requireNonNull(throwable, "throwable == null");
-        if (!done && !(boolean)CANCELLED.getAcquire(this)) {
-            error = throwable;
-            DONE.setRelease(this, true);
-            drain();
-        } else {
-            FolyamPlugins.onError(throwable);
-        }
-        terminate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (!done && !(boolean)CANCELLED.getAcquire(this)) {
-            DONE.setRelease(this, true);
-            drain();
-        }
-        terminate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     void drain() {
-        if ((int)WIP.getAndAdd(this, 1) == 0) {
-            FolyamSubscriber<? super T> a = (FolyamSubscriber<? super T>)ACTUAL.getAcquire(this);
-            int missed = 1;
-            for (;;) {
-                if (a != null) {
-                    if (outputFused) {
-                        drainFused(a);
-                    } else {
-                        drainNormal(a);
-                    }
-                    return;
-                }
-                missed = (int)WIP.getAndAdd(this, -missed) - missed;
-                if (missed == 0) {
-                    break;
-                }
-                a = (FolyamSubscriber<? super T>)ACTUAL.getAcquire(this);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void drainNormal(FolyamSubscriber<? super T> a) {
-        int missed = 1;
-        long e = emitted;
-        SpscLinkedArrayQueue<T> q = queue;
-        for (;;) {
-                long r = (long)REQUESTED.getAcquire(this);
-
-                while (e != r) {
-                    if ((boolean)CANCELLED.getAcquire(this)) {
-                        actual = null;
-                        q.clear();
-                        return;
-                    }
-
-                    boolean d = (boolean)DONE.getAcquire(this);
-                    T v = q.poll();
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        actual = null;
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    a.onNext(v);
-                    e++;
-                }
-
-                if (e == r) {
-                    if ((boolean)CANCELLED.getAcquire(this)) {
-                        q.clear();
-                        actual = null;
-                        return;
-                    }
-                    if ((boolean)DONE.getAcquire(this) && q.isEmpty()) {
-                        actual = null;
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        return;
-                    }
-                }
-
-            emitted = e;
-            missed = (int)WIP.getAndAdd(this, -missed) - missed;
-            if (missed == 0) {
-                break;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void drainFused(FolyamSubscriber<? super T> a) {
-        int missed = 1;
-        SpscLinkedArrayQueue<T> q = queue;
-        for (;;) {
-                if ((boolean)CANCELLED.getAcquire(this)) {
-                    actual = null;
-                    q.clear();
-                    return;
-                }
-
-                boolean d = (boolean)DONE.getAcquire(this);
-                if (!q.isEmpty()) {
-                    a.onNext(null);
-                }
-                if (d) {
-                    actual = null;
-                    Throwable ex = error;
-                    if (ex == null) {
-                        a.onComplete();
-                    } else {
-                        a.onError(ex);
-                    }
-                    return;
-                }
-
-            missed = (int)WIP.getAndAdd(this, -missed) - missed;
-            if (missed == 0) {
-                break;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void request(long n) {
-        SubscriptionHelper.addRequested(this, REQUESTED, n);
-        drain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void cancel() {
-        CANCELLED.setRelease(this, true);
-        actual = null;
-        if ((int)WIP.getAndAdd(this, 1) == 0) {
-            queue.clear();
-        }
-        terminate();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class SolocastSubscription<T> implements FusedSubscription<T> {
@@ -300,37 +157,32 @@ public final class SolocastProcessor<T> extends FolyamProcessor<T> {
 
         @Override
         public int requestFusion(int mode) {
-            if ((mode & ASYNC) != 0) {
-                parent.outputFused = true;
-                return ASYNC;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public T poll() throws Throwable {
-            return queue.poll();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return queue.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            queue.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            parent.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            parent.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

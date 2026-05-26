@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.SubscriptionArbiter;
-
 import java.util.concurrent.Flow;
 
 public final class FolyamSwitchIfEmpty<T> extends Folyam<T> {
@@ -35,11 +33,7 @@ public final class FolyamSwitchIfEmpty<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new SwitchIfEmptyConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, other));
-        } else {
-            source.subscribe(new SwitchIfEmptySubscriber<>(s, other));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class SwitchIfEmptySubscriber<T> extends SubscriptionArbiter implements FolyamSubscriber<T> {
@@ -57,35 +51,22 @@ public final class FolyamSwitchIfEmpty<T> extends Folyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            arbiterReplace(subscription);
-            if (!once) {
-                actual.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            if (!once) {
-                once = true;
-            }
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (once) {
-                actual.onComplete();
-            } else {
-                once = true;
-                Flow.Publisher<? extends T> p = this.other;
-                other = null;
-                p.subscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -104,43 +85,27 @@ public final class FolyamSwitchIfEmpty<T> extends Folyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            arbiterReplace(subscription);
-            if (!once) {
-                actual.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            if (!once) {
-                once = true;
-            }
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            if (!once) {
-                once = true;
-            }
-            return actual.tryOnNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (once) {
-                actual.onComplete();
-            } else {
-                once = true;
-                Flow.Publisher<? extends T> p = this.other;
-                other = null;
-                p.subscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

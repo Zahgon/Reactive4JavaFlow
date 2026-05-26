@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.disposables;
 
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.util.OpenHashSet;
-
 import java.util.Objects;
 
 public final class CompositeAutoDisposable implements AutoDisposable {
@@ -28,7 +26,6 @@ public final class CompositeAutoDisposable implements AutoDisposable {
     OpenHashSet<AutoDisposable> set;
 
     public CompositeAutoDisposable() {
-
     }
 
     public CompositeAutoDisposable(AutoDisposable... disposables) {
@@ -52,111 +49,30 @@ public final class CompositeAutoDisposable implements AutoDisposable {
 
     @Override
     public void close() {
-        if (!closed) {
-            OpenHashSet<AutoDisposable> set = null;
-            synchronized (this) {
-                if (!closed) {
-                    set = this.set;
-                    this.set = null;
-                    closed = true;
-                }
-            }
-            if (set != null) {
-                Object[] entries = set.keys();
-                if (entries != null) {
-                    for (Object e : entries) {
-                        if (e != null) {
-                            ((AutoDisposable) e).close();
-                        }
-                    }
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isClosed() {
-        return closed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean add(AutoDisposable d) {
-        Objects.requireNonNull(d, "d == null");
-        if (!closed) {
-            synchronized (this) {
-                if (!closed) {
-                    OpenHashSet<AutoDisposable> set = this.set;
-                    if (set == null) {
-                        set = new OpenHashSet<>();
-                        this.set = set;
-                    }
-                    set.add(d);
-                    return true;
-                }
-            }
-        }
-        d.close();
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean remove(AutoDisposable d) {
-        Objects.requireNonNull(d, "d == null");
-        if (!closed) {
-            synchronized (this) {
-                if (!closed) {
-                    OpenHashSet<AutoDisposable> set = this.set;
-                    if (set == null || !set.remove(d)) {
-                        return false;
-                    }
-                }
-            }
-            d.close();
-            return true;
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean delete(AutoDisposable d) {
-        Objects.requireNonNull(d, "d == null");
-        boolean b = false;
-        if (!closed) {
-            synchronized (this) {
-                if (!closed) {
-                    OpenHashSet<AutoDisposable> set = this.set;
-                    b = set != null && set.remove(d);
-                }
-            }
-        }
-        return b;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void clear() {
-        if (!closed) {
-            OpenHashSet<AutoDisposable> set = null;
-            synchronized (this) {
-                if (!closed) {
-                    set = this.set;
-                    this.set = null;
-                }
-            }
-            if (set != null) {
-                Object[] entries = set.keys();
-                if (entries != null) {
-                    for (Object o : entries) {
-                        if (o != null) {
-                            ((AutoDisposable) o).close();
-                        }
-                    }
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public int size() {
-        int s = 0;
-        if (!closed) {
-            synchronized (this) {
-                s = set != null ? set.size() : 0;
-            }
-        }
-        return s;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

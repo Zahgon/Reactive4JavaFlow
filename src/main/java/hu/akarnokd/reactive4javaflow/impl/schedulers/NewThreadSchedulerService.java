@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.schedulers;
 
 import hu.akarnokd.reactive4javaflow.SchedulerService;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.lang.ref.Cleaner;
 import java.util.concurrent.*;
@@ -32,6 +30,7 @@ public final class NewThreadSchedulerService implements SchedulerService, Thread
     final boolean daemon;
 
     long index;
+
     static final VarHandle INDEX = VH.find(MethodHandles.lookup(), NewThreadSchedulerService.class, "index", Long.TYPE);
 
     public NewThreadSchedulerService(String namePrefix, int priority, boolean daemon) {
@@ -42,17 +41,12 @@ public final class NewThreadSchedulerService implements SchedulerService, Thread
 
     @Override
     public Worker worker() {
-        ScheduledExecutorService b = Executors.newScheduledThreadPool(1, this);
-        ((ScheduledThreadPoolExecutor)b).setRemoveOnCancelPolicy(true);
-        return new NewThreadWorker(b);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Thread newThread(Runnable r) {
-        Thread thread = new Thread(r, namePrefix + "-" + ((long)INDEX.getAndAdd(this, 1) + 1));
-        thread.setPriority(priority);
-        thread.setDaemon(daemon);
-        return thread;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class NewThreadWorker extends ScheduledExecutorServiceWorker {
@@ -60,6 +54,7 @@ public final class NewThreadSchedulerService implements SchedulerService, Thread
         final Cleaner.Cleanable cleanable;
 
         static final class CleanupNewThreadWorker implements Runnable {
+
             final ScheduledExecutorService exec;
 
             CleanupNewThreadWorker(ScheduledExecutorService exec) {
@@ -68,7 +63,7 @@ public final class NewThreadSchedulerService implements SchedulerService, Thread
 
             @Override
             public void run() {
-                exec.shutdownNow();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
@@ -79,8 +74,7 @@ public final class NewThreadSchedulerService implements SchedulerService, Thread
 
         @Override
         public void close() {
-            cleanable.clean();
-            super.close();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedConsumer;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.SubscriptionHelper;
-
 import java.util.concurrent.Flow;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -37,11 +35,7 @@ public final class FolyamOnBackpressureDrop<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new OnBackpressureDropConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, onDrop));
-        } else {
-            source.subscribe(new OnBackpressureDropSubscriber<>(s, onDrop));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractOnBackpressureDrop<T> extends AtomicLong implements FolyamSubscriber<T>, Flow.Subscription {
@@ -60,21 +54,19 @@ public final class FolyamOnBackpressureDrop<T> extends Folyam<T> {
 
         @Override
         public final void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            onStart();
-            subscription.request(Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void onStart();
 
         @Override
         public final void request(long n) {
-            SubscriptionHelper.addRequested(this, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -89,44 +81,22 @@ public final class FolyamOnBackpressureDrop<T> extends Folyam<T> {
 
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            long e = emitted;
-            long r = getAcquire();
-            if (e != r) {
-                actual.onNext(item);
-                emitted = e + 1;
-            } else {
-                try {
-                    onDrop.accept(item);
-                } catch (Throwable ex) {
-                    FolyamPlugins.handleFatal(ex);
-                    upstream.cancel();
-                    onError(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (done) {
-                FolyamPlugins.onError(throwable);
-                return;
-            }
-            done = true;
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -141,45 +111,22 @@ public final class FolyamOnBackpressureDrop<T> extends Folyam<T> {
 
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            long e = emitted;
-            long r = getAcquire();
-            if (e != r) {
-                if (actual.tryOnNext(item)) {
-                    emitted = e + 1;
-                }
-            } else {
-                try {
-                    onDrop.accept(item);
-                } catch (Throwable ex) {
-                    FolyamPlugins.handleFatal(ex);
-                    upstream.cancel();
-                    onError(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (done) {
-                FolyamPlugins.onError(throwable);
-                return;
-            }
-            done = true;
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

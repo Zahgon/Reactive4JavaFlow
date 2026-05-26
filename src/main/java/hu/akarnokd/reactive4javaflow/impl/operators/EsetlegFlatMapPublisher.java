@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.fused.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.Objects;
 import java.util.concurrent.Flow;
@@ -38,54 +36,11 @@ public final class EsetlegFlatMapPublisher<T, R> extends Folyam<R> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super R> s) {
-        if (!tryScalarXMap(source, s, mapper)) {
-            source.subscribe(new FlatMapPublisherSubscriber<>(s, mapper));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T, R> boolean tryScalarXMap(FolyamPublisher<T> source, FolyamSubscriber<? super R> s, CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper) {
-        if (source instanceof FusedDynamicSource) {
-            FusedDynamicSource<T> f = (FusedDynamicSource<T>) source;
-            Flow.Publisher<? extends R> e = null;
-
-            try {
-                T v = f.value();
-                if (v != null) {
-                    e = Objects.requireNonNull(mapper.apply(v), "The mapper returned a null Flow.Publisher");
-                }
-            } catch (Throwable ex) {
-                FolyamPlugins.handleFatal(ex);
-                EmptySubscription.error(s, ex);
-                return true;
-            }
-
-            if (e == null) {
-                EmptySubscription.complete(s);
-                return true;
-            }
-
-            if (e instanceof FusedDynamicSource) {
-                FusedDynamicSource<R> g = (FusedDynamicSource<R>) e;
-                R w;
-                try {
-                    w = g.value();
-                } catch (Throwable ex) {
-                    FolyamPlugins.handleFatal(ex);
-                    EmptySubscription.error(s, ex);
-                    return true;
-                }
-
-                if (w == null) {
-                    EmptySubscription.complete(s);
-                } else {
-                    s.onSubscribe(new FolyamJust.JustSubscription<>(s, w));
-                }
-            } else {
-                e.subscribe(s);
-            }
-            return true;
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class FlatMapPublisherSubscriber<T, R> implements FolyamSubscriber<T>, Flow.Subscription {
@@ -95,12 +50,15 @@ public final class EsetlegFlatMapPublisher<T, R> extends Folyam<R> {
         final CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper;
 
         Flow.Subscription upstream;
+
         static final VarHandle UPSTREAM = VH.find(MethodHandles.lookup(), FlatMapPublisherSubscriber.class, "upstream", Flow.Subscription.class);
 
         Flow.Subscription innerUpstream;
+
         static final VarHandle INNER_UPSTREAM = VH.find(MethodHandles.lookup(), FlatMapPublisherSubscriber.class, "innerUpstream", Flow.Subscription.class);
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), FlatMapPublisherSubscriber.class, "requested", long.class);
 
         boolean done;
@@ -112,76 +70,36 @@ public final class EsetlegFlatMapPublisher<T, R> extends Folyam<R> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            actual.onSubscribe(this);
-            subscription.request(Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            done = true;
-            Flow.Publisher<? extends R> p;
-
-            try {
-                p = Objects.requireNonNull(mapper.apply(item), "The mapper returned a null Flow.Publisher");
-            } catch (Throwable ex) {
-                FolyamPlugins.handleFatal(ex);
-                actual.onError(ex);
-                return;
-            }
-
-            if (p instanceof FusedDynamicSource) {
-                FusedDynamicSource<R> f = (FusedDynamicSource<R>) p;
-                R w;
-
-                try {
-                    w = f.value();
-                } catch (Throwable ex) {
-                    FolyamPlugins.handleFatal(ex);
-                    actual.onError(ex);
-                    return;
-                }
-
-                if (w == null) {
-                    actual.onComplete();
-                } else {
-                    innerOnSubscribe(new FolyamJust.JustSubscription<>(actual, w));
-                }
-            } else {
-                if (actual instanceof ConditionalSubscriber) {
-                    p.subscribe(new FlatMapPublisherInnerConditionalSubscriber((ConditionalSubscriber<? super R>)actual));
-                } else {
-                    p.subscribe(new FlatMapPublisherInnerSubscriber(actual));
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!done) {
-                done = true;
-                actual.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.deferredRequest(this, INNER_UPSTREAM, REQUESTED, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
-            SubscriptionHelper.cancel(this, INNER_UPSTREAM);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerOnSubscribe(Flow.Subscription s) {
-            SubscriptionHelper.deferredReplace(this, INNER_UPSTREAM, REQUESTED, s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class FlatMapPublisherInnerSubscriber implements FolyamSubscriber<R> {
@@ -194,22 +112,22 @@ public final class EsetlegFlatMapPublisher<T, R> extends Folyam<R> {
 
             @Override
             public void onSubscribe(Flow.Subscription subscription) {
-                innerOnSubscribe(subscription);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(R item) {
-                actual.onNext(item);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable throwable) {
-                actual.onError(throwable);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                actual.onComplete();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
@@ -223,27 +141,27 @@ public final class EsetlegFlatMapPublisher<T, R> extends Folyam<R> {
 
             @Override
             public void onSubscribe(Flow.Subscription subscription) {
-                innerOnSubscribe(subscription);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(R item) {
-                actual.onNext(item);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean tryOnNext(R item) {
-                return actual.tryOnNext(item);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable throwable) {
-                actual.onError(throwable);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                actual.onComplete();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

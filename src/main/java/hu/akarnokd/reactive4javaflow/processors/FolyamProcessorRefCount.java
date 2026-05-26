@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.processors;
 
 import hu.akarnokd.reactive4javaflow.FolyamSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.concurrent.Flow;
 
@@ -27,12 +25,15 @@ final class FolyamProcessorRefCount<T> extends FolyamProcessor<T> implements Ref
     final FolyamProcessor<T> actual;
 
     RefCountSubscriber<T>[] subscribers;
+
     static final VarHandle SUBSCRIBERS = VH.find(MethodHandles.lookup(), FolyamProcessorRefCount.class, "subscribers", RefCountSubscriber[].class);
 
     static final RefCountSubscriber[] EMPTY = new RefCountSubscriber[0];
+
     static final RefCountSubscriber[] TERMINATED = new RefCountSubscriber[0];
 
     Flow.Subscription upstream;
+
     static final VarHandle UPSTREAM = VH.find(MethodHandles.lookup(), FolyamProcessorRefCount.class, "upstream", Flow.Subscription.class);
 
     public FolyamProcessorRefCount(FolyamProcessor<T> actual) {
@@ -42,120 +43,58 @@ final class FolyamProcessorRefCount<T> extends FolyamProcessor<T> implements Ref
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        RefCountSubscriber<T> parent = new RefCountSubscriber<>(s, this);
-        if (add(parent)) {
-            actual.subscribe(parent);
-        } else {
-            Throwable ex = actual.getThrowable();
-            if (ex == null) {
-                EmptySubscription.complete(s);
-            } else {
-                EmptySubscription.error(s, ex);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasThrowable() {
-        return actual.hasThrowable();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Throwable getThrowable() {
-        return actual.getThrowable();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasComplete() {
-        return actual.hasComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasSubscribers() {
-        return actual.hasSubscribers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Flow.Subscription subscription) {
-        if (UPSTREAM.compareAndSet(this, null, subscription)) {
-            actual.onSubscribe(subscription);
-        } else {
-            subscription.cancel();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T item) {
-        actual.onNext(item);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable throwable) {
-        UPSTREAM.setRelease(this, SubscriptionHelper.CANCELLED);
-        actual.onError(throwable);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        UPSTREAM.setRelease(this, SubscriptionHelper.CANCELLED);
-        actual.onComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @SuppressWarnings("unchecked")
     public boolean add(RefCountSubscriber<T> ps) {
-        for (;;) {
-            RefCountSubscriber<T>[] a = (RefCountSubscriber<T>[]) SUBSCRIBERS.getAcquire(this);
-            if (a == TERMINATED) {
-                return false;
-            }
-            int n = a.length;
-            RefCountSubscriber<T>[] b = new RefCountSubscriber[n + 1];
-            System.arraycopy(a, 0, b, 0, n);
-            b[n] = ps;
-            if (SUBSCRIBERS.compareAndSet(this, a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     @SuppressWarnings("unchecked")
     public void remove(RefCountSubscriber<T> ps) {
-        for (;;) {
-            RefCountSubscriber<T>[] a = (RefCountSubscriber<T>[]) SUBSCRIBERS.getAcquire(this);
-            int n = a.length;
-            if (n == 0) {
-                break;
-            }
-
-            int j = -1;
-            for (int i = 0; i < n; i++) {
-                if (ps == a[i]) {
-                    j = i;
-                    break;
-                }
-            }
-
-            if (j < 0) {
-                break;
-            }
-
-            RefCountSubscriber<T>[] b;
-
-            if (n == 1) {
-                b = TERMINATED;
-            } else {
-                b = new RefCountSubscriber[n - 1];
-                System.arraycopy(a, 0, b, 0, j);
-                System.arraycopy(a, j + 1, b, j, n - j - 1);
-            }
-            if (SUBSCRIBERS.compareAndSet(this, a, b)) {
-                if (b == TERMINATED) {
-                    SubscriptionHelper.cancel(this, UPSTREAM);
-                }
-                break;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

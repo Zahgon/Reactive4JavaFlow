@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.impl.schedulers.TrampolineSchedulerService;
-
 import java.util.concurrent.TimeUnit;
 
 public final class EsetlegTimer extends Esetleg<Long> {
@@ -37,15 +35,6 @@ public final class EsetlegTimer extends Esetleg<Long> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super Long> s) {
-        FolyamTimer.TimerSubscription parent = new FolyamTimer.TimerSubscription(s);
-        s.onSubscribe(parent);
-        SchedulerService exec = executor;
-        if (exec instanceof TrampolineSchedulerService) {
-            SchedulerService.Worker w = exec.worker();
-            parent.setTask(w);
-            w.schedule(parent, delay, unit);
-        } else {
-            parent.setTask(exec.schedule(parent, delay, unit));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

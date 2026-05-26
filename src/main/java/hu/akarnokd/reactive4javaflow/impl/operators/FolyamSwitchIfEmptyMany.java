@@ -13,18 +13,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.lang.invoke.MethodHandles.Lookup;
 import java.util.*;
 import java.util.concurrent.Flow;
-
 import static java.lang.invoke.MethodHandles.lookup;
 
 public final class FolyamSwitchIfEmptyMany<T> extends Folyam<T> {
@@ -40,15 +37,7 @@ public final class FolyamSwitchIfEmptyMany<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            SwitchIfEmptyManyConditionalSubscriber<T> parent = new SwitchIfEmptyManyConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, others);
-            s.onSubscribe(parent);
-            parent.subscribeNext(source);
-        } else {
-            SwitchIfEmptyManySubscriber<T> parent = new SwitchIfEmptyManySubscriber<>(s, others);
-            s.onSubscribe(parent);
-            parent.subscribeNext(source);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class SwitchIfEmptyManySubscriber<T> extends SubscriptionArbiter implements FolyamSubscriber<T> {
@@ -62,6 +51,7 @@ public final class FolyamSwitchIfEmptyMany<T> extends Folyam<T> {
         boolean hasValue;
 
         int wip;
+
         static final VarHandle WIP = VH.find(MethodHandles.lookup(), SwitchIfEmptyManySubscriber.class, "wip", int.class);
 
         SwitchIfEmptyManySubscriber(FolyamSubscriber<? super T> actual, Iterable<? extends Flow.Publisher<? extends T>> others) {
@@ -71,71 +61,26 @@ public final class FolyamSwitchIfEmptyMany<T> extends Folyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            arbiterReplace(subscription);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            if (!hasValue) {
-                hasValue = true;
-            }
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (hasValue) {
-                actual.onComplete();
-            } else {
-                subscribeNext(null);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void subscribeNext(FolyamPublisher<T> source) {
-            if ((int)WIP.getAndAdd(this, 1) == 0) {
-                do {
-                    if (source != null) {
-                        source.subscribe(this);
-                        source = null;
-                    } else {
-                        Iterator<? extends Flow.Publisher<? extends T>> it = this.it;
-                        if (it == null) {
-                            try {
-                                it = Objects.requireNonNull(this.others.iterator(), "The iterable returned a null iterator");
-                                this.it = it;
-                            } catch (Throwable ex) {
-                                actual.onError(ex);
-                                return;
-                            }
-                        }
-
-                        Flow.Publisher<? extends T> p;
-
-                        try {
-                            if (!it.hasNext()) {
-                                p = null;
-                            } else {
-                                p = Objects.requireNonNull(it.next(), "The iterator returned a null Flow.Publisher");
-                            }
-                        } catch (Throwable ex) {
-                            this.it = null;
-                            actual.onError(ex);
-                            return;
-                        }
-
-                        if (p == null) {
-                            actual.onComplete();
-                        } else {
-                            p.subscribe(this);
-                        }
-                    }
-                } while ((int)WIP.getAndAdd(this, -1) - 1 != 0);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -150,6 +95,7 @@ public final class FolyamSwitchIfEmptyMany<T> extends Folyam<T> {
         boolean hasValue;
 
         int wip;
+
         static final VarHandle WIP = VH.find(MethodHandles.lookup(), SwitchIfEmptyManyConditionalSubscriber.class, "wip", int.class);
 
         SwitchIfEmptyManyConditionalSubscriber(ConditionalSubscriber<? super T> actual, Iterable<? extends Flow.Publisher<? extends T>> others) {
@@ -159,79 +105,31 @@ public final class FolyamSwitchIfEmptyMany<T> extends Folyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            arbiterReplace(subscription);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            if (!hasValue) {
-                hasValue = true;
-            }
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            if (!hasValue) {
-                hasValue = true;
-            }
-            return actual.tryOnNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (hasValue) {
-                actual.onComplete();
-            } else {
-                subscribeNext(null);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void subscribeNext(FolyamPublisher<T> source) {
-            if ((int)WIP.getAndAdd(this, 1) == 0) {
-                do {
-                    if (source != null) {
-                        source.subscribe(this);
-                        source = null;
-                    } else {
-                        Iterator<? extends Flow.Publisher<? extends T>> it = this.it;
-                        if (it == null) {
-                            try {
-                                it = Objects.requireNonNull(this.others.iterator(), "The iterable returned a null iterator");
-                                this.it = it;
-                            } catch (Throwable ex) {
-                                actual.onError(ex);
-                                return;
-                            }
-                        }
-
-                        Flow.Publisher<? extends T> p;
-
-                        try {
-                            if (!it.hasNext()) {
-                                p = null;
-                            } else {
-                                p = Objects.requireNonNull(it.next(), "The iterator returned a null Flow.Publisher");
-                            }
-                        } catch (Throwable ex) {
-                            this.it = null;
-                            actual.onError(ex);
-                            return;
-                        }
-
-                        if (p == null) {
-                            actual.onComplete();
-                        } else {
-                            p.subscribe(this);
-                        }
-                    }
-                } while ((int)WIP.getAndAdd(this, -1) - 1 != 0);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

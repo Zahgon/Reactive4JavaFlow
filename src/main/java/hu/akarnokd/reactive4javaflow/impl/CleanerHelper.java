@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl;
 
 import java.lang.ref.Cleaner;
@@ -36,6 +35,6 @@ public final class CleanerHelper {
     }
 
     public static Cleaner.Cleanable register(Object object, Runnable action) {
-        return cleaner.register(object, action);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

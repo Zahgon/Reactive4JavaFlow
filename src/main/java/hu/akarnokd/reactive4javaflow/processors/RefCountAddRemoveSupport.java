@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.processors;
 
 import hu.akarnokd.reactive4javaflow.FolyamSubscriber;
 import hu.akarnokd.reactive4javaflow.fused.FusedSubscription;
-
 import java.util.concurrent.Flow;
 
 interface RefCountAddRemoveSupport<T> {
@@ -44,62 +42,53 @@ interface RefCountAddRemoveSupport<T> {
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
-            parent.remove(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            FusedSubscription<T> fs = this.qs;
-            return fs != null ? fs.requestFusion(mode) : NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public T poll() throws Throwable {
-            return qs.poll();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return qs.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            qs.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            if (subscription instanceof FusedSubscription) {
-                qs = (FusedSubscription<T>)subscription;
-            }
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            actual.onError(throwable);
-            parent.remove(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            actual.onComplete();
-            parent.remove(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
-
 import java.util.concurrent.Flow;
 
 /**
@@ -37,10 +35,7 @@ public final class ParallelConcatMap<T, R> extends ParallelFolyam<R> {
 
     final boolean delayError;
 
-    public ParallelConcatMap(
-            ParallelFolyam<T> source,
-            CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper,
-                    int prefetch, boolean delayError) {
+    public ParallelConcatMap(ParallelFolyam<T> source, CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper, int prefetch, boolean delayError) {
         this.source = source;
         this.mapper = mapper;
         this.prefetch = prefetch;
@@ -49,20 +44,11 @@ public final class ParallelConcatMap<T, R> extends ParallelFolyam<R> {
 
     @Override
     public int parallelism() {
-        return source.parallelism();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void subscribeActual(FolyamSubscriber<? super R>[] subscribers) {
-        int n = subscribers.length;
-
-        @SuppressWarnings("unchecked")
-        final FolyamSubscriber<T>[] parents = new FolyamSubscriber[n];
-
-        for (int i = 0; i < n; i++) {
-            parents[i] = FolyamConcatMap.createSubscribe(subscribers[i], mapper, prefetch, delayError);
-        }
-
-        source.subscribe(parents);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

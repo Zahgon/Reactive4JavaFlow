@@ -18,14 +18,11 @@ package hu.akarnokd.reactive4javaflow;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedBiFunction;
 
 public enum ParallelFailureHandling implements CheckedBiFunction<Long, Throwable, ParallelFailureHandling> {
-    ERROR,
-    STOP,
-    RETRY,
-    SKIP
-    ;
+
+    ERROR, STOP, RETRY, SKIP;
 
     @Override
     public ParallelFailureHandling apply(Long aLong, Throwable throwable) throws Throwable {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

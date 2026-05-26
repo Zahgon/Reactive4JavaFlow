@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.disposables;
 
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
@@ -23,11 +22,11 @@ public final class BooleanAutoDisposable implements AutoDisposable {
     volatile boolean closed;
 
     public boolean isClosed() {
-        return closed;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        closed = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

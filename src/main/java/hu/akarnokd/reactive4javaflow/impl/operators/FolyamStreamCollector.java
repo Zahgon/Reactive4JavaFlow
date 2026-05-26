@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.util.Objects;
 import java.util.concurrent.Flow;
 import java.util.function.*;
@@ -37,22 +35,7 @@ public final class FolyamStreamCollector<T, A, R> extends Esetleg<R> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super R> s) {
-        A initial;
-
-        BiConsumer<A, T> acc;
-
-        Function<A, R> fin;
-
-        try {
-            initial = Objects.requireNonNull(collector.supplier().get(), "The collector's supplier returned null");
-            acc = Objects.requireNonNull(collector.accumulator(), "The collector's accumulator function is null");
-            fin = Objects.requireNonNull(collector.finisher(), "The collector's finisher function is null");
-        } catch (Throwable ex) {
-            EmptySubscription.error(s, ex);
-            return;
-        }
-
-        source.subscribe(new StreamCollectSubscriber<>(s, initial, acc, fin));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class StreamCollectSubscriber<T, A, R> extends DeferredScalarSubscription<R> implements FolyamSubscriber<T> {
@@ -74,50 +57,22 @@ public final class FolyamStreamCollector<T, A, R> extends Esetleg<R> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            actual.onSubscribe(this);
-            subscription.request(Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            A c = current;
-            if (c != null) {
-                try {
-                    accumulator.accept(c, item);
-                } catch (Throwable ex) {
-                    current = null;
-                    upstream.cancel();
-                    error(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (current == null) {
-                FolyamPlugins.onError(throwable);
-                return;
-            }
-            current = null;
-            value = null;
-            error(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            A c = current;
-            if (c != null) {
-                current = null;
-                R r;
-                try {
-                    r = Objects.requireNonNull(finisher.apply(c), "The collector's finisher returned a null value");
-                } catch (Throwable ex) {
-                    error(ex);
-                    return;
-                }
-                complete(r);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

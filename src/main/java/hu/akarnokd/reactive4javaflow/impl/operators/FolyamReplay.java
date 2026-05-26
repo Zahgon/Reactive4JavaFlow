@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.EmptySubscription;
 import hu.akarnokd.reactive4javaflow.processors.CachingProcessor;
-
 import java.util.Objects;
 import java.util.concurrent.Flow;
 
@@ -41,21 +39,6 @@ public final class FolyamReplay<T, R> extends Folyam<R> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super R> s) {
-        CachingProcessor<T> mp = CachingProcessor.withCapacityHint(capacityHint);
-        Flow.Publisher<? extends R> p;
-        try {
-            p = Objects.requireNonNull(handler.apply(mp), "The handler returned a null Flow.Publisher");
-        } catch (Throwable ex) {
-            EmptySubscription.error(s, ex);
-            return;
-        }
-
-        if (s instanceof ConditionalSubscriber) {
-            p.subscribe(new FolyamPublish.PublishConditionalSubscriber<>((ConditionalSubscriber<? super R>)s, mp));
-        } else {
-            p.subscribe(new FolyamPublish.PublishSubscriber<>(s, mp));
-        }
-
-        source.subscribe(mp);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

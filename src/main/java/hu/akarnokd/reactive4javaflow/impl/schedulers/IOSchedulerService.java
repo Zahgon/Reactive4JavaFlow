@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.schedulers;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.OpenHashSet;
-
 import java.lang.invoke.*;
 import java.lang.ref.Cleaner;
 import java.util.concurrent.*;
@@ -35,9 +33,11 @@ public final class IOSchedulerService implements SchedulerService, ThreadFactory
     final boolean daemon;
 
     IOPools current;
+
     static final VarHandle CURRENT = VH.find(MethodHandles.lookup(), IOSchedulerService.class, "current", IOPools.class);
 
     long index;
+
     static final VarHandle INDEX = VH.find(MethodHandles.lookup(), IOSchedulerService.class, "index", Long.TYPE);
 
     static final ScheduledExecutorService STOPPED;
@@ -56,58 +56,28 @@ public final class IOSchedulerService implements SchedulerService, ThreadFactory
 
     @Override
     public void start() {
-        IOPools p = null;
-        for (;;) {
-            if (CURRENT.getAcquire(this) != null) {
-                if (p != null) {
-                    p.shutdown();
-                }
-                break;
-            }
-            if (p == null) {
-                p = new IOPools(this, name);
-            }
-            if (CURRENT.compareAndSet(this, null, p)) {
-                p.start();
-                break;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void shutdown() {
-        IOPools p = (IOPools)CURRENT.getAndSet(this, null);
-        if (p != null) {
-            p.shutdown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Worker worker() {
-        ScheduledExecutorService exec;
-        IOPools p = (IOPools)CURRENT.getAcquire(this);
-
-        if (p == null) {
-            exec = STOPPED;
-        } else {
-            exec = p.pick();
-        }
-
-        return new IOWorker(exec, p);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     long nextIndex() {
-        return (long)INDEX.getAndAdd(this, 1) + 1L;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
      * Test support: clear and stop all queued executors immediately.
      */
     public void clear() {
-        IOPools p = (IOPools)CURRENT.getAcquire(this);
-        if (p != null) {
-            p.runNow(Long.MAX_VALUE);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -115,9 +85,7 @@ public final class IOSchedulerService implements SchedulerService, ThreadFactory
      * @return the number of currently pooled executors
      */
     public int size() {
-        IOPools p = (IOPools)CURRENT.getAcquire(this);
-
-        return p != null ? p.size() : 0;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class IOPools implements Runnable {
@@ -148,86 +116,31 @@ public final class IOSchedulerService implements SchedulerService, ThreadFactory
 
         @Override
         public void run() {
-            runNow(System.currentTimeMillis());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         synchronized int size() {
-            return all != null ? all.size() : 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void runNow(long time) {
-            ConcurrentLinkedQueue<PoolItem> q = this.queue;
-            for (;;) {
-                PoolItem pi = q.peek();
-                if (pi == null || pi.timeout > time) {
-                    break;
-                }
-                if (q.remove(pi)) {
-                    pi.executor.shutdownNow();
-                    synchronized (this) {
-                        if (all != null) {
-                            all.remove(pi.executor);
-                        }
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-
         void start() {
-            try {
-                cleanupWorker.scheduleAtFixedRate(this, CLEAR_PERIOD_SECONDS, CLEAR_PERIOD_SECONDS, TimeUnit.SECONDS);
-            } catch (RejectedExecutionException ex) {
-                FolyamPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void shutdown() {
-            shutdown = true;
-            cleanupWorker.shutdownNow();
-            OpenHashSet<ScheduledExecutorService> set;
-            synchronized (this) {
-                set = all;
-                all = null;
-            }
-
-            if (set != null) {
-                Object[] arr = set.keys();
-                for (Object o : arr) {
-                    if (o != null) {
-                        ((ScheduledExecutorService)o).shutdownNow();
-                    }
-                }
-            }
-            queue.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         ScheduledExecutorService pick() {
-            PoolItem pi = queue.poll();
-            if (pi != null) {
-                return pi.executor;
-            }
-            ScheduledExecutorService exec = Executors.newScheduledThreadPool(1, parent);
-            ((ScheduledThreadPoolExecutor)exec).setRemoveOnCancelPolicy(true);
-            synchronized (this) {
-                OpenHashSet<ScheduledExecutorService> set = all;
-                if (set != null) {
-                    set.add(exec);
-                    return exec;
-                }
-            }
-            exec.shutdown();
-            return STOPPED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void putBack(ScheduledExecutorService exec) {
-            if (exec != STOPPED) {
-                long due = System.currentTimeMillis() + 1000L * CLEAR_PERIOD_SECONDS;
-                queue.offer(new PoolItem(exec, due));
-                if (shutdown) {
-                    queue.clear();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class PoolItem {
@@ -245,10 +158,7 @@ public final class IOSchedulerService implements SchedulerService, ThreadFactory
 
     @Override
     public Thread newThread(Runnable r) {
-        Thread thread = new Thread(r, name + "-" + nextIndex());
-        thread.setPriority(priority);
-        thread.setDaemon(daemon);
-        return thread;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class IOWorker extends ScheduledExecutorServiceWorker {
@@ -258,6 +168,7 @@ public final class IOSchedulerService implements SchedulerService, ThreadFactory
         final Cleaner.Cleanable cleanable;
 
         boolean once;
+
         static final VarHandle ONCE = VH.find(MethodHandles.lookup(), IOWorker.class, "once", boolean.class);
 
         public IOWorker(ScheduledExecutorService exec, IOPools pools) {
@@ -268,10 +179,7 @@ public final class IOSchedulerService implements SchedulerService, ThreadFactory
 
         @Override
         public void close() {
-            if (ONCE.compareAndSet(this, false, true)) {
-                super.close();
-                cleanable.clean();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class IOWorkerCleaner implements Runnable {
@@ -287,9 +195,7 @@ public final class IOSchedulerService implements SchedulerService, ThreadFactory
 
             @Override
             public void run() {
-                if (pools != null) {
-                    pools.putBack(exec);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

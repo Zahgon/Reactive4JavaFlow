@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.SubscriptionHelper;
 import hu.akarnokd.reactive4javaflow.impl.schedulers.SchedulerMultiWorkerSupport;
 import hu.akarnokd.reactive4javaflow.impl.util.SpscArrayQueue;
-
 import java.util.concurrent.Flow;
 import java.util.concurrent.atomic.*;
 
@@ -31,14 +29,14 @@ import java.util.concurrent.atomic.*;
  * @param <T> the value type
  */
 public final class ParallelRunOn<T> extends ParallelFolyam<T> {
+
     final ParallelFolyam<? extends T> source;
 
     final SchedulerService scheduler;
 
     final int prefetch;
 
-    public ParallelRunOn(ParallelFolyam<? extends T> parent,
-            SchedulerService scheduler, int prefetch) {
+    public ParallelRunOn(ParallelFolyam<? extends T> parent, SchedulerService scheduler, int prefetch) {
         this.source = parent;
         this.scheduler = scheduler;
         this.prefetch = prefetch;
@@ -46,35 +44,11 @@ public final class ParallelRunOn<T> extends ParallelFolyam<T> {
 
     @Override
     public void subscribeActual(FolyamSubscriber<? super T>[] subscribers) {
-
-        int n = subscribers.length;
-
-        @SuppressWarnings("unchecked")
-        final FolyamSubscriber<T>[] parents = new FolyamSubscriber[n];
-
-        if (scheduler instanceof SchedulerMultiWorkerSupport) {
-            SchedulerMultiWorkerSupport multiworker = (SchedulerMultiWorkerSupport) scheduler;
-            multiworker.createWorkers(n, new MultiWorkerCallback(subscribers, parents));
-        } else {
-            for (int i = 0; i < n; i++) {
-                createSubscriber(i, subscribers, parents, scheduler.worker());
-            }
-        }
-        source.subscribe(parents);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    void createSubscriber(int i, FolyamSubscriber<? super T>[] subscribers,
-                          FolyamSubscriber<T>[] parents, SchedulerService.Worker worker) {
-
-        FolyamSubscriber<? super T> a = subscribers[i];
-
-        SpscArrayQueue<T> q = new SpscArrayQueue<>(prefetch);
-
-        if (a instanceof ConditionalSubscriber) {
-            parents[i] = new RunOnConditionalSubscriber<>((ConditionalSubscriber<? super T>)a, prefetch, q, worker);
-        } else {
-            parents[i] = new RunOnSubscriber<>(a, prefetch, q, worker);
-        }
+    void createSubscriber(int i, FolyamSubscriber<? super T>[] subscribers, FolyamSubscriber<T>[] parents, SchedulerService.Worker worker) {
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final class MultiWorkerCallback implements SchedulerMultiWorkerSupport.WorkerCallback {
@@ -83,26 +57,23 @@ public final class ParallelRunOn<T> extends ParallelFolyam<T> {
 
         final FolyamSubscriber<T>[] parents;
 
-        MultiWorkerCallback(FolyamSubscriber<? super T>[] subscribers,
-                            FolyamSubscriber<T>[] parents) {
+        MultiWorkerCallback(FolyamSubscriber<? super T>[] subscribers, FolyamSubscriber<T>[] parents) {
             this.subscribers = subscribers;
             this.parents = parents;
         }
 
         @Override
         public void onWorker(int i, SchedulerService.Worker w) {
-            createSubscriber(i, subscribers, parents, w);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-
     @Override
     public int parallelism() {
-        return source.parallelism();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    abstract static class BaseRunOnSubscriber<T> extends AtomicInteger
-    implements FolyamSubscriber<T>, Flow.Subscription, Runnable {
+    abstract static class BaseRunOnSubscriber<T> extends AtomicInteger implements FolyamSubscriber<T>, Flow.Subscription, Runnable {
 
         private static final long serialVersionUID = 9222303586456402150L;
 
@@ -135,60 +106,31 @@ public final class ParallelRunOn<T> extends ParallelFolyam<T> {
 
         @Override
         public final void onNext(T t) {
-            if (done) {
-                return;
-            }
-            if (!queue.offer(t)) {
-                s.cancel();
-                onError(new IllegalStateException("Queue is full?!"));
-                return;
-            }
-            schedule();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onError(Throwable t) {
-            if (done) {
-                FolyamPlugins.onError(t);
-                return;
-            }
-            error = t;
-            done = true;
-            schedule();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            schedule();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            SubscriptionHelper.addRequested(requested, n);
-            schedule();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            if (!cancelled) {
-                cancelled = true;
-                s.cancel();
-                worker.close();
-
-                if (getAndIncrement() == 0) {
-                    queue.clear();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void schedule() {
-            if (getAndIncrement() == 0) {
-                worker.schedule(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -205,112 +147,12 @@ public final class ParallelRunOn<T> extends ParallelFolyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription s) {
-            this.s = s;
-
-            actual.onSubscribe(this);
-
-            s.request(prefetch);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            int missed = 1;
-            int c = consumed;
-            SpscArrayQueue<T> q = queue;
-            FolyamSubscriber<? super T> a = actual;
-            int lim = limit;
-
-            for (;;) {
-
-                long r = requested.get();
-                long e = 0L;
-
-                while (e != r) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    boolean d = done;
-
-                    if (d) {
-                        Throwable ex = error;
-                        if (ex != null) {
-                            q.clear();
-
-                            a.onError(ex);
-
-                            worker.close();
-                            return;
-                        }
-                    }
-
-                    T v = q.poll();
-
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        a.onComplete();
-
-                        worker.close();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    a.onNext(v);
-
-                    e++;
-
-                    int p = ++c;
-                    if (p == lim) {
-                        c = 0;
-                        s.request(p);
-                    }
-                }
-
-                if (e == r) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    if (done) {
-                        Throwable ex = error;
-                        if (ex != null) {
-                            q.clear();
-
-                            a.onError(ex);
-
-                            worker.close();
-                            return;
-                        }
-                        if (q.isEmpty()) {
-                            a.onComplete();
-
-                            worker.close();
-                            return;
-                        }
-                    }
-                }
-
-                if (e != 0L && r != Long.MAX_VALUE) {
-                    requested.addAndGet(-e);
-                }
-
-                int w = get();
-                if (w == missed) {
-                    consumed = c;
-                    missed = addAndGet(-missed);
-                    if (missed == 0) {
-                        break;
-                    }
-                } else {
-                    missed = w;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -327,112 +169,12 @@ public final class ParallelRunOn<T> extends ParallelFolyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription s) {
-            this.s = s;
-
-            actual.onSubscribe(this);
-
-            s.request(prefetch);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            int missed = 1;
-            int c = consumed;
-            SpscArrayQueue<T> q = queue;
-            ConditionalSubscriber<? super T> a = actual;
-            int lim = limit;
-
-            for (;;) {
-
-                long r = requested.get();
-                long e = 0L;
-
-                while (e != r) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    boolean d = done;
-
-                    if (d) {
-                        Throwable ex = error;
-                        if (ex != null) {
-                            q.clear();
-
-                            a.onError(ex);
-
-                            worker.close();
-                            return;
-                        }
-                    }
-
-                    T v = q.poll();
-
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        a.onComplete();
-
-                        worker.close();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    if (a.tryOnNext(v)) {
-                        e++;
-                    }
-
-                    int p = ++c;
-                    if (p == lim) {
-                        c = 0;
-                        s.request(p);
-                    }
-                }
-
-                if (e == r) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    if (done) {
-                        Throwable ex = error;
-                        if (ex != null) {
-                            q.clear();
-
-                            a.onError(ex);
-
-                            worker.close();
-                            return;
-                        }
-                        if (q.isEmpty()) {
-                            a.onComplete();
-
-                            worker.close();
-                            return;
-                        }
-                    }
-                }
-
-                if (e != 0L && r != Long.MAX_VALUE) {
-                    requested.addAndGet(-e);
-                }
-
-                int w = get();
-                if (w == missed) {
-                    consumed = c;
-                    missed = addAndGet(-missed);
-                    if (missed == 0) {
-                        break;
-                    }
-                } else {
-                    missed = w;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

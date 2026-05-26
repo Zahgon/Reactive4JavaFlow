@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.FusedDynamicSource;
 import hu.akarnokd.reactive4javaflow.impl.DeferredScalarSubscription;
-
 import java.util.concurrent.*;
 
 public final class EsetlegFuture<T> extends Esetleg<T> implements FusedDynamicSource<T> {
@@ -38,42 +36,11 @@ public final class EsetlegFuture<T> extends Esetleg<T> implements FusedDynamicSo
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        DeferredScalarSubscription<T> dss = new DeferredScalarSubscription<>(s);
-        s.onSubscribe(dss);
-
-        if (!dss.isCancelled()) {
-            T v;
-            try {
-                if (unit != null) {
-                    v = future.get(timeout, unit);
-                } else {
-                    v = future.get();
-                }
-            } catch (ExecutionException ex) {
-                dss.error(ex.getCause());
-                return;
-            } catch (Throwable ex) {
-                dss.error(ex);
-                return;
-            }
-            if (v != null) {
-                dss.complete(v);
-            } else {
-                dss.complete();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T value() throws Throwable {
-        try {
-            if (unit == null) {
-                return future.get();
-            } else {
-                return future.get(timeout, unit);
-            }
-        } catch (ExecutionException ex) {
-            throw ex.getCause();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

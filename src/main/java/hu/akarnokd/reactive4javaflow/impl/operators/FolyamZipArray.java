@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.fused.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.*;
 import java.util.concurrent.Flow;
@@ -45,34 +43,11 @@ public final class FolyamZipArray<T, R> extends Folyam<R> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super R> s) {
-        Flow.Publisher<? extends T>[] srcs = this.sources;
-        int n = srcs.length;
-        subscribe(srcs, n, s, zipper, prefetch, delayError);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T, R> void subscribe(Flow.Publisher<? extends T>[] srcs, int n, FolyamSubscriber<? super R> actual, CheckedFunction<? super Object[], ? extends R> zipper, int prefetch, boolean delayError) {
-
-        if (n == 0) {
-            EmptySubscription.complete(actual);
-            return;
-        }
-        if (actual instanceof ConditionalSubscriber) {
-            if (n == 1) {
-                srcs[0].subscribe(new FolyamMap.MapConditionalSubscriber<T, R>((ConditionalSubscriber<? super R>) actual, v -> zipper.apply(new Object[] { v })));
-            } else {
-                ZipArrayConditionalCoordinator<T, R> parent = new ZipArrayConditionalCoordinator<>((ConditionalSubscriber<? super R>) actual, zipper, n, prefetch, delayError);
-                actual.onSubscribe(parent);
-                parent.subscribe(srcs, n);
-            }
-        } else {
-            if (n == 1) {
-                srcs[0].subscribe(new FolyamMap.MapSubscriber<>(actual, v -> zipper.apply(new Object[]{ v })));
-            } else {
-                ZipArrayCoordinator<T, R> parent = new ZipArrayCoordinator<>(actual, zipper, n, prefetch, delayError);
-                actual.onSubscribe(parent);
-                parent.subscribe(srcs, n);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractZipCoordinator<T, R> extends AtomicInteger implements Flow.Subscription, QueuedFolyamSubscriberSupport<T> {
@@ -86,11 +61,13 @@ public final class FolyamZipArray<T, R> extends Folyam<R> {
         volatile boolean cancelled;
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), AbstractZipCoordinator.class, "requested", Long.TYPE);
 
         Object[] values;
 
         Throwable error;
+
         static final VarHandle ERROR = VH.find(MethodHandles.lookup(), AbstractZipCoordinator.class, "error", Throwable.class);
 
         long emitted;
@@ -107,80 +84,37 @@ public final class FolyamZipArray<T, R> extends Folyam<R> {
         }
 
         void subscribe(Flow.Publisher<? extends T>[] sources, int n) {
-            QueuedInnerFolyamSubscriber<T>[] subs = this.subscribers;
-
-            for (int i = 0; i < n; i++) {
-                if (cancelled || (!delayError && ERROR.getAcquire(this) != null)) {
-                    return;
-                }
-                Flow.Publisher<? extends T> p = sources[i];
-                if (p == null) {
-                    EmptySubscription.error(subs[i], new NullPointerException("Flow.Publisher[" + i + "] == null"));
-                    for (int j = i + 1; j < n; j++) {
-                        EmptySubscription.complete(subs[i]);
-                    }
-                    break;
-                } else {
-                    p.subscribe(subs[i]);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            SubscriptionHelper.addRequested(this, REQUESTED, n);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            cancelled = true;
-            QueuedInnerFolyamSubscriber<T>[] subs = this.subscribers;
-            cancelSubscribers(subs);
-            if (getAndIncrement() == 0) {
-                values = null;
-                clearSubscribers(subs);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void clearSubscribers(QueuedInnerFolyamSubscriber<T>[] subs) {
-            for (QueuedInnerFolyamSubscriber<?> inner : subs) {
-                inner.clear();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void cancelSubscribers(QueuedInnerFolyamSubscriber<T>[] subs) {
-            for (QueuedInnerFolyamSubscriber<?> inner : subs) {
-                inner.cancel();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void drain() {
-            if (getAndIncrement() == 0) {
-                drainLoop();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void drainLoop();
 
         @Override
         public final void innerError(QueuedInnerFolyamSubscriber<T> inner, int index, Throwable ex) {
-            if (ExceptionHelper.addThrowable(this, ERROR, ex)) {
-                inner.setDone();
-                if (!delayError) {
-                    QueuedInnerFolyamSubscriber<T>[] subs = this.subscribers;
-                    for (int i = 0; i < index; i++) {
-                        subs[i].cancel();
-                    }
-                    for (int i = index + 1; i < subs.length; i++) {
-                        subs[i].cancel();
-                    }
-                }
-                drain();
-            } else {
-                FolyamPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -195,130 +129,9 @@ public final class FolyamZipArray<T, R> extends Folyam<R> {
 
         @Override
         void drainLoop() {
-            int missed = 1;
-            FolyamSubscriber<? super R> a = actual;
-            Object[] vals = values;
-            QueuedInnerFolyamSubscriber<T>[] subs = subscribers;
-            int n = subs.length;
-            long e = emitted;
-
-            for (;;) {
-
-                long r = (long)REQUESTED.getAcquire(this);
-
-                for (;;) {
-                    if (cancelled) {
-                        values = null;
-                        clearSubscribers(subs);
-                        return;
-                    }
-
-                    if (!delayError) {
-                        Throwable ex = (Throwable)ERROR.getAcquire(this);
-                        if (ex != null) {
-                            ex = ExceptionHelper.terminate(this, ERROR);
-                            values = null;
-                            clearSubscribers(subs);
-                            a.onError(ex);
-                            return;
-                        }
-                    }
-
-                    int hasValue = 0;
-                    int complete = 0;
-
-                    for (int i = 0; i < n; i++) {
-                        if (vals[i] != null) {
-                            hasValue++;
-                        } else {
-                            QueuedInnerFolyamSubscriber<T> inner = subs[i];
-                            boolean d = inner.isDone();
-                            FusedQueue<T> q = inner.getQueue();
-                            if (q != null) {
-                                T v;
-
-                                try {
-                                    v = q.poll();
-                                } catch (Throwable ex) {
-                                    ExceptionHelper.addThrowable(this, ERROR, ex);
-                                    if (!delayError) {
-                                        ex = ExceptionHelper.terminate(this, ERROR);
-                                        values = null;
-                                        cancelSubscribers(subs);
-                                        clearSubscribers(subs);
-                                        a.onError(ex);
-                                        return;
-                                    }
-                                    v = null;
-                                    d = true;
-                                    inner.setDone();
-                                    inner.cancel();
-                                    q.clear();
-                                }
-
-                                boolean empty = v == null;
-
-                                if (d && empty) {
-                                    inner.setPlain(SubscriptionHelper.CANCELLED);
-                                    complete++;
-                                } else
-                                if (!empty) {
-                                    vals[i] = v;
-                                    hasValue++;
-                                }
-                            }
-                        }
-                    }
-                    if (complete != 0) {
-                        values = null;
-                        cancelSubscribers(subs);
-                        clearSubscribers(subs);
-                        Throwable ex = ExceptionHelper.terminate(this, ERROR);
-                        if (ex != null) {
-                            a.onError(ex);
-                        } else {
-                            a.onComplete();
-                        }
-                        return;
-                    }
-
-                    if (e == r || hasValue != n) {
-                        break;
-                    }
-
-                    R v;
-
-                    try {
-                        v = Objects.requireNonNull(zipper.apply(vals.clone()), "The zipper returned a null value");
-                    } catch (Throwable ex) {
-                        ExceptionHelper.addThrowable(this, ERROR, ex);
-                        ex = ExceptionHelper.terminate(this, ERROR);
-                        values = null;
-                        cancelSubscribers(subs);
-                        clearSubscribers(subs);
-                        a.onError(ex);
-                        return;
-                    }
-
-                    a.onNext(v);
-
-                    e++;
-
-                    Arrays.fill(vals, null);
-                    for (QueuedInnerFolyamSubscriber<T> inner : subs) {
-                        inner.request();
-                    }
-                }
-
-                emitted = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 
     static final class ZipArrayConditionalCoordinator<T, R> extends AbstractZipCoordinator<T, R> {
 
@@ -331,127 +144,7 @@ public final class FolyamZipArray<T, R> extends Folyam<R> {
 
         @Override
         void drainLoop() {
-            int missed = 1;
-            ConditionalSubscriber<? super R> a = actual;
-            Object[] vals = values;
-            QueuedInnerFolyamSubscriber<T>[] subs = subscribers;
-            int n = subs.length;
-            long e = emitted;
-
-            for (;;) {
-
-                long r = (long)REQUESTED.getAcquire(this);
-
-                for (;;) {
-                    if (cancelled) {
-                        values = null;
-                        clearSubscribers(subs);
-                        return;
-                    }
-
-                    if (!delayError) {
-                        Throwable ex = (Throwable)ERROR.getAcquire(this);
-                        if (ex != null) {
-                            ex = ExceptionHelper.terminate(this, ERROR);
-                            values = null;
-                            clearSubscribers(subs);
-                            a.onError(ex);
-                            return;
-                        }
-                    }
-
-                    int hasValue = 0;
-                    int complete = 0;
-
-                    for (int i = 0; i < n; i++) {
-                        if (vals[i] != null) {
-                            hasValue++;
-                        } else {
-                            QueuedInnerFolyamSubscriber<T> inner = subs[i];
-                            boolean d = inner.isDone();
-                            FusedQueue<T> q = inner.getQueue();
-                            if (q != null) {
-                                T v;
-
-                                try {
-                                    v = q.poll();
-                                } catch (Throwable ex) {
-                                    ExceptionHelper.addThrowable(this, ERROR, ex);
-                                    if (!delayError) {
-                                        ex = ExceptionHelper.terminate(this, ERROR);
-                                        values = null;
-                                        cancelSubscribers(subs);
-                                        clearSubscribers(subs);
-                                        a.onError(ex);
-                                        return;
-                                    }
-                                    v = null;
-                                    d = true;
-                                    inner.setDone();
-                                    inner.cancel();
-                                    q.clear();
-                                }
-
-                                boolean empty = v == null;
-
-                                if (d && empty) {
-                                    inner.setPlain(SubscriptionHelper.CANCELLED);
-                                    complete++;
-                                } else
-                                if (!empty) {
-                                    vals[i] = v;
-                                    hasValue++;
-                                }
-                            }
-                        }
-                    }
-                    if (complete != 0) {
-                        values = null;
-                        cancelSubscribers(subs);
-                        clearSubscribers(subs);
-                        Throwable ex = ExceptionHelper.terminate(this, ERROR);
-                        if (ex != null) {
-                            a.onError(ex);
-                        } else {
-                            a.onComplete();
-                        }
-                        return;
-                    }
-
-                    if (e == r || hasValue != n) {
-                        break;
-                    }
-
-                    R v;
-
-                    try {
-                        v = Objects.requireNonNull(zipper.apply(vals.clone()), "The zipper returned a null value");
-                    } catch (Throwable ex) {
-                        ExceptionHelper.addThrowable(this, ERROR, ex);
-                        ex = ExceptionHelper.terminate(this, ERROR);
-                        values = null;
-                        cancelSubscribers(subs);
-                        clearSubscribers(subs);
-                        a.onError(ex);
-                        return;
-                    }
-
-                    if (a.tryOnNext(v)) {
-                        e++;
-                    }
-
-                    Arrays.fill(vals, null);
-                    for (QueuedInnerFolyamSubscriber<T> inner : subs) {
-                        inner.request();
-                    }
-                }
-
-                emitted = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

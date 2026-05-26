@@ -13,39 +13,30 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.util;
 
 import hu.akarnokd.reactive4javaflow.impl.PlainQueue;
-
 import java.util.concurrent.atomic.AtomicReference;
 
 public final class SpscOneQueue<T> extends AtomicReference<T> implements PlainQueue<T> {
+
     @Override
     public boolean offer(T item) {
-        if (getAcquire() == null) {
-            setRelease(item);
-            return true;
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T poll() {
-        T v = getAcquire();
-        if (v != null) {
-            setRelease(null);
-        }
-        return v;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        return getAcquire() == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        setRelease(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.schedulers;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.VH;
 import hu.akarnokd.reactive4javaflow.impl.util.OpenHashSet;
-
 import java.lang.invoke.*;
 import java.util.Queue;
 import java.util.concurrent.*;
@@ -34,6 +32,7 @@ public final class ExecutorSchedulerService implements SchedulerService {
     final boolean trampoline;
 
     static ScheduledExecutorService timedHelper;
+
     static final VarHandle TIMED_HELPER = VH.findStatic(MethodHandles.lookup(), ExecutorSchedulerService.class, "timedHelper", ScheduledExecutorService.class);
 
     static final ScheduledExecutorService SHUTDOWN;
@@ -44,40 +43,16 @@ public final class ExecutorSchedulerService implements SchedulerService {
         SHUTDOWN = Executors.newScheduledThreadPool(0);
         SHUTDOWN.shutdown();
         CANCELLED = new FutureTask<>(() -> null);
-
         timedHelper = SHUTDOWN;
         startTimedHelpers();
     }
 
     public static void startTimedHelpers() {
-        ScheduledExecutorService b = null;
-        for (;;) {
-            ScheduledExecutorService a = (ScheduledExecutorService)TIMED_HELPER.getAcquire();
-            if (a != SHUTDOWN) {
-                if (b != null) {
-                    b.shutdown();
-                }
-                return;
-            }
-            if (b == null) {
-                b = Executors.newScheduledThreadPool(1, r -> {
-                    Thread t = new Thread(r, "Reactive4JavaFlow.ExecutorTimedHelper");
-                    t.setDaemon(true);
-                    return t;
-                });
-                ((ScheduledThreadPoolExecutor)b).setRemoveOnCancelPolicy(true);
-            }
-            if (TIMED_HELPER.compareAndSet(a, b)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void shutdownTimedHelpers() {
-        ScheduledExecutorService exec = ((ScheduledExecutorService)TIMED_HELPER.getAndSet(SHUTDOWN));
-        if (exec != null) {
-            exec.shutdownNow();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public ExecutorSchedulerService(Executor executor, boolean trampoline) {
@@ -87,124 +62,26 @@ public final class ExecutorSchedulerService implements SchedulerService {
 
     @Override
     public AutoDisposable schedule(Runnable task) {
-        if (executor instanceof ExecutorService) {
-            ExecutorService exec = (ExecutorService) this.executor;
-            try {
-                Future<?> f = exec.submit((Callable<Void>) () -> {
-                    try {
-                        task.run();
-                    } catch (Throwable ex) {
-                        FolyamPlugins.onError(ex);
-                    }
-                    return null;
-                });
-                return () -> f.cancel(true);
-            } catch (RejectedExecutionException ex) {
-                FolyamPlugins.onError(ex);
-                return REJECTED;
-            }
-        }
-        ExecutorDirectTask dt = new ExecutorDirectTask(task);
-        try {
-            executor.execute(dt);
-            return dt;
-        } catch (RejectedExecutionException ex) {
-            FolyamPlugins.onError(ex);
-            return REJECTED;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static ScheduledExecutorService timedHelper() {
-        return (ScheduledExecutorService)TIMED_HELPER.getAcquire();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AutoDisposable schedule(Runnable task, long delay, TimeUnit unit) {
-        if (executor instanceof ScheduledExecutorService) {
-            ScheduledExecutorService exec = (ScheduledExecutorService) this.executor;
-            try {
-                Future<?> f = exec.schedule((Callable<Void>) () -> {
-                    try {
-                        task.run();
-                    } catch (Throwable ex) {
-                        FolyamPlugins.onError(ex);
-                    }
-                    return null;
-                }, delay, unit);
-                return () -> f.cancel(true);
-            } catch (RejectedExecutionException ex) {
-                FolyamPlugins.onError(ex);
-                return REJECTED;
-            }
-        }
-        if (executor instanceof ExecutorService) {
-            ExecutorService exec = (ExecutorService) this.executor;
-
-            DoubleFuture df = new DoubleFuture();
-
-            try {
-                Future<?> f = timedHelper().schedule(() -> {
-                    df.setNext(exec.submit((Callable<Void>) () -> {
-                        try {
-                            task.run();
-                        } catch (Throwable ex) {
-                            FolyamPlugins.onError(ex);
-                        }
-                        return null;
-                    }));
-                    return null;
-                }, delay, unit);
-
-                df.setFirst(f);
-            } catch (RejectedExecutionException ex) {
-                FolyamPlugins.onError(ex);
-                return REJECTED;
-            }
-
-            return df;
-        }
-        ExecutorDirectTimedTask dt = new ExecutorDirectTimedTask(task);
-        try {
-            Future<?> f = timedHelper().schedule(() -> {
-                executor.execute(dt);
-                return null;
-            }, delay, unit);
-            dt.setFirst(f);
-        } catch (RejectedExecutionException ex) {
-            FolyamPlugins.onError(ex);
-            return REJECTED;
-        }
-
-        return dt;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AutoDisposable schedulePeriodically(Runnable task, long initialDelay, long period, TimeUnit unit) {
-        if (executor instanceof ScheduledExecutorService) {
-            ScheduledExecutorService exec = (ScheduledExecutorService) this.executor;
-            try {
-                Future<?> f = exec.scheduleAtFixedRate(() -> {
-                    try {
-                        task.run();
-                    } catch (Throwable ex) {
-                        FolyamPlugins.onError(ex);
-                        throw ex;
-                    }
-                }, initialDelay, period, unit);
-                return () -> f.cancel(true);
-            } catch (RejectedExecutionException ex) {
-                return REJECTED;
-            }
-        }
-        return SchedulerService.super.schedulePeriodically(task, initialDelay, period, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Worker worker() {
-        if (trampoline) {
-            return new ExecutorTrampolinedWorker(executor);
-        }
-        return new ExecutorPlainWorker(executor);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ExecutorDirectTask extends AtomicReference<Runnable> implements Runnable, AutoDisposable {
@@ -215,58 +92,43 @@ public final class ExecutorSchedulerService implements SchedulerService {
 
         @Override
         public void close() {
-            setRelease(null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            Runnable r = getAcquire();
-            if (r != null) {
-                setRelease(null);
-                try {
-                    r.run();
-                } catch (Throwable ex) {
-                    FolyamPlugins.onError(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class DoubleFuture implements AutoDisposable {
+
         Future<?> first;
+
         static final VarHandle FIRST = VH.find(MethodHandles.lookup(), DoubleFuture.class, "first", Future.class);
 
         Future<?> next;
+
         static final VarHandle NEXT = VH.find(MethodHandles.lookup(), DoubleFuture.class, "next", Future.class);
 
         @Override
         public void close() {
-            Future<?> f = (Future<?>)FIRST.getAndSet(this, CANCELLED);
-            if (f != null) {
-                f.cancel(true);
-            }
-            f = (Future<?>)NEXT.getAndSet(this, CANCELLED);
-            if (f != null) {
-                f.cancel(true);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void setFirst(Future<?> f) {
-            if (!FIRST.compareAndSet(this, null, f)) {
-                f.cancel(true);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void setNext(Future<?> f) {
-            Future<?> a = (Future<?>)NEXT.getAcquire(this);
-            if (a == CANCELLED || !NEXT.compareAndSet(this, a, f)) {
-                f.cancel(true);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class ExecutorDirectTimedTask extends AtomicReference<Runnable> implements Runnable, AutoDisposable {
+
         Future<?> first;
+
         static final VarHandle FIRST = VH.find(MethodHandles.lookup(), ExecutorDirectTimedTask.class, "first", Future.class);
 
         ExecutorDirectTimedTask(Runnable run) {
@@ -275,30 +137,16 @@ public final class ExecutorSchedulerService implements SchedulerService {
 
         @Override
         public void close() {
-            setRelease(null);
-            Future<?> f = (Future<?>)FIRST.getAndSet(this, CANCELLED);
-            if (f != null) {
-                f.cancel(true);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            Runnable r = getAcquire();
-            if (r != null) {
-                setRelease(null);
-                try {
-                    r.run();
-                } catch (Throwable ex) {
-                    FolyamPlugins.onError(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void setFirst(Future<?> f) {
-            if (!FIRST.compareAndSet(this, null, f)) {
-                f.cancel(true);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -316,121 +164,33 @@ public final class ExecutorSchedulerService implements SchedulerService {
         }
 
         boolean add(AutoDisposable d) {
-            if (!closed) {
-                synchronized (this) {
-                    if (!closed) {
-                        tasks.add(d);
-                        return true;
-                    }
-                }
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void accept(AutoDisposable d) {
-            if (!closed) {
-                synchronized (this) {
-                    if (!closed) {
-                        tasks.remove(d);
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public AutoDisposable schedule(Runnable task) {
-            if (executor instanceof ExecutorService) {
-                ExecutorService exec = (ExecutorService) this.executor;
-
-                WorkerTask wt = new WorkerTask(task, this);
-                if (add(wt)) {
-                    try {
-                        Future<?> f = exec.submit((Callable<Void>)wt);
-                        wt.setFutureCanCancel(f);
-                        return wt;
-                    } catch (RejectedExecutionException ex) {
-                        FolyamPlugins.onError(ex);
-                        accept(wt);
-                    }
-                }
-            } else {
-                ExecutorWorkerTask wt = new ExecutorWorkerTask(task, this);
-                if (add(wt)) {
-                    try {
-                        executor.execute(wt);
-                        return wt;
-                    } catch (RejectedExecutionException ex) {
-                        FolyamPlugins.onError(ex);
-                        accept(wt);
-                    }
-                }
-            }
-            return REJECTED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public AutoDisposable schedule(Runnable task, long delay, TimeUnit unit) {
-            if (executor instanceof ExecutorService) {
-                ExecutorService exec = (ExecutorService) this.executor;
-                ExecutorWorkerTimedTaskServiced wtt = new ExecutorWorkerTimedTaskServiced(task, this);
-                if (add(wtt)) {
-                    try {
-                        Future<?> f = timedHelper().schedule(() -> {
-                            wtt.setNext(exec.submit(wtt));
-                            return null;
-                        }, delay, unit);
-                        wtt.setFirst(f);
-                        return wtt;
-                    } catch (RejectedExecutionException ex) {
-                        FolyamPlugins.onError(ex);
-                        accept(wtt);
-                    }
-                }
-            } else {
-                ExecutorWorkerTimedTask wtt = new ExecutorWorkerTimedTask(task, this);
-                if (add(wtt)) {
-                    try {
-                        Future<?> f = timedHelper().schedule(() -> {
-                            executor.execute(wtt);
-                            return null;
-                        }, delay, unit);
-                        wtt.setFirst(f);
-                        return wtt;
-                    } catch (RejectedExecutionException ex) {
-                        FolyamPlugins.onError(ex);
-                        accept(wtt);
-                    }
-                }
-            }
-            return REJECTED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() {
-            if (!closed) {
-                OpenHashSet<AutoDisposable> set;
-                synchronized (this) {
-                    if (closed) {
-                        return;
-                    }
-                    set = tasks;
-                    tasks = null;
-                    closed = true;
-                }
-
-                Object[] o = set.keys();
-                for (Object e : o) {
-                    if (e != null) {
-                        ((AutoDisposable) e).close();
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class ExecutorWorkerTask extends AtomicReference<Runnable> implements Runnable, AutoDisposable {
 
             Consumer<AutoDisposable> worker;
+
             static final VarHandle WORKER = VH.find(MethodHandles.lookup(), ExecutorWorkerTask.class, "worker", Consumer.class);
 
             ExecutorWorkerTask(Runnable run, Consumer<AutoDisposable> worker) {
@@ -441,42 +201,24 @@ public final class ExecutorSchedulerService implements SchedulerService {
             @Override
             @SuppressWarnings("unchecked")
             public void close() {
-                setRelease(null);
-                Consumer<AutoDisposable> w = (Consumer<AutoDisposable>)WORKER.getAndSet(this, null);
-                if (w != null) {
-                    w.accept(this);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             @SuppressWarnings("unchecked")
             public void run() {
-                Runnable r = getAcquire();
-                if (r != null) {
-                    setRelease(null);
-                    try {
-                        try {
-                            r.run();
-                        } catch (Throwable ex) {
-                            FolyamPlugins.onError(ex);
-                        }
-                    } finally {
-                        Consumer<AutoDisposable> w = (Consumer<AutoDisposable>)WORKER.getAcquire(this);
-                        if (w != null) {
-                            WORKER.setRelease(this, null);
-                            w.accept(this);
-                        }
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
         static final class ExecutorWorkerTimedTask extends AtomicReference<Runnable> implements Runnable, AutoDisposable {
 
             Consumer<AutoDisposable> worker;
+
             static final VarHandle WORKER = VH.find(MethodHandles.lookup(), ExecutorWorkerTimedTask.class, "worker", Consumer.class);
 
             Future<?> first;
+
             static final VarHandle FIRST = VH.find(MethodHandles.lookup(), ExecutorWorkerTimedTask.class, "first", Future.class);
 
             ExecutorWorkerTimedTask(Runnable run, Consumer<AutoDisposable> worker) {
@@ -487,55 +229,32 @@ public final class ExecutorSchedulerService implements SchedulerService {
             @SuppressWarnings("unchecked")
             @Override
             public void close() {
-                setRelease(null);
-                Future<?> f = (Future<?>)FIRST.getAndSet(this, CANCELLED);
-                if (f != null) {
-                    f.cancel(true);
-                }
-                Consumer<AutoDisposable> w = (Consumer<AutoDisposable>)WORKER.getAndSet(this, null);
-                if (w != null) {
-                    w.accept(this);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @SuppressWarnings("unchecked")
             @Override
             public void run() {
-                Runnable r = getAcquire();
-                if (r != null) {
-                    setRelease(null);
-                    try {
-                        try {
-                            r.run();
-                        } catch (Throwable ex) {
-                            FolyamPlugins.onError(ex);
-                        }
-                    } finally {
-                        Consumer<AutoDisposable> w = (Consumer<AutoDisposable>)WORKER.getAcquire(this);
-                        if (w != null) {
-                            WORKER.setRelease(this, null);
-                            w.accept(this);
-                        }
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             void setFirst(Future<?> f) {
-                if (!FIRST.compareAndSet(this, null, f)) {
-                    f.cancel(true);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
         static final class ExecutorWorkerTimedTaskServiced extends AtomicReference<Runnable> implements Callable<Void>, AutoDisposable {
 
             Consumer<AutoDisposable> worker;
+
             static final VarHandle WORKER = VH.find(MethodHandles.lookup(), ExecutorWorkerTimedTaskServiced.class, "worker", Consumer.class);
 
             Future<?> first;
+
             static final VarHandle FIRST = VH.find(MethodHandles.lookup(), ExecutorWorkerTimedTaskServiced.class, "first", Future.class);
 
             Future<?> next;
+
             static final VarHandle NEXT = VH.find(MethodHandles.lookup(), ExecutorWorkerTimedTaskServiced.class, "next", Future.class);
 
             ExecutorWorkerTimedTaskServiced(Runnable run, Consumer<AutoDisposable> worker) {
@@ -546,54 +265,21 @@ public final class ExecutorSchedulerService implements SchedulerService {
             @SuppressWarnings("unchecked")
             @Override
             public void close() {
-                setRelease(null);
-                Future<?> f = (Future<?>)FIRST.getAndSet(this, CANCELLED);
-                if (f != null) {
-                    f.cancel(true);
-                }
-                f = (Future<?>)NEXT.getAndSet(this, CANCELLED);
-                if (f != null) {
-                    f.cancel(true);
-                }
-                Consumer<AutoDisposable> w = (Consumer<AutoDisposable>)WORKER.getAndSet(this, null);
-                if (w != null) {
-                    w.accept(this);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @SuppressWarnings("unchecked")
             @Override
             public Void call() {
-                Runnable r = getAcquire();
-                if (r != null) {
-                    setRelease(null);
-                    try {
-                        try {
-                            r.run();
-                        } catch (Throwable ex) {
-                            FolyamPlugins.onError(ex);
-                        }
-                    } finally {
-                        Consumer<AutoDisposable> w = (Consumer<AutoDisposable>)WORKER.getAcquire(this);
-                        if (w != null) {
-                            WORKER.setRelease(this, null);
-                            w.accept(this);
-                        }
-                    }
-                }
-                return null;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             void setFirst(Future<?> f) {
-                if (!FIRST.compareAndSet(this, null, f)) {
-                    f.cancel(true);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             void setNext(Future<?> f) {
-                if (!NEXT.compareAndSet(this, null, f)) {
-                    f.cancel(true);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
@@ -603,6 +289,7 @@ public final class ExecutorSchedulerService implements SchedulerService {
         final Executor executor;
 
         long wip;
+
         static final VarHandle WIP = VH.find(MethodHandles.lookup(), ExecutorTrampolinedWorker.class, "wip", Long.TYPE);
 
         final ConcurrentLinkedQueue<Runnable> queue;
@@ -619,147 +306,46 @@ public final class ExecutorSchedulerService implements SchedulerService {
 
         @Override
         public AutoDisposable schedule(Runnable task) {
-            ExecutorWorkerTask wt = new ExecutorWorkerTask(task, this);
-            if (add(wt)) {
-                queue.offer(wt);
-                if (!closed) {
-                    try {
-                        schedule();
-                        return wt;
-                    } catch (RejectedExecutionException ex) {
-                        FolyamPlugins.onError(ex);
-                        accept(wt);
-                    }
-                } else {
-                    queue.clear();
-                }
-            }
-            return REJECTED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public AutoDisposable schedule(Runnable task, long delay, TimeUnit unit) {
-            ExecutorWorkerTimedTask wt = new ExecutorWorkerTimedTask(task, this);
-            if (add(wt)) {
-                try {
-                    Future<?> f = timedHelper().schedule(() -> {
-                        queue.offer(wt);
-                        if (!closed) {
-                            try {
-                                schedule();
-                            } catch (RejectedExecutionException ex) {
-                                FolyamPlugins.onError(ex);
-                                accept(wt);
-                            }
-                        } else {
-                            queue.clear();
-                        }
-                        return null;
-                    }, delay, unit);
-                    wt.setFirst(f);
-                    return wt;
-                } catch (RejectedExecutionException ex) {
-                    FolyamPlugins.onError(ex);
-                }
-                accept(wt);
-            }
-            return REJECTED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void accept(AutoDisposable d) {
-            queue.remove(d);
-            if (!closed) {
-                synchronized (this) {
-                    if (!closed) {
-                        tasks.remove(d);
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         protected boolean add(AutoDisposable d) {
-            if (!closed) {
-                synchronized (this) {
-                    if (!closed) {
-                        tasks.add(d);
-                        return true;
-                    }
-                }
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void schedule() {
-            if ((long)WIP.getAndAdd(this, 1) == 0) {
-                if (executor instanceof ExecutorService) {
-                    ((ExecutorService) executor).submit((Callable<Void>)this);
-                } else {
-                    executor.execute(this);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            long missed = 1;
-            Queue<Runnable> q = queue;
-
-            for (;;) {
-
-                for (;;) {
-                    if (closed) {
-                        q.clear();
-                        break;
-                    } else {
-                        Runnable run = q.poll();
-                        if (run == null) {
-                            break;
-                        }
-
-                        run.run();
-                    }
-                }
-
-                missed = (long)WIP.getAndAdd(this, -missed) - missed;
-                if (missed == 0L) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public Void call() throws Exception {
-            run();
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() {
-            if (!closed) {
-                OpenHashSet<AutoDisposable> set;
-                synchronized (this) {
-                    if (closed) {
-                        return;
-                    }
-                    set = tasks;
-                    tasks = null;
-                    closed = true;
-                }
-
-                queue.clear();
-                Object[] o = set.keys();
-                for (Object e : o) {
-                    if (e != null) {
-                        ((AutoDisposable) e).close();
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class ExecutorWorkerTask extends AtomicReference<Runnable> implements Runnable, AutoDisposable {
 
             Consumer<AutoDisposable> worker;
+
             static final VarHandle WORKER = VH.find(MethodHandles.lookup(), ExecutorWorkerTask.class, "worker", Consumer.class);
 
             ExecutorWorkerTask(Runnable run, Consumer<AutoDisposable> worker) {
@@ -770,41 +356,24 @@ public final class ExecutorSchedulerService implements SchedulerService {
             @Override
             @SuppressWarnings("unchecked")
             public void close() {
-                setRelease(null);
-                Consumer<AutoDisposable> w = (Consumer<AutoDisposable>)WORKER.getAndSet(this, null);
-                if (w != null) {
-                    w.accept(this);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             @SuppressWarnings("unchecked")
             public void run() {
-                Runnable r = getAcquire();
-                if (r != null) {
-                    setRelease(null);
-                    try {
-                        try {
-                            r.run();
-                        } catch (Throwable ex) {
-                            FolyamPlugins.onError(ex);
-                        }
-                    } finally {
-                        Consumer<AutoDisposable> w = (Consumer<AutoDisposable>)WORKER.getAcquire(this);
-                        if (w != null) {
-                            WORKER.setRelease(this, null);
-                            w.accept(this);
-                        }
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
+
         static final class ExecutorWorkerTimedTask extends AtomicReference<Runnable> implements Runnable, AutoDisposable {
 
             Consumer<AutoDisposable> worker;
+
             static final VarHandle WORKER = VH.find(MethodHandles.lookup(), ExecutorWorkerTimedTask.class, "worker", Consumer.class);
 
             Future<?> first;
+
             static final VarHandle FIRST = VH.find(MethodHandles.lookup(), ExecutorWorkerTimedTask.class, "first", Future.class);
 
             ExecutorWorkerTimedTask(Runnable run, Consumer<AutoDisposable> worker) {
@@ -815,43 +384,17 @@ public final class ExecutorSchedulerService implements SchedulerService {
             @Override
             @SuppressWarnings("unchecked")
             public void close() {
-                setRelease(null);
-                Future<?> f = (Future<?>)FIRST.getAndSet(this, CANCELLED);
-                if (f != null) {
-                    f.cancel(true);
-                }
-                Consumer<AutoDisposable> w = (Consumer<AutoDisposable>)WORKER.getAndSet(this, null);
-                if (w != null) {
-                    w.accept(this);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             @SuppressWarnings("unchecked")
             public void run() {
-                Runnable r = getAcquire();
-                if (r != null) {
-                    setRelease(null);
-                    try {
-                        try {
-                            r.run();
-                        } catch (Throwable ex) {
-                            FolyamPlugins.onError(ex);
-                        }
-                    } finally {
-                        Consumer<AutoDisposable> w = (Consumer<AutoDisposable>)WORKER.getAcquire(this);
-                        if (w != null) {
-                            WORKER.setRelease(this, null);
-                            w.accept(this);
-                        }
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             void setFirst(Future<?> f) {
-                if (!FIRST.compareAndSet(this, null, f)) {
-                    f.cancel(true);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

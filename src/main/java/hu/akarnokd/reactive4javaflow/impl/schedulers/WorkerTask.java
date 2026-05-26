@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.schedulers;
 
 import hu.akarnokd.reactive4javaflow.FolyamPlugins;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.VH;
-
 import java.lang.invoke.*;
 import java.util.concurrent.*;
 import java.util.function.Consumer;
@@ -29,9 +27,11 @@ public final class WorkerTask implements Callable<Void>, Runnable, AutoDisposabl
     final Runnable run;
 
     Consumer<? super WorkerTask> worker;
+
     static final VarHandle WORKER = VH.find(MethodHandles.lookup(), WorkerTask.class, "worker", Consumer.class);
 
     Future<?> future;
+
     static final VarHandle FUTURE = VH.find(MethodHandles.lookup(), WorkerTask.class, "future", Future.class);
 
     Thread runner;
@@ -47,83 +47,24 @@ public final class WorkerTask implements Callable<Void>, Runnable, AutoDisposabl
 
     @Override
     public void close() {
-        Future<?> f = (Future<?>)FUTURE.getAcquire(this);
-        if (f != DONE && f != CLOSED) {
-            if (FUTURE.compareAndSet(this, f, CLOSED)) {
-                if (f != null) {
-                    f.cancel(runner != Thread.currentThread());
-                }
-            }
-        }
-        Consumer<? super WorkerTask> w = (Consumer<? super WorkerTask>)WORKER.getAndSet(this, null);
-        if (w != null) {
-            w.accept(this);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setFutureNoCancel(Future<?> future) {
-        Future<?> f = (Future<?>)FUTURE.getAcquire(this);
-        if (f != DONE) {
-            FUTURE.compareAndSet(this, f, future);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setFutureCanCancel(Future<?> future) {
-        Future<?> f = (Future<?>)FUTURE.getAcquire(this);
-        if (f != DONE && f != CLOSED) {
-            if (FUTURE.compareAndSet(this, f, future)) {
-                return;
-            }
-            f = (Future<?>)FUTURE.getAcquire(this);
-            if (f == DONE) {
-                return;
-            }
-        }
-        f.cancel(runner == Thread.currentThread());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void run() {
-        try {
-            runner = Thread.currentThread();
-            try {
-                run.run();
-            } catch (Throwable ex) {
-                FolyamPlugins.onError(ex);
-                Future<?> f = (Future<?>)FUTURE.getAndSet(this, CLOSED);
-                if (f != null) {
-                    f.cancel(false);
-                }
-                Consumer<? super WorkerTask> w = (Consumer<? super WorkerTask>) WORKER.getAcquire(this);
-                if (w != null) {
-                    WORKER.setRelease(this, null);
-                    w.accept(this);
-                }
-            }
-        } finally {
-            runner = null;
-        }
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Void call() throws Exception {
-        try {
-            runner = Thread.currentThread();
-            try {
-                run.run();
-            } catch (Throwable ex) {
-                FolyamPlugins.onError(ex);
-            }
-        } finally {
-            runner = null;
-            FUTURE.setRelease(this, DONE);
-            Consumer<? super WorkerTask> w = (Consumer<? super WorkerTask>) WORKER.getAcquire(this);
-            if (w != null) {
-                WORKER.setRelease(this, null);
-                w.accept(this);
-            }
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

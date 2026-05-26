@@ -24,3 +24,7 @@ bin/
 local.properties
 .idea
 *.iml
+.aider*
+logs/
+.commit0_scripts/
+.github/workflows/

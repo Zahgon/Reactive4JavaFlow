@@ -13,14 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.errors;
 
 public final class CompositeThrowable extends RuntimeException {
 
     @Override
     public Throwable fillInStackTrace() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public CompositeThrowable(Throwable t1, Throwable t2) {
@@ -35,18 +34,10 @@ public final class CompositeThrowable extends RuntimeException {
     }
 
     public CompositeThrowable copyAndAdd(Throwable next) {
-        CompositeThrowable ct = new CompositeThrowable(getSuppressed());
-        ct.addSuppressed(next);
-        return ct;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Throwable combine(Throwable previous, Throwable next) {
-        if (previous == null) {
-            return next;
-        }
-        if (previous instanceof CompositeThrowable) {
-            return ((CompositeThrowable)previous).copyAndAdd(next);
-        }
-        return new CompositeThrowable(previous, next);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

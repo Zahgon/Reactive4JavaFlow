@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.FusedDynamicSource;
 import hu.akarnokd.reactive4javaflow.impl.DeferredScalarSubscription;
-
 import java.util.concurrent.Callable;
 
 public final class FolyamCallableAllowEmpty<T> extends Folyam<T> implements FusedDynamicSource<T> {
@@ -32,27 +30,11 @@ public final class FolyamCallableAllowEmpty<T> extends Folyam<T> implements Fuse
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        DeferredScalarSubscription<T> dss = new DeferredScalarSubscription<>(s);
-        s.onSubscribe(dss);
-
-        if (!dss.isCancelled()) {
-            T v;
-            try {
-                v = callable.call();
-            } catch (Throwable ex) {
-                dss.error(ex);
-                return;
-            }
-            if (v != null) {
-                dss.complete(v);
-            } else {
-                dss.complete();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T value() throws Throwable {
-        return callable.call();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

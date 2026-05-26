@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.processors.*;
-
 import java.lang.invoke.*;
 import java.util.Objects;
 import java.util.concurrent.Flow;
@@ -39,26 +37,7 @@ public final class FolyamRetryWhen<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        FolyamProcessor<Throwable> signaller = new DirectProcessor<Throwable>().toSerialized();
-        Flow.Publisher<?> p;
-
-        try {
-            p = Objects.requireNonNull(handler.apply(signaller), "The handler returned a null Flow.Publisher");
-        } catch (Throwable ex) {
-            EmptySubscription.error(s, ex);
-            return;
-        }
-
-        AbstractRetryWhen<T> parent;
-        if (s instanceof ConditionalSubscriber) {
-            parent = new RetryWhenConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, source, signaller);
-        } else {
-            parent = new RetryWhenSubscriber<>(s, source, signaller);
-        }
-
-        s.onSubscribe(parent);
-        p.subscribe(parent.responder);
-        parent.next();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractRetryWhen<T> extends SubscriptionArbiter implements FolyamSubscriber<T> {
@@ -70,12 +49,15 @@ public final class FolyamRetryWhen<T> extends Folyam<T> {
         final HandlerSubscriber responder;
 
         int wipEmission;
+
         static final VarHandle WIP_EMISSION = VH.find(MethodHandles.lookup(), AbstractRetryWhen.class, "wipEmission", int.class);
 
         Throwable error;
+
         static final VarHandle ERROR = VH.find(MethodHandles.lookup(), AbstractRetryWhen.class, "error", Throwable.class);
 
         int wipAgain;
+
         static final VarHandle WIP_AGAIN = VH.find(MethodHandles.lookup(), AbstractRetryWhen.class, "wipAgain", int.class);
 
         long produced;
@@ -87,35 +69,21 @@ public final class FolyamRetryWhen<T> extends Folyam<T> {
         }
 
         public final void onSubscribe(Flow.Subscription subscription) {
-            arbiterReplace(subscription);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onError(Throwable throwable) {
-            responder.request(1);
-            signaller.onNext(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            super.cancel();
-            responder.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void next() {
-            if ((int) WIP_AGAIN.getAndAdd(this, 1) == 0) {
-                do {
-                    if (arbiterIsCancelled()) {
-                        return;
-                    }
-                    long p = produced;
-                    if (p != 0L) {
-                        produced = 0;
-                        arbiterProduced(p);
-                    }
-                    source.subscribe(this);
-                } while ((int)WIP_AGAIN.getAndAdd(this, -1) - 1 != 0);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void error(Throwable ex);
@@ -134,23 +102,20 @@ public final class FolyamRetryWhen<T> extends Folyam<T> {
 
         @Override
         public void onNext(T item) {
-            produced++;
-            HalfSerializer.onNext(actual, this, WIP_EMISSION, ERROR, item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            responder.cancel();
-            HalfSerializer.onComplete(actual, this, WIP_EMISSION, ERROR);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void complete() {
-            HalfSerializer.onComplete(actual, this, WIP_EMISSION, ERROR);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void error(Throwable ex) {
-            super.cancel();
-            HalfSerializer.onError(actual, this, WIP_EMISSION, ERROR, ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -165,33 +130,25 @@ public final class FolyamRetryWhen<T> extends Folyam<T> {
 
         @Override
         public void onNext(T item) {
-            produced++;
-            HalfSerializer.onNext(actual, this, WIP_EMISSION, ERROR, item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            if (HalfSerializer.tryOnNext(actual, this, WIP_EMISSION, ERROR, item)) {
-                produced++;
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            responder.cancel();
-            HalfSerializer.onComplete(actual, this, WIP_EMISSION, ERROR);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void complete() {
-            super.cancel();
-            HalfSerializer.onComplete(actual, this, WIP_EMISSION, ERROR);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void error(Throwable ex) {
-            super.cancel();
-            HalfSerializer.onError(actual, this, WIP_EMISSION, ERROR, ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -200,9 +157,11 @@ public final class FolyamRetryWhen<T> extends Folyam<T> {
         final AbstractRetryWhen<?> parent;
 
         Flow.Subscription upstream;
+
         static final VarHandle UPSTREAM = VH.find(MethodHandles.lookup(), HandlerSubscriber.class, "upstream", Flow.Subscription.class);
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), HandlerSubscriber.class, "requested", long.class);
 
         HandlerSubscriber(AbstractRetryWhen<?> parent) {
@@ -211,33 +170,32 @@ public final class FolyamRetryWhen<T> extends Folyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            SubscriptionHelper.deferredReplace(this, UPSTREAM, REQUESTED, subscription);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object item) {
-            parent.next();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            parent.error(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.complete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.deferredRequest(this, UPSTREAM, REQUESTED, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            SubscriptionHelper.cancel(this, UPSTREAM);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.VH;
-
 import java.lang.invoke.*;
 import java.util.function.Consumer;
 
@@ -32,6 +30,7 @@ public final class ConnectableFolyamAutoConnect<T> extends Folyam<T> {
     final Consumer<? super AutoDisposable> onConnect;
 
     int count;
+
     static final VarHandle COUNT = VH.find(MethodHandles.lookup(), ConnectableFolyamAutoConnect.class, "count", int.class);
 
     public ConnectableFolyamAutoConnect(ConnectableFolyam<T> source, int minSubscribers, Consumer<? super AutoDisposable> onConnect) {
@@ -42,9 +41,6 @@ public final class ConnectableFolyamAutoConnect<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        source.subscribe(s);
-        if ((int)COUNT.getAndAdd(this, 1) + 1 == minSubscribers) {
-            source.connect(onConnect);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

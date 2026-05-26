@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.util;
 
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.Objects;
 import java.util.function.BiConsumer;
@@ -29,11 +27,15 @@ public final class SpscLinkedArrayQueue<T> implements PlainQueue<T> {
     static final VarHandle ARRAY = MethodHandles.arrayElementVarHandle(Object[].class);
 
     Object[] producerArray;
+
     long producerIndex;
+
     static final VarHandle PRODUCER_INDEX = VH.find(MethodHandles.lookup(), SpscLinkedArrayQueue.class, "producerIndex", Long.TYPE);
 
     Object[] consumerArray;
+
     long consumerIndex;
+
     static final VarHandle CONSUMER_INDEX = VH.find(MethodHandles.lookup(), SpscLinkedArrayQueue.class, "consumerIndex", Long.TYPE);
 
     static final Object NEXT = new Object();
@@ -46,113 +48,29 @@ public final class SpscLinkedArrayQueue<T> implements PlainQueue<T> {
 
     @Override
     public boolean offer(T item) {
-        Objects.requireNonNull(item, "item == null");
-        Object[] a = producerArray;
-        int m = mask;
-        long pi = producerIndex;
-
-        int offset = (int)pi & m;
-        int offset1 = (int)(pi + 1) & m;
-
-        if (ARRAY.getAcquire(a, offset1) != null) {
-            Object[] b = new Object[m + 2];
-            b[offset] = item;
-            a[m + 1] = b;
-            producerArray = b;
-            ARRAY.setRelease(a, offset, NEXT);
-        } else {
-            ARRAY.setRelease(a, offset, item);
-        }
-        PRODUCER_INDEX.setRelease(this, pi + 1);
-
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T poll() {
-        Object[] a = consumerArray;
-        int m = mask;
-        long ci = consumerIndex;
-        int offset = (int)ci & m;
-
-        Object v = ARRAY.getAcquire(a, offset);
-        if (v == null) {
-            return null;
-        }
-
-        if (v == NEXT) {
-            Object[] b = (Object[])a[m + 1];
-            v = b[offset];
-            a[m + 1] = null;
-            consumerArray = b;
-            ARRAY.setRelease(b, offset, null);
-        }
-        CONSUMER_INDEX.setRelease(this, ci + 1);
-
-        return (T)v;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        return (long)PRODUCER_INDEX.getAcquire(this) == (long)CONSUMER_INDEX.getAcquire(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        QueueHelper.clear(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void offer(T item1, T item2) {
-        Objects.requireNonNull(item1, "item1 == null");
-        Objects.requireNonNull(item2, "item2 == null");
-
-        Object[] a = producerArray;
-        int m = mask;
-        long pi = producerIndex;
-
-        int offset = (int)pi & m;
-        int offset2 = (int)(pi + 2) & m;
-
-        if (ARRAY.getAcquire(a, offset2) != null) {
-            Object[] b = new Object[m + 2];
-            b[offset] = item1;
-            b[offset + 1] = item2;
-            a[m + 1] = b;
-            producerArray = b;
-            ARRAY.setRelease(a, offset, NEXT);
-        } else {
-            ARRAY.set(a, offset + 1, item2);
-            ARRAY.setRelease(a, offset, item1);
-        }
-        PRODUCER_INDEX.setRelease(this, pi + 2);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean poll(BiConsumer<T, T> consumer) {
-        Object[] a = consumerArray;
-        int m = mask;
-        long ci = consumerIndex;
-        int offset = (int)ci & m;
-
-        Object v = ARRAY.getAcquire(a, offset);
-        if (v == null) {
-            return false;
-        }
-        Object w;
-        if (v == NEXT) {
-            Object[] b = (Object[])a[m + 1];
-            a[m + 1] = null;
-            consumerArray = b;
-            v = b[offset];
-            w = b[offset + 1];
-            b[offset + 1] = null;
-            ARRAY.setRelease(b, offset, null);
-        } else {
-            w = a[offset + 1];
-            a[offset + 1] = null;
-            ARRAY.setRelease(a, offset, null);
-        }
-        CONSUMER_INDEX.setRelease(this, ci + 2);
-        consumer.accept((T)v, (T)w);
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

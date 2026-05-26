@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedBiFunction;
 import hu.akarnokd.reactive4javaflow.impl.DeferredScalarSubscription;
-
 import java.util.Objects;
 import java.util.concurrent.Flow;
 
@@ -36,7 +34,7 @@ public final class FolyamReduce<T> extends Esetleg<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        source.subscribe(new ReduceSubscriber<>(s, reducer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ReduceSubscriber<T> extends DeferredScalarSubscription<T> implements FolyamSubscriber<T> {
@@ -52,50 +50,27 @@ public final class FolyamReduce<T> extends Esetleg<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            actual.onSubscribe(this);
-            subscription.request(Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            if (getPlain() != CANCELLED) {
-                T v = value;
-                if (v == null) {
-                    value = item;
-                } else {
-                    try {
-                        value = Objects.requireNonNull(reducer.apply(v, item), "The reducer returned a null value");
-                    } catch (Throwable ex) {
-                        value = null;
-                        upstream.cancel();
-                        error(ex);
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            value = null;
-            error(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            T v = value;
-            if (v != null) {
-                value = null;
-                complete(v);
-            } else {
-                complete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            super.cancel();
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

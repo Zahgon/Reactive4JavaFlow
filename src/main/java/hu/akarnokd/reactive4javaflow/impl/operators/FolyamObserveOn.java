@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.*;
-
 import java.lang.invoke.*;
 import java.util.concurrent.Flow;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -41,11 +39,7 @@ public final class FolyamObserveOn<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new ObserveOnConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, prefetch, executor.worker()));
-        } else {
-            source.subscribe(new ObserveOnSubscriber<>(s, prefetch, executor.worker()));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractObserveOn<T> extends AtomicInteger implements FolyamSubscriber<T>, FusedSubscription<T>, Runnable {
@@ -61,12 +55,15 @@ public final class FolyamObserveOn<T> extends Folyam<T> {
         FusedQueue<T> queue;
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), AbstractObserveOn.class, "requested", Long.TYPE);
 
         volatile boolean cancelled;
 
         boolean done;
+
         static final VarHandle DONE = VH.find(MethodHandles.lookup(), AbstractObserveOn.class, "done", Boolean.TYPE);
+
         Throwable error;
 
         long emitted;
@@ -85,132 +82,62 @@ public final class FolyamObserveOn<T> extends Folyam<T> {
 
         @Override
         public final void request(long n) {
-            SubscriptionHelper.addRequested(this, REQUESTED, n);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         public final void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            if (subscription instanceof FusedSubscription) {
-                FusedSubscription<T> fs = (FusedSubscription<T>) subscription;
-                int m = fs.requestFusion(ANY | BOUNDARY);
-                if (m == SYNC) {
-                    sourceFused = m;
-                    queue = fs;
-                    DONE.setRelease(this, true);
-                    onStart();
-                    return;
-                }
-                if (m == ASYNC) {
-                    sourceFused = m;
-                    queue = fs;
-                    onStart();
-                    fs.request(prefetch);
-                    return;
-                }
-            }
-
-            int p = prefetch;
-            if (p == 1) {
-                queue = new SpscOneQueue<>();
-            } else {
-                queue = new SpscArrayQueue<>(p);
-            }
-            onStart();
-            subscription.request(p);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final int requestFusion(int mode) {
-            if ((mode & ASYNC) != 0) {
-                outputFused = true;
-                return ASYNC;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onNext(T item) {
-            if (item != null) {
-                if (!queue.offer(item)) {
-                    upstream.cancel();
-                    onError(new IllegalStateException("Queue full?! Check the upstream " + upstream.getClass() + " for backpressure bugs!"));
-                    return;
-                }
-            }
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onError(Throwable throwable) {
-            if (done) {
-                FolyamPlugins.onError(throwable);
-                return;
-            }
-            error = throwable;
-            DONE.setRelease(this, true);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onComplete() {
-            DONE.setRelease(this, true);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            cancelled = true;
-            upstream.cancel();
-            worker.close();
-            if (getAndIncrement() == 0) {
-                queue.clear();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final T poll() throws Throwable {
-            T v = queue.poll();
-            if (v != null && sourceFused != SYNC) {
-                int e = consumed + 1;
-                if (e == limit) {
-                    consumed = 0;
-                    upstream.request(e);
-                } else {
-                    consumed = e;
-                }
-            }
-            return v;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean isEmpty() {
-            return queue.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void clear() {
-            queue.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void drain() {
-            if (getAndIncrement() == 0) {
-                worker.schedule(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            if (outputFused) {
-                drainFused();
-            } else
-            if (sourceFused == SYNC) {
-                drainSync();
-            } else {
-                drainNormal();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void onStart();
@@ -233,190 +160,23 @@ public final class FolyamObserveOn<T> extends Folyam<T> {
 
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drainNormal() {
-            int missed = 1;
-            FolyamSubscriber<? super T> a = actual;
-            FusedQueue<T> q = queue;
-            long e = emitted;
-            int c = consumed;
-            int lim = limit;
-
-            for (;;) {
-
-                long r = (long)REQUESTED.getAcquire(this);
-
-                while (e != r) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    boolean d = (boolean)DONE.getAcquire(this);
-                    T v;
-
-                    try {
-                        v = q.poll();
-                    } catch (Throwable ex) {
-                        upstream.cancel();
-                        DONE.setRelease(this, true);
-                        q.clear();
-                        a.onError(ex);
-                        worker.close();
-                        return;
-                    }
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        worker.close();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    a.onNext(v);
-
-                    e++;
-
-                    if (++c == lim) {
-                        c = 0;
-                        upstream.request(lim);
-                    }
-                }
-
-                if (e == r) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    boolean d = (boolean)DONE.getAcquire(this);
-                    if (d && q.isEmpty()) {
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        worker.close();
-                        return;
-                    }
-                }
-
-                consumed = c;
-                emitted = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drainSync() {
-            int missed = 1;
-            FolyamSubscriber<? super T> a = actual;
-            FusedQueue<T> q = queue;
-            long e = emitted;
-
-            for (;;) {
-
-                long r = (long)REQUESTED.getAcquire(this);
-
-                while (e != r) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    T v;
-
-                    try {
-                        v = q.poll();
-                    } catch (Throwable ex) {
-                        upstream.cancel();
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-
-                    if (v == null) {
-                        a.onComplete();
-                        worker.close();
-                        return;
-                    }
-
-                    a.onNext(v);
-                    e++;
-                }
-
-                if (cancelled) {
-                    q.clear();
-                    return;
-                }
-
-                if (q.isEmpty()) {
-                    a.onComplete();
-                    worker.close();
-                    return;
-                }
-
-                emitted = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drainFused() {
-            int missed = 1;
-            FolyamSubscriber<? super T> a = actual;
-            FusedQueue<T> q = queue;
-
-            for (;;) {
-
-                if (cancelled) {
-                    q.clear();
-                    break;
-                }
-
-                boolean d = (boolean)DONE.getAcquire(this);
-
-                if (!q.isEmpty()) {
-                    a.onNext(null);
-                }
-
-                if (d) {
-                    Throwable ex = error;
-                    if (ex == null) {
-                        a.onComplete();
-                    } else {
-                        a.onError(ex);
-                    }
-                    worker.close();
-                    return;
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     static final class ObserveOnConditionalSubscriber<T> extends AbstractObserveOn<T> {
@@ -430,190 +190,22 @@ public final class FolyamObserveOn<T> extends Folyam<T> {
 
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drainNormal() {
-            int missed = 1;
-            ConditionalSubscriber<? super T> a = actual;
-            FusedQueue<T> q = queue;
-            long e = emitted;
-            int c = consumed;
-            int lim = limit;
-
-            for (;;) {
-
-                long r = (long)REQUESTED.getAcquire(this);
-
-                while (e != r) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    boolean d = (boolean)DONE.getAcquire(this);
-                    T v;
-
-                    try {
-                        v = q.poll();
-                    } catch (Throwable ex) {
-                        upstream.cancel();
-                        DONE.setRelease(this, true);
-                        q.clear();
-                        a.onError(ex);
-                        worker.close();
-                        return;
-                    }
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        worker.close();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    if (a.tryOnNext(v)) {
-                        e++;
-                    }
-
-                    if (++c == lim) {
-                        c = 0;
-                        upstream.request(lim);
-                    }
-                }
-
-                if (e == r) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    boolean d = (boolean)DONE.getAcquire(this);
-                    if (d && q.isEmpty()) {
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        worker.close();
-                        return;
-                    }
-                }
-
-                consumed = c;
-                emitted = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drainSync() {
-            int missed = 1;
-            ConditionalSubscriber<? super T> a = actual;
-            FusedQueue<T> q = queue;
-            long e = emitted;
-
-            for (;;) {
-
-                long r = (long)REQUESTED.getAcquire(this);
-
-                while (e != r) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    T v;
-
-                    try {
-                        v = q.poll();
-                    } catch (Throwable ex) {
-                        upstream.cancel();
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-
-                    if (v == null) {
-                        a.onComplete();
-                        worker.close();
-                        return;
-                    }
-
-                    if (a.tryOnNext(v)) {
-                        e++;
-                    }
-                }
-
-                if (cancelled) {
-                    q.clear();
-                    return;
-                }
-
-                if (q.isEmpty()) {
-                    a.onComplete();
-                    worker.close();
-                    return;
-                }
-
-                emitted = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drainFused() {
-            int missed = 1;
-            ConditionalSubscriber<? super T> a = actual;
-            FusedQueue<T> q = queue;
-
-            for (;;) {
-
-                if (cancelled) {
-                    q.clear();
-                    break;
-                }
-
-                boolean d = (boolean)DONE.getAcquire(this);
-
-                if (!q.isEmpty()) {
-                    a.tryOnNext(null);
-                }
-
-                if (d) {
-                    Throwable ex = error;
-                    if (ex == null) {
-                        a.onComplete();
-                    } else {
-                        a.onError(ex);
-                    }
-                    worker.close();
-                    return;
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

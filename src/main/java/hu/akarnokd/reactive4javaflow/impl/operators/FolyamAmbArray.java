@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.Arrays;
 import java.util.concurrent.Flow;
@@ -35,41 +33,11 @@ public final class FolyamAmbArray<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        Flow.Publisher<? extends T>[] srcs = sources;
-        int n = srcs.length;
-        if (n == 0) {
-            EmptySubscription.complete(s);
-            return;
-        }
-        if (n == 1) {
-            Flow.Publisher<? extends T> fp = srcs[0];
-            if (fp == null) {
-                EmptySubscription.error(s, new NullPointerException("Flow.Publisher[0] == null"));
-            } else {
-                fp.subscribe(s);
-            }
-            return;
-        }
-        if (s instanceof ConditionalSubscriber) {
-            AmbConditionalCoordinator<T> parent = new AmbConditionalCoordinator<>((ConditionalSubscriber<? super T>)s, n);
-            s.onSubscribe(parent);
-            parent.subscribe(srcs, n);
-        } else {
-            AmbCoordinator<T> parent = new AmbCoordinator<>(s, n);
-            s.onSubscribe(parent);
-            parent.subscribe(srcs, n);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Folyam<T> ambWith(Folyam<T> source, Flow.Publisher<? extends T> other) {
-        if (source instanceof FolyamAmbArray) {
-            FolyamAmbArray aa = (FolyamAmbArray) source;
-            int n = aa.sources.length;
-            Flow.Publisher<? extends T>[] newSrcs = Arrays.copyOf(aa.sources, n + 1);
-            newSrcs[n] = other;
-            return new FolyamAmbArray<>(newSrcs);
-        }
-        return new FolyamAmbArray<>(new Flow.Publisher[] { source, other });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractInnerSubscriber implements Flow.Subscription {
@@ -77,9 +45,11 @@ public final class FolyamAmbArray<T> extends Folyam<T> {
         final int index;
 
         Flow.Subscription upstream;
+
         static final VarHandle UPSTREAM = VH.find(MethodHandles.lookup(), AbstractInnerSubscriber.class, "upstream", Flow.Subscription.class);
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), AbstractInnerSubscriber.class, "requested", Long.TYPE);
 
         boolean won;
@@ -89,17 +59,17 @@ public final class FolyamAmbArray<T> extends Folyam<T> {
         }
 
         public final void onSubscribe(Flow.Subscription subscription) {
-            SubscriptionHelper.deferredReplace(this, UPSTREAM, REQUESTED, subscription);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            SubscriptionHelper.deferredRequest(this, UPSTREAM, REQUESTED, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            SubscriptionHelper.cancel(this, UPSTREAM);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -117,67 +87,23 @@ public final class FolyamAmbArray<T> extends Folyam<T> {
         }
 
         public void subscribe(Flow.Publisher<? extends T>[] sources, int n) {
-            AmbInnerSubscriber<T>[] subs = this.subscribers;
-            for (int i = 0; i < n; i++) {
-                if (getAcquire() != -1) {
-                    break;
-                }
-                Flow.Publisher<? extends T> p = sources[i];
-                if (p == null) {
-                    for (AmbInnerSubscriber<T> inner : subs) {
-                        inner.cancel();
-                    }
-                    Throwable ex = new NullPointerException("Flow.Publisher[" + i + "] == null");
-                    if (compareAndSet(-1, Integer.MAX_VALUE)) {
-                        subs[i].actual.onError(ex);
-                    } else {
-                        FolyamPlugins.onError(ex);
-                    }
-                    return;
-                }
-                p.subscribe(subs[i]);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            int idx = getAcquire();
-            if (idx < 0) {
-                for (AmbInnerSubscriber<T> inner : subscribers) {
-                    inner.request(n);
-                }
-            } else if (idx != Integer.MAX_VALUE) {
-                subscribers[idx].request(n);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            int idx = getAndSet(Integer.MAX_VALUE);
-            if (idx == -1) {
-                for (AmbInnerSubscriber<T> inner : subscribers) {
-                    inner.cancel();
-                }
-            } else
-            if (idx != Integer.MAX_VALUE) {
-                subscribers[idx].cancel();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean tryWin(int index) {
-            if (getAcquire() == -1 && compareAndSet(-1, index)) {
-                AmbInnerSubscriber<T>[] subs = this.subscribers;
-                int n = subs.length;
-                for (int i = 0; i < index; i++) {
-                    subs[i].cancel();
-                }
-                for (int i = index + 1; i < n; i++) {
-                    subs[i].cancel();
-                }
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
+
         static final class AmbInnerSubscriber<T> extends AbstractInnerSubscriber implements FolyamSubscriber<T> {
 
             final FolyamSubscriber<? super T> actual;
@@ -192,36 +118,17 @@ public final class FolyamAmbArray<T> extends Folyam<T> {
 
             @Override
             public void onNext(T item) {
-                if (won) {
-                    actual.onNext(item);
-                } else {
-                    if (parent.tryWin(index)) {
-                        won = true;
-                        actual.onNext(item);
-                    } else {
-                        upstream.cancel();
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable throwable) {
-                if (won) {
-                    actual.onError(throwable);
-                } else {
-                    if (parent.tryWin(index)) {
-                        actual.onError(throwable);
-                    } else {
-                        FolyamPlugins.onError(throwable);
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                if (won || parent.tryWin(index)) {
-                    actual.onComplete();
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
@@ -240,67 +147,23 @@ public final class FolyamAmbArray<T> extends Folyam<T> {
         }
 
         public void subscribe(Flow.Publisher<? extends T>[] sources, int n) {
-            AmbInnerConditionalSubscriber<T>[] subs = this.subscribers;
-            for (int i = 0; i < n; i++) {
-                if (getAcquire() != -1) {
-                    break;
-                }
-                Flow.Publisher<? extends T> p = sources[i];
-                if (p == null) {
-                    for (AmbInnerConditionalSubscriber<T> inner : subs) {
-                        inner.cancel();
-                    }
-                    Throwable ex = new NullPointerException("Flow.Publisher[" + i + "] == null");
-                    if (compareAndSet(-1, Integer.MAX_VALUE)) {
-                        subs[i].actual.onError(ex);
-                    } else {
-                        FolyamPlugins.onError(ex);
-                    }
-                    return;
-                }
-                p.subscribe(subs[i]);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            int idx = getAcquire();
-            if (idx < 0) {
-                for (AmbInnerConditionalSubscriber<T> inner : subscribers) {
-                    inner.request(n);
-                }
-            } else if (idx != Integer.MAX_VALUE) {
-                subscribers[idx].request(n);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            int idx = getAndSet(Integer.MAX_VALUE);
-            if (idx == -1) {
-                for (AmbInnerConditionalSubscriber<T> inner : subscribers) {
-                    inner.cancel();
-                }
-            } else
-            if (idx != Integer.MAX_VALUE) {
-                subscribers[idx].cancel();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean tryWin(int index) {
-            if (getAcquire() == -1 && compareAndSet(-1, index)) {
-                AmbInnerConditionalSubscriber<T>[] subs = this.subscribers;
-                int n = subs.length;
-                for (int i = 0; i < index; i++) {
-                    subs[i].cancel();
-                }
-                for (int i = index + 1; i < n; i++) {
-                    subs[i].cancel();
-                }
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
+
         static final class AmbInnerConditionalSubscriber<T> extends AbstractInnerSubscriber implements ConditionalSubscriber<T> {
 
             final ConditionalSubscriber<? super T> actual;
@@ -315,51 +178,23 @@ public final class FolyamAmbArray<T> extends Folyam<T> {
 
             @Override
             public void onNext(T item) {
-                if (won) {
-                    actual.onNext(item);
-                } else {
-                    if (parent.tryWin(index)) {
-                        won = true;
-                        actual.onNext(item);
-                    } else {
-                        upstream.cancel();
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean tryOnNext(T item) {
-                if (won) {
-                    return actual.tryOnNext(item);
-                }
-                if (parent.tryWin(index)) {
-                    won = true;
-                    return actual.tryOnNext(item);
-                }
-                upstream.cancel();
-                return false;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable throwable) {
-                if (won) {
-                    actual.onError(throwable);
-                } else {
-                    if (parent.tryWin(index)) {
-                        actual.onError(throwable);
-                    } else {
-                        FolyamPlugins.onError(throwable);
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                if (won || parent.tryWin(index)) {
-                    actual.onComplete();
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
-
 }

@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.disposables.SequentialAutoDisposable;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.EmptySubscription;
-
 import java.util.Objects;
 import java.util.concurrent.Flow;
 
@@ -41,24 +39,6 @@ public final class EsetlegMulticast<T, U, R> extends Esetleg<R> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super R> s) {
-        Flow.Publisher<? extends R> p;
-        ConnectableFolyam<U> conn;
-        try {
-            conn = Objects.requireNonNull(multicaster.apply(source), "The multicaster returned a null ConnectableFolyam");
-            p = Objects.requireNonNull(handler.apply(conn), "The handler returned a null Flow.Publisher");
-        } catch (Throwable ex) {
-            EmptySubscription.error(s, ex);
-            return;
-        }
-
-        SequentialAutoDisposable sd = new SequentialAutoDisposable();
-
-        if (s instanceof ConditionalSubscriber) {
-            p.subscribe(new FolyamPublish.PublishConditionalSubscriber<>((ConditionalSubscriber<? super R>)s, sd));
-        } else {
-            p.subscribe(new FolyamPublish.PublishSubscriber<>(s, sd));
-        }
-
-        conn.connect(sd::replace);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.processors;
 
 import hu.akarnokd.reactive4javaflow.Esetleg;
@@ -22,14 +21,11 @@ public abstract class EsetlegProcessor<T> extends Esetleg<T> implements FlowProc
 
     @Override
     public EsetlegProcessor<T> toSerialized() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final EsetlegProcessor<T> refCount() {
-        if (this instanceof EsetlegProcessorRefCount) {
-            return this;
-        }
-        return new EsetlegProcessorRefCount<>(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

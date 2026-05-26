@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
-
 import java.util.concurrent.Flow;
 
 /**
@@ -27,6 +25,7 @@ import java.util.concurrent.Flow;
  * @param <T> the value type
  */
 public final class ParallelFromArray<T> extends ParallelFolyam<T> {
+
     final Flow.Publisher<? extends T>[] sources;
 
     public ParallelFromArray(Flow.Publisher<? extends T>[] sources) {
@@ -35,15 +34,11 @@ public final class ParallelFromArray<T> extends ParallelFolyam<T> {
 
     @Override
     public int parallelism() {
-        return sources.length;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void subscribeActual(FolyamSubscriber<? super T>[] subscribers) {
-        int n = subscribers.length;
-
-        for (int i = 0; i < n; i++) {
-            sources[i].subscribe(subscribers[i]);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

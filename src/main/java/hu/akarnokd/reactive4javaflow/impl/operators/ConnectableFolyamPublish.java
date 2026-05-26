@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.processors.MulticastProcessor;
-
 import java.lang.invoke.*;
 import java.util.concurrent.Flow;
 import java.util.function.Consumer;
@@ -32,6 +30,7 @@ public final class ConnectableFolyamPublish<T> extends ConnectableFolyam<T> {
     final int prefetch;
 
     MulticastProcessor<T> processor;
+
     static final VarHandle PROCESSOR = VH.find(MethodHandles.lookup(), ConnectableFolyamPublish.class, "processor", MulticastProcessor.class);
 
     static final Flow.Subscription CONNECT = new BooleanSubscription();
@@ -43,44 +42,16 @@ public final class ConnectableFolyamPublish<T> extends ConnectableFolyam<T> {
 
     @Override
     protected AutoDisposable connectActual(Consumer<? super AutoDisposable> connectionHandler) {
-        for (;;) {
-            MulticastProcessor<T> mp = (MulticastProcessor<T>)PROCESSOR.getAcquire(this);
-            if (mp == null) {
-                mp = new MulticastProcessor<>(prefetch);
-                if (!PROCESSOR.compareAndSet(this, null, mp)) {
-                    continue;
-                }
-            }
-            boolean b = mp.prepare(CONNECT);
-            connectionHandler.accept(mp);
-            if (b) {
-                source.subscribe(mp);
-            }
-
-            return mp;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reset() {
-        MulticastProcessor<T> mp = (MulticastProcessor<T>)PROCESSOR.getAcquire(this);
-        if (mp != null && mp.hasTerminated()) {
-            PROCESSOR.compareAndSet(this, mp, null);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        for (;;) {
-            MulticastProcessor<T> mp = (MulticastProcessor<T>) PROCESSOR.getAcquire(this);
-            if (mp == null) {
-                mp = new MulticastProcessor<>(prefetch);
-                if (!PROCESSOR.compareAndSet(this, null, mp)) {
-                    continue;
-                }
-            }
-            mp.subscribe(s);
-            break;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

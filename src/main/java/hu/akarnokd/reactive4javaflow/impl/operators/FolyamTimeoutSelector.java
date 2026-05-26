@@ -13,20 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.*;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.lang.invoke.MethodHandles.Lookup;
 import java.util.Objects;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
-
 import static java.lang.invoke.MethodHandles.lookup;
 
 public final class FolyamTimeoutSelector<T> extends Folyam<T> {
@@ -45,11 +42,7 @@ public final class FolyamTimeoutSelector<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new TimeoutTimedSelectorConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, firstTimeout, itemTimeoutSelector));
-        } else {
-            source.subscribe(new TimeoutTimedSelectorSubscriber<>(s, firstTimeout, itemTimeoutSelector));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractTimeoutTimedSelector<T> extends AtomicLong implements Flow.Subscription {
@@ -61,6 +54,7 @@ public final class FolyamTimeoutSelector<T> extends Folyam<T> {
         Flow.Subscription upstream;
 
         AutoDisposable task;
+
         static final VarHandle TASK = VH.find(MethodHandles.lookup(), AbstractTimeoutTimedSelector.class, "task", AutoDisposable.class);
 
         protected AbstractTimeoutTimedSelector(Flow.Publisher<?> firstTimeout, CheckedFunction<? super T, ? extends Flow.Publisher<?>> itemTimeoutSelector) {
@@ -68,97 +62,40 @@ public final class FolyamTimeoutSelector<T> extends Folyam<T> {
             this.itemTimeoutSelector = itemTimeoutSelector;
         }
 
-
         public final void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            if (firstTimeout != null) {
-                AtomicDisposable d = new AtomicDisposable();
-                task = d;
-                onStart();
-                if (d.get() == null) {
-                    TimeoutInnerSubscriber inner = new TimeoutInnerSubscriber(this, 0);
-                    if (d.compareAndSet(null, inner)) {
-                        firstTimeout.subscribe(inner);
-                    }
-                }
-            } else {
-                onStart();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void onStart();
 
         @Override
         public final void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            if (getAndSet(Long.MIN_VALUE) != Long.MIN_VALUE) {
-                upstream.cancel();
-                DisposableHelper.close(this, TASK);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void timeout(long index) {
-            if (get() == index && compareAndSet(index, Long.MIN_VALUE)) {
-                upstream.cancel();
-                TASK.setRelease(this, DisposableHelper.CLOSED);
-                error(new TimeoutException("Timeout awaiting item index: " + index));
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void timeoutError(long index, Throwable ex) {
-            if (get() == index && compareAndSet(index, Long.MIN_VALUE)) {
-                upstream.cancel();
-                TASK.setRelease(this, DisposableHelper.CLOSED);
-                error(ex);
-            } else {
-                FolyamPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public final void onNext(T item) {
-            AutoDisposable d = task;
-            if (d != null) {
-                d.close();
-            }
-
-            long idx = getAcquire();
-            if (idx != Long.MIN_VALUE && compareAndSet(idx, idx + 1)) {
-                next(item);
-
-                Flow.Publisher<?> p;
-
-                try {
-                    p = Objects.requireNonNull(itemTimeoutSelector.apply(item), "The itemTimeoutSelector returned a null Flow.Publisher");
-                } catch (Throwable ex) {
-                    onError(ex);
-                    return;
-                }
-                // replace
-                TimeoutInnerSubscriber inner = new TimeoutInnerSubscriber(this, idx + 1);
-                if (DisposableHelper.replace(this, TASK, inner)) {
-                    p.subscribe(inner);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public final void onError(Throwable throwable) {
-            if (getAndSet(Long.MIN_VALUE) != Long.MIN_VALUE) {
-                error(throwable);
-                DisposableHelper.close(this, TASK);
-            } else {
-                FolyamPlugins.onError(throwable);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public final void onComplete() {
-            if (getAndSet(Long.MIN_VALUE) != Long.MIN_VALUE) {
-                complete();
-                DisposableHelper.close(this, TASK);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void error(Throwable ex);
@@ -180,49 +117,30 @@ public final class FolyamTimeoutSelector<T> extends Folyam<T> {
 
             @Override
             public void onSubscribe(Flow.Subscription subscription) {
-                if (SubscriptionHelper.replace(this, subscription)) {
-                    subscription.request(Long.MAX_VALUE);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(Object item) {
-                if (getPlain() != SubscriptionHelper.CANCELLED) {
-                    getPlain().cancel();
-                    setPlain(SubscriptionHelper.CANCELLED);
-
-                    parent.timeout(index);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable throwable) {
-                if (getPlain() != SubscriptionHelper.CANCELLED) {
-                    setPlain(SubscriptionHelper.CANCELLED);
-
-                    parent.timeoutError(index, throwable);
-                } else {
-                    FolyamPlugins.onError(throwable);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                if (getPlain() != SubscriptionHelper.CANCELLED) {
-                    setPlain(SubscriptionHelper.CANCELLED);
-
-                    parent.timeout(index);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void close() {
-                SubscriptionHelper.cancel(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
-
     }
-
 
     static final class TimeoutTimedSelectorSubscriber<T> extends AbstractTimeoutTimedSelector<T> implements FolyamSubscriber<T> {
 
@@ -235,22 +153,22 @@ public final class FolyamTimeoutSelector<T> extends Folyam<T> {
 
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void error(Throwable ex) {
-            actual.onError(ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void next(T item) {
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void complete() {
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -265,52 +183,27 @@ public final class FolyamTimeoutSelector<T> extends Folyam<T> {
 
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void error(Throwable ex) {
-            actual.onError(ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void next(T item) {
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            AutoDisposable d = task;
-            if (d != null) {
-                d.close();
-            }
-
-            long idx = getAcquire();
-            if (idx != Long.MIN_VALUE && compareAndSet(idx, idx + 1)) {
-                boolean b = actual.tryOnNext(item);
-
-                Flow.Publisher<?> p;
-
-                try {
-                    p = Objects.requireNonNull(itemTimeoutSelector.apply(item), "The itemTimeoutSelector returned a null Flow.Publisher");
-                } catch (Throwable ex) {
-                    onError(ex);
-                    return false;
-                }
-                // replace
-                TimeoutInnerSubscriber inner = new TimeoutInnerSubscriber(this, idx + 1);
-                if (DisposableHelper.replace(this, TASK, inner)) {
-                    p.subscribe(inner);
-                }
-                return b;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void complete() {
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

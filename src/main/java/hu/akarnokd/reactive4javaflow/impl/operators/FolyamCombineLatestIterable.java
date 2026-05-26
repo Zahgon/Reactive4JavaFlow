@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.impl.EmptySubscription;
-
 import java.util.Arrays;
 import java.util.concurrent.Flow;
 
@@ -42,21 +40,6 @@ public final class FolyamCombineLatestIterable<T, R> extends Folyam<R> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super R> s) {
-        Flow.Publisher<? extends T>[] srcs = new Flow.Publisher[8];
-        int n = 0;
-        try {
-            for (Flow.Publisher<? extends T> p : sources) {
-                if (n == srcs.length) {
-                    srcs = Arrays.copyOf(srcs, n + (n >> 2));
-                }
-                srcs[n++] = p;
-            }
-        } catch (Throwable ex) {
-            FolyamPlugins.handleFatal(ex);
-            EmptySubscription.error(s, ex);
-            return;
-        }
-
-        FolyamCombineLatest.subscribe(srcs, n, s, combiner, prefetch, delayError);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

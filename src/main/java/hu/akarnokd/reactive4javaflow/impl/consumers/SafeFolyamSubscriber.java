@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.consumers;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.errors.CompositeThrowable;
-
 import java.util.concurrent.Flow;
 
 public final class SafeFolyamSubscriber<T> implements FolyamSubscriber<T>, Flow.Subscription {
@@ -35,73 +33,31 @@ public final class SafeFolyamSubscriber<T> implements FolyamSubscriber<T>, Flow.
 
     @Override
     public void onSubscribe(Flow.Subscription subscription) {
-        upstream = subscription;
-        try {
-            actual.onSubscribe(this);
-        } catch (Throwable ex) {
-            done = true;
-            cancel();
-            FolyamPlugins.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T item) {
-        if (done) {
-            return;
-        }
-
-        try {
-            actual.onNext(item);
-        } catch (Throwable ex) {
-            cancel();
-            onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable throwable) {
-        if (done) {
-            FolyamPlugins.onError(throwable);
-            return;
-        }
-        done = true;
-        try {
-            actual.onError(throwable);
-        } catch (Throwable ex) {
-            FolyamPlugins.onError(new CompositeThrowable(throwable, ex));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (done) {
-            return;
-        }
-        done = true;
-        try {
-            actual.onComplete();
-        } catch (Throwable ex) {
-            FolyamPlugins.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void request(long n) {
-        try {
-            upstream.request(n);
-        } catch (Throwable ex) {
-            cancel();
-            FolyamPlugins.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        try {
-            upstream.cancel();
-        } catch (Throwable ex) {
-            FolyamPlugins.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

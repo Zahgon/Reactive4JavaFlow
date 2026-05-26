@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.errors.CompositeThrowable;
 import hu.akarnokd.reactive4javaflow.functionals.*;
 import hu.akarnokd.reactive4javaflow.impl.EmptySubscription;
-
 import java.util.Objects;
 import java.util.concurrent.Flow;
 
@@ -34,24 +32,21 @@ public final class ParallelPeek<T> extends ParallelFolyam<T> {
     final ParallelFolyam<T> source;
 
     final CheckedConsumer<? super T> onNext;
+
     final CheckedConsumer<? super T> onAfterNext;
+
     final CheckedConsumer<? super Throwable> onError;
+
     final CheckedRunnable onComplete;
+
     final CheckedConsumer<? super Flow.Subscription> onSubscribe;
+
     final CheckedConsumer<? super Long> onRequest;
+
     final CheckedRunnable onCancel;
 
-    public ParallelPeek(ParallelFolyam<T> source,
-                        CheckedConsumer<? super T> onNext,
-                        CheckedConsumer<? super T> onAfterNext,
-                        CheckedConsumer<? super Throwable> onError,
-                        CheckedRunnable onComplete,
-                        CheckedConsumer<? super Flow.Subscription> onSubscribe,
-                        CheckedConsumer<? super Long> onRequest,
-                        CheckedRunnable onCancel
-    ) {
+    public ParallelPeek(ParallelFolyam<T> source, CheckedConsumer<? super T> onNext, CheckedConsumer<? super T> onAfterNext, CheckedConsumer<? super Throwable> onError, CheckedRunnable onComplete, CheckedConsumer<? super Flow.Subscription> onSubscribe, CheckedConsumer<? super Long> onRequest, CheckedRunnable onCancel) {
         this.source = source;
-
         this.onNext = Objects.requireNonNull(onNext, "onNext is null");
         this.onAfterNext = Objects.requireNonNull(onAfterNext, "onAfterNext is null");
         this.onError = Objects.requireNonNull(onError, "onError is null");
@@ -63,21 +58,12 @@ public final class ParallelPeek<T> extends ParallelFolyam<T> {
 
     @Override
     public void subscribeActual(FolyamSubscriber<? super T>[] subscribers) {
-
-        int n = subscribers.length;
-        @SuppressWarnings("unchecked")
-        FolyamSubscriber<? super T>[] parents = new FolyamSubscriber[n];
-
-        for (int i = 0; i < n; i++) {
-            parents[i] = new ParallelPeekSubscriber<>(subscribers[i], this);
-        }
-
-        source.subscribe(parents);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int parallelism() {
-        return source.parallelism();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ParallelPeekSubscriber<T> implements FolyamSubscriber<T>, Flow.Subscription {
@@ -97,95 +83,32 @@ public final class ParallelPeek<T> extends ParallelFolyam<T> {
 
         @Override
         public void request(long n) {
-            try {
-                parent.onRequest.accept(n);
-            } catch (Throwable ex) {
-                FolyamPlugins.handleFatal(ex);
-                FolyamPlugins.onError(ex);
-            }
-            s.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            try {
-                parent.onCancel.run();
-            } catch (Throwable ex) {
-                FolyamPlugins.handleFatal(ex);
-                FolyamPlugins.onError(ex);
-            }
-            s.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Flow.Subscription s) {
-            this.s = s;
-
-            try {
-                parent.onSubscribe.accept(s);
-            } catch (Throwable ex) {
-                FolyamPlugins.handleFatal(ex);
-                s.cancel();
-                actual.onSubscribe(EmptySubscription.INSTANCE);
-                onError(ex);
-                return;
-            }
-
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (!done) {
-                try {
-                    parent.onNext.accept(t);
-                } catch (Throwable ex) {
-                    FolyamPlugins.handleFatal(ex);
-                    onError(ex);
-                    return;
-                }
-
-                actual.onNext(t);
-
-                try {
-                    parent.onAfterNext.accept(t);
-                } catch (Throwable ex) {
-                    FolyamPlugins.handleFatal(ex);
-                    onError(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                FolyamPlugins.onError(t);
-                return;
-            }
-            done = true;
-
-            try {
-                parent.onError.accept(t);
-            } catch (Throwable ex) {
-                FolyamPlugins.handleFatal(ex);
-                t = new CompositeThrowable(t, ex);
-            }
-            actual.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!done) {
-                done = true;
-                try {
-                    parent.onComplete.run();
-                } catch (Throwable ex) {
-                    FolyamPlugins.handleFatal(ex);
-                    actual.onError(ex);
-                    return;
-                }
-                actual.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

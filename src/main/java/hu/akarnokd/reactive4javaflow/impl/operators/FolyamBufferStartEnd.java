@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.disposables.CompositeAutoDisposable;
 import hu.akarnokd.reactive4javaflow.functionals.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.SpscLinkedArrayQueue;
-
 import java.lang.invoke.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -46,10 +44,7 @@ public final class FolyamBufferStartEnd<T, U, C extends Collection<? super T>> e
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super C> s) {
-        BufferStartEndSubscriber<T, U, C> parent = new BufferStartEndSubscriber<>(s, end, collectionSupplier);
-        s.onSubscribe(parent);
-        start.subscribe(parent.openSubscriber);
-        source.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     interface BufferStartSupport<U> {
@@ -62,6 +57,7 @@ public final class FolyamBufferStartEnd<T, U, C extends Collection<? super T>> e
     }
 
     interface BufferEndSupport<U> {
+
         void close(long index, BufferEndSubscriber<U> sender);
 
         void closeError(Throwable throwable, BufferEndSubscriber<U> sender);
@@ -84,14 +80,17 @@ public final class FolyamBufferStartEnd<T, U, C extends Collection<? super T>> e
         final BufferStartSubscriber<U> openSubscriber;
 
         Flow.Subscription upstream;
+
         static final VarHandle UPSTREAM = VH.find(MethodHandles.lookup(), BufferStartEndSubscriber.class, "upstream", Flow.Subscription.class);
 
         volatile boolean cancelled;
 
         Throwable error;
+
         static final VarHandle ERROR = VH.find(MethodHandles.lookup(), BufferStartEndSubscriber.class, "error", Throwable.class);
 
         boolean done;
+
         static final VarHandle DONE = VH.find(MethodHandles.lookup(), BufferStartEndSubscriber.class, "done", boolean.class);
 
         static final Object ITEM = new Object();
@@ -112,191 +111,69 @@ public final class FolyamBufferStartEnd<T, U, C extends Collection<? super T>> e
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            if (SubscriptionHelper.replace(this, UPSTREAM, subscription)) {
-                subscription.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            submit(ITEM, item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (ExceptionHelper.addThrowable(this, ERROR, throwable)) {
-                openSubscriber.close();
-                subscribers.close();
-                DONE.setRelease(this, true);
-                drain();
-            } else {
-                FolyamPlugins.onError(throwable);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            openSubscriber.close();
-            DONE.setRelease(this, true);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            openSubscriber.request(n);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            cancelled = true;
-            cancelAll();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelAll() {
-            SubscriptionHelper.cancel(this, UPSTREAM);
-            openSubscriber.close();
-            subscribers.close();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-            int missed = 1;
-
-            FolyamSubscriber<? super C> a = this.actual;
-            SpscLinkedArrayQueue<Object> q = this.queue;
-            Map<Long, C> buffers = this.buffers;
-
-            for (;;) {
-
-                for (;;) {
-                    if (cancelled) {
-                        q.clear();
-                        buffers.clear();
-                        return;
-                    }
-
-                    if (ERROR.getAcquire(this) != null) {
-                        Throwable ex = ExceptionHelper.terminate(this, ERROR);
-                        q.clear();
-                        buffers.clear();
-                        a.onError(ex);
-                        return;
-                    }
-
-                    boolean d = (boolean)DONE.getAcquire(this);
-                    boolean empty = q.isEmpty();
-
-                    if (d && empty && buffers.isEmpty()) {
-                        a.onComplete();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    Object action = q.poll();
-                    Object parameter = q.poll();
-
-                    if (action == ITEM) {
-                        T t = (T)parameter;
-                        for (C b : buffers.values()) {
-                            b.add(t);
-                        }
-                    } else if (action == OPEN) {
-                        BufferEndSubscriber<U> s = (BufferEndSubscriber<U>)parameter;
-                        Flow.Publisher<?> p = s.source;
-
-                        try {
-                            buffers.put(s.index, collectionSupplier.call());
-                        } catch (Throwable ex) {
-                            ExceptionHelper.addThrowable(this, ERROR, ex);
-                            cancelAll();
-                            continue;
-                        }
-                        s.source = null;
-                        p.subscribe(s);
-                    } else {
-                        Long index = (Long)parameter;
-                        C b = buffers.remove(index);
-                        a.onNext(b);
-                    }
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void open(long index, U key) {
-            Flow.Publisher<?> p;
-            try {
-                p = Objects.requireNonNull(end.apply(key), "The end function returned a null Flow.Publisher");
-            } catch (Throwable ex) {
-                if (ExceptionHelper.addThrowable(this, ERROR, ex)) {
-                    SubscriptionHelper.cancel(this, UPSTREAM);
-                    openSubscriber.close();
-                    subscribers.close();
-                    DONE.setRelease(this, true);
-                    drain();
-                } else {
-                    FolyamPlugins.onError(ex);
-                }
-                return;
-            }
-            BufferEndSubscriber<U> s = new BufferEndSubscriber<>(this, index, p);
-            if (subscribers.add(s)) {
-                submit(OPEN, s);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void startError(Throwable ex) {
-            if (ExceptionHelper.addThrowable(this, ERROR, ex)) {
-                SubscriptionHelper.cancel(this, UPSTREAM);
-                subscribers.close();
-                DONE.setRelease(this, true);
-                drain();
-            } else {
-                FolyamPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void startComplete() {
-            SubscriptionHelper.cancel(this, UPSTREAM);
-            DONE.setRelease(this, true);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close(long index, BufferEndSubscriber<U> sender) {
-            subscribers.delete(sender);
-            submit(CLOSE, index);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void closeError(Throwable ex, BufferEndSubscriber<U> sender) {
-            if (ExceptionHelper.addThrowable(this, ERROR, ex)) {
-                cancelAll();
-                DONE.setRelease(this, true);
-                drain();
-            } else {
-                FolyamPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void submit(Object action, Object parameter) {
-            synchronized (this) {
-                queue.offer(action, parameter);
-            }
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -307,9 +184,11 @@ public final class FolyamBufferStartEnd<T, U, C extends Collection<? super T>> e
         long index;
 
         Flow.Subscription upstream;
+
         static final VarHandle UPSTREAM = VH.find(MethodHandles.lookup(), BufferStartSubscriber.class, "upstream", Flow.Subscription.class);
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), BufferStartSubscriber.class, "requested", long.class);
 
         BufferStartSubscriber(BufferStartSupport<U> parent) {
@@ -318,30 +197,30 @@ public final class FolyamBufferStartEnd<T, U, C extends Collection<? super T>> e
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            SubscriptionHelper.deferredReplace(this, UPSTREAM, REQUESTED, subscription);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(U item) {
-            parent.open(index++, item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            parent.startError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.startComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void request(long n) {
-            SubscriptionHelper.deferredRequest(this, UPSTREAM, REQUESTED, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void close() {
-            SubscriptionHelper.cancel(this, UPSTREAM);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -361,39 +240,27 @@ public final class FolyamBufferStartEnd<T, U, C extends Collection<? super T>> e
 
         @Override
         public void close() {
-            SubscriptionHelper.cancel(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            if (SubscriptionHelper.replace(this, subscription)) {
-                subscription.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object item) {
-            if (getPlain() != SubscriptionHelper.CANCELLED) {
-                getPlain().cancel();
-                setPlain(SubscriptionHelper.CANCELLED);
-                parent.close(index, this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (getPlain() != SubscriptionHelper.CANCELLED) {
-                setPlain(SubscriptionHelper.CANCELLED);
-                parent.closeError(throwable, this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (getPlain() != SubscriptionHelper.CANCELLED) {
-                setPlain(SubscriptionHelper.CANCELLED);
-                parent.close(index, this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

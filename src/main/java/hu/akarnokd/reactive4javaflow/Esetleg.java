@@ -19,7 +19,6 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.Function;
 import java.util.stream.Stream;
-
 import hu.akarnokd.reactive4javaflow.functionals.*;
 import hu.akarnokd.reactive4javaflow.impl.FunctionalHelper;
 import hu.akarnokd.reactive4javaflow.impl.consumers.*;
@@ -31,551 +30,426 @@ public abstract class Esetleg<T> implements FolyamPublisher<T> {
     @SuppressWarnings("unchecked")
     @Override
     public final void subscribe(Flow.Subscriber<? super T> s) {
-        Objects.requireNonNull(s, "s == null");
-        if (s instanceof FolyamSubscriber) {
-            subscribe((FolyamSubscriber<? super T>)s);
-        } else {
-            subscribe(new StrictSubscriber<>(s));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void subscribe(FolyamSubscriber<? super T> s) {
-        s = Objects.requireNonNull(FolyamPlugins.onSubscribe(this, s), "The plugin onSubscribe handler returned a null value");
-        try {
-            subscribeActual(s);
-        } catch (Throwable ex) {
-            FolyamPlugins.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract void subscribeActual(FolyamSubscriber<? super T> s);
 
     public final <R> R to(Function<? super Esetleg<T>, R> converter) {
-        return converter.apply(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> Esetleg<R> compose(EsetlegTransformer<T, R> composer) {
-        return composer.apply(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final AutoDisposable subscribe() {
-        return subscribe(v -> { }, FolyamPlugins::onError, () -> { });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final AutoDisposable subscribe(CheckedConsumer<? super T> onNext) {
-        return subscribe(onNext, FolyamPlugins::onError, () -> { });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final AutoDisposable subscribe(CheckedConsumer<? super T> onNext, CheckedConsumer<? super Throwable> onError) {
-        return subscribe(onNext, onError, () -> { });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final AutoDisposable subscribe(CheckedConsumer<? super T> onNext, CheckedConsumer<? super Throwable> onError, CheckedRunnable onComplete) {
-        LambdaConsumer<T> consumer = new LambdaConsumer<>(onNext, onError, onComplete, FunctionalHelper.REQUEST_UNBOUNDED);
-        subscribe(consumer);
-        return consumer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final TestConsumer<T> test() {
-        TestConsumer<T> tc = new TestConsumer<>();
-        subscribe(tc);
-        return tc;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final TestConsumer<T> test(long initialRequest) {
-        TestConsumer<T> tc = new TestConsumer<>(initialRequest);
-        subscribe(tc);
-        return tc;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final TestConsumer<T> test(long initialRequest, boolean cancelled, int fusionMode) {
-        TestConsumer<T> tc = new TestConsumer<>(initialRequest);
-        if (cancelled) {
-            tc.close();
-        }
-        tc.requestFusionMode(fusionMode);
-        subscribe(tc);
-        return tc;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     public final void safeSubscribe(Flow.Subscriber<? super T> s) {
-        Objects.requireNonNull(s, "s == null");
-        if (s instanceof FolyamSubscriber) {
-            subscribe((FolyamSubscriber<? super T>)s);
-        } else {
-            subscribe(new SafeFolyamSubscriber<>(new StrictSubscriber<>(s)));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <E extends Flow.Subscriber<? super T>> E subscribeWith(E s) {
-        subscribe(s);
-        return s;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -----------------------------------------------------------------------------------
     // Source operators
     // -----------------------------------------------------------------------------------
-
     public static <T> Esetleg<T> just(T item) {
-        Objects.requireNonNull(item, "item == null");
-        return FolyamPlugins.onAssembly(new EsetlegJust<>(item));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     public static <T> Esetleg<T> empty() {
-        return FolyamPlugins.onAssembly((Esetleg<T>) EsetlegEmpty.INSTANCE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     public static <T> Esetleg<T> never() {
-        return FolyamPlugins.onAssembly((Esetleg<T>) EsetlegNever.INSTANCE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<T> error(Throwable error) {
-        Objects.requireNonNull(error, "error == null");
-        return FolyamPlugins.onAssembly(new EsetlegError<>(error));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<T> error(Callable<? extends Throwable> errorSupplier) {
-        Objects.requireNonNull(errorSupplier, "errorSupplier == null");
-        return FolyamPlugins.onAssembly(new EsetlegErrorCallable<>(errorSupplier));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<T> create(CheckedConsumer<? super FolyamEmitter<T>> onSubscribe) {
-        Objects.requireNonNull(onSubscribe, "onSubscribe == null");
-        return FolyamPlugins.onAssembly(new EsetlegCreate<>(onSubscribe));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<T> fromCallable(Callable<? extends T> call) {
-        Objects.requireNonNull(call, "call == null");
-        return FolyamPlugins.onAssembly(new EsetlegCallable<>(call));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<T> fromCallableAllowEmpty(Callable<? extends T> call) {
-        Objects.requireNonNull(call, "call == null");
-        return FolyamPlugins.onAssembly(new EsetlegCallableAllowEmpty<>(call));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<T> fromCompletionStage(CompletionStage<? extends T> stage) {
-        Objects.requireNonNull(stage, "stage == null");
-        return FolyamPlugins.onAssembly(new EsetlegCompletionStage<>(stage));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<T> fromFuture(Future<? extends T> future) {
-        Objects.requireNonNull(future, "future == null");
-        return FolyamPlugins.onAssembly(new EsetlegFuture<>(future, 0L, null));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<T> fromFuture(Future<? extends T> future, long timeout, TimeUnit unit) {
-        Objects.requireNonNull(future, "future == null");
-        Objects.requireNonNull(unit, "unit == null");
-        return FolyamPlugins.onAssembly(new EsetlegFuture<>(future, timeout, unit));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<T> fromOptional(Optional<? extends T> optional) {
-        Objects.requireNonNull(optional, "optional == null");
-        return optional.isPresent() ? just(optional.get()) : empty();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     public static <T> Esetleg<T> fromPublisher(Flow.Publisher<? extends T> source) {
-        Objects.requireNonNull(source, "source == null");
-        if (source instanceof Esetleg) {
-            return (Esetleg<T>)source;
-        }
-        return FolyamPlugins.onAssembly(new EsetlegWrap<>(source));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Esetleg<Long> timer(long delay, TimeUnit unit, SchedulerService executor) {
-        Objects.requireNonNull(unit, "unit == null");
-        Objects.requireNonNull(executor, "executor == null");
-        return FolyamPlugins.onAssembly(new EsetlegTimer(delay, unit, executor));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<T> defer(Callable<? extends Esetleg<T>> esetlegFactory) {
-        Objects.requireNonNull(esetlegFactory, "esetlegFactory == null");
-        return FolyamPlugins.onAssembly(new EsetlegDefer<>(esetlegFactory));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T, R> Esetleg<T> using(Callable<R> resourceSupplier, CheckedFunction<? super R, ? extends Esetleg<? extends T>> flowSupplier, CheckedConsumer<? super R> resourceCleaner) {
-        return using(resourceSupplier, flowSupplier, resourceCleaner, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T, R> Esetleg<T> using(Callable<R> resourceSupplier, CheckedFunction<? super R, ? extends Esetleg<? extends T>> flowSupplier, CheckedConsumer<? super R> resourceCleaner, boolean eagerCleanup) {
-        Objects.requireNonNull(resourceSupplier, "resourceSupplier == null");
-        Objects.requireNonNull(flowSupplier, "flowSupplier == null");
-        Objects.requireNonNull(resourceCleaner, "resourceCleaner == null");
-        return FolyamPlugins.onAssembly(new EsetlegUsing<>(resourceSupplier, flowSupplier, resourceCleaner, eagerCleanup));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -----------------------------------------------------------------------------------
     // Static combinator operators
     // -----------------------------------------------------------------------------------
-
     public static <T> Esetleg<T> amb(Iterable<? extends Esetleg<? extends T>> sources) {
-        Objects.requireNonNull(sources, "sources == null");
-        return FolyamPlugins.onAssembly(new EsetlegAmbIterable<>(sources));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SafeVarargs
     public static <T> Esetleg<T> ambArray(Esetleg<? extends T>... sources) {
-        Objects.requireNonNull(sources, "sources == null");
-        return FolyamPlugins.onAssembly(new EsetlegAmbArray<>(sources));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T, R> Esetleg<R> zip(Iterable<? extends Esetleg<? extends T>> sources, CheckedFunction<? super Object[], ? extends R> zipper) {
-        Objects.requireNonNull(sources, "sources == null");
-        Objects.requireNonNull(zipper, "zipper == null");
-        return FolyamPlugins.onAssembly(new EsetlegZipIterable<>(sources, zipper, false));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T, R> Esetleg<R> zipDelayError(Iterable<? extends Esetleg<? extends T>> sources, CheckedFunction<? super Object[], ? extends R> zipper) {
-        Objects.requireNonNull(sources, "sources == null");
-        Objects.requireNonNull(zipper, "zipper == null");
-        return FolyamPlugins.onAssembly(new EsetlegZipIterable<>(sources, zipper, true));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SafeVarargs
     public static <T, R> Esetleg<R> zipArray(CheckedFunction<? super Object[], ? extends R> zipper, Esetleg<? extends T>... sources) {
-        Objects.requireNonNull(sources, "sources == null");
-        Objects.requireNonNull(zipper, "zipper == null");
-        return FolyamPlugins.onAssembly(new EsetlegZipArray<>(sources, zipper, false));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SafeVarargs
     public static <T, R> Esetleg<R> zipArrayDelayError(CheckedFunction<? super Object[], ? extends R> zipper, Esetleg<? extends T>... sources) {
-        Objects.requireNonNull(sources, "sources == null");
-        Objects.requireNonNull(zipper, "zipper == null");
-        return FolyamPlugins.onAssembly(new EsetlegZipArray<>(sources, zipper, true));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     public static <T, U, R> Esetleg<R> zip(Esetleg<T> source1, Esetleg<U> source2, CheckedBiFunction<? super T, ? super U, ? extends R> zipper) {
-        Objects.requireNonNull(source1, "sources1 == null");
-        Objects.requireNonNull(source2, "sources2 == null");
-        Objects.requireNonNull(zipper, "zipper == null");
-        return FolyamPlugins.onAssembly(new EsetlegZipArray<T, R>(new Esetleg[] { source1, source2 }, a -> zipper.apply((T)a[0], (U)a[1]), false));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     public static <T, U, R> Esetleg<R> zipDelayError(Esetleg<T> source1, Esetleg<U> source2, CheckedBiFunction<? super T, ? super U, ? extends R> zipper) {
-        Objects.requireNonNull(source1, "sources1 == null");
-        Objects.requireNonNull(source2, "sources2 == null");
-        Objects.requireNonNull(zipper, "zipper == null");
-        return FolyamPlugins.onAssembly(new EsetlegZipArray<T, R>(new Esetleg[] { source1, source2 }, a -> zipper.apply((T)a[0], (U)a[1]), true));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<Boolean> sequenceEqual(Flow.Publisher<? extends T> first, Flow.Publisher<? extends T> second) {
-        return sequenceEqual(first, second, Objects::equals);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<Boolean> sequenceEqual(Flow.Publisher<? extends T> first, Flow.Publisher<? extends T> second, int prefetch) {
-        return sequenceEqual(first, second, Objects::equals, prefetch);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<Boolean> sequenceEqual(Flow.Publisher<? extends T> first, Flow.Publisher<? extends T> second, CheckedBiPredicate<? super T, ? super T> isEqual) {
-        return sequenceEqual(first, second, isEqual, FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<Boolean> sequenceEqual(Flow.Publisher<? extends T> first, Flow.Publisher<? extends T> second, CheckedBiPredicate<? super T, ? super T> isEqual, int prefetch) {
-        Objects.requireNonNull(first, "first == null");
-        Objects.requireNonNull(second, "second == null");
-        Objects.requireNonNull(isEqual, "isEqual == null");
-        return FolyamPlugins.onAssembly(new EsetlegSequenceEqual<>(first, second, isEqual, prefetch));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -----------------------------------------------------------------------------------
     // Instance operators
     // -----------------------------------------------------------------------------------
-
     public final <R> Esetleg<R> map(CheckedFunction<? super T, ? extends R> mapper) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        return FolyamPlugins.onAssembly(new EsetlegMap<>(this, mapper));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> Esetleg<R> mapOptional(CheckedFunction<? super T, ? extends Optional<? extends R>> mapper) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        return FolyamPlugins.onAssembly(new EsetlegMapOptional<>(this, mapper));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> Esetleg<R> mapWhen(CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper) {
-        return mapWhen(mapper, (a, b) -> b);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <U, R> Esetleg<R> mapWhen(CheckedFunction<? super T, ? extends Flow.Publisher<? extends U>> mapper, CheckedBiFunction<? super T, ? super U, ? extends R> combiner) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        Objects.requireNonNull(combiner, "combiner == null");
-        return FolyamPlugins.onAssembly(new EsetlegMapWhen<>(this, mapper, combiner, false));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> filter(CheckedPredicate<? super T> filter) {
-        Objects.requireNonNull(filter, "filter == null");
-        return FolyamPlugins.onAssembly(new EsetlegFilter<>(this, filter));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> filterWhen(CheckedFunction<? super T, ? extends Flow.Publisher<Boolean>> filter) {
-        Objects.requireNonNull(filter, "filter == null");
-        return FolyamPlugins.onAssembly(new EsetlegFilterWhen<>(this, filter, false));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> takeUntil(Flow.Publisher<?> other) {
-        Objects.requireNonNull(other, "other == null");
-        return FolyamPlugins.onAssembly(new EsetlegTakeUntil<>(this, other));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> delaySubscription(Flow.Publisher<?> other) {
-        Objects.requireNonNull(other, "other == null");
-        return FolyamPlugins.onAssembly(new EsetlegDelaySubscription<>(this, other));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> repeat() {
-        return repeat(Long.MAX_VALUE, () -> true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> repeat(long times) {
-        return repeat(times, () -> true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> repeat(CheckedBooleanSupplier condition) {
-        return repeat(Long.MAX_VALUE, condition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> repeat(long times, CheckedBooleanSupplier condition) {
-        Objects.requireNonNull(condition, "condition == null");
-        return FolyamPlugins.onAssembly(new FolyamRepeat<>(this, times, condition));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> repeatWhen(CheckedFunction<? super Folyam<Object>, ? extends Flow.Publisher<?>> handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(new FolyamRepeatWhen<>(this, handler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> switchIfEmpty(Esetleg<? extends T> other) {
-        Objects.requireNonNull(other, "other == null");
-        return FolyamPlugins.onAssembly(new EsetlegSwitchIfEmpty<>(this, other));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> switchIfEmptyMany(Iterable<? extends Esetleg<? extends T>> others) {
-        Objects.requireNonNull(others, "others == null");
-        return FolyamPlugins.onAssembly(new EsetlegSwitchIfEmptyMany<>(this, others));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> defaultIfEmpty(T item) {
-        return switchIfEmpty(Esetleg.just(item));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> onTerminateDetach() {
-        return FolyamPlugins.onAssembly(new EsetlegOnTerminateDetach<>(this));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> ignoreElement() {
-        return FolyamPlugins.onAssembly(new EsetlegIgnoreElement<>(this));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<Boolean> equalsWith(Flow.Publisher<? extends T> other) {
-        return Esetleg.sequenceEqual(this, other);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> hide() {
-        return FolyamPlugins.onAssembly(new EsetlegHide<>(this));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> toFolyam() {
-        return FolyamPlugins.onAssembly(new FolyamWrap<>(this));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // mappers of inner flows
-
     public final <R> Esetleg<R> flatMap(CheckedFunction<? super T, ? extends Esetleg<? extends R>> mapper) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        return FolyamPlugins.onAssembly(new EsetlegFlatMap<>(this, mapper));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> Folyam<R> flatMapPublisher(CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        return FolyamPlugins.onAssembly(new EsetlegFlatMapPublisher<>(this, mapper));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> Folyam<R> flatMapIterable(CheckedFunction<? super T, ? extends Iterable<? extends R>> mapper) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        return FolyamPlugins.onAssembly(new EsetlegFlatMapIterable<>(this, mapper));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> Folyam<R> flatMapStream(CheckedFunction<? super T, ? extends Stream<? extends R>> mapper) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        return FolyamPlugins.onAssembly(new EsetlegFlatMapStream<>(this, mapper));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // async-introducing operators
-
     public final Esetleg<T> subscribeOn(SchedulerService executor) {
-        return subscribeOn(executor, !(this instanceof EsetlegCreate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> subscribeOn(SchedulerService executor, boolean requestOn) {
-        Objects.requireNonNull(executor, "executor == null");
-        return FolyamPlugins.onAssembly(new EsetlegSubscribeOn<>(this, executor, requestOn));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> observeOn(SchedulerService executor) {
-        Objects.requireNonNull(executor, "executor == null");
-        return FolyamPlugins.onAssembly(new EsetlegObserveOn<>(this, executor));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> delay(long time, TimeUnit unit, SchedulerService executor) {
-        Objects.requireNonNull(unit, "unit == null");
-        Objects.requireNonNull(executor, "executor == null");
-        return FolyamPlugins.onAssembly(new EsetlegDelayTime<>(this, time, unit, executor));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> delay(CheckedFunction<? super T, ? extends Flow.Publisher<?>> delaySelector) {
-        Objects.requireNonNull(delaySelector, "delaySelector == null");
-        return FolyamPlugins.onAssembly(new EsetlegDelaySelector<>(this, delaySelector));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // state-peeking operators
-
     public final Esetleg<T> doOnSubscribe(CheckedConsumer<? super Flow.Subscription> handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(EsetlegDoOnSignal.withOnSubscribe(this, handler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> doOnNext(CheckedConsumer<? super T> handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(EsetlegDoOnSignal.withOnNext(this, handler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> doAfterNext(CheckedConsumer<? super T> handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(EsetlegDoOnSignal.withOnAfterNext(this, handler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> doOnError(CheckedConsumer<? super Throwable> handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(EsetlegDoOnSignal.withOnError(this, handler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> doOnComplete(CheckedRunnable handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(EsetlegDoOnSignal.withOnComplete(this, handler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> doFinally(CheckedRunnable handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return doFinally(handler, ImmediateSchedulerService.INSTANCE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> doFinally(CheckedRunnable handler, SchedulerService executor) {
-        Objects.requireNonNull(handler, "handler == null");
-        Objects.requireNonNull(executor, "executor == null");
-        return FolyamPlugins.onAssembly(new EsetlegDoFinally<>(this, handler, executor));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> doOnRequest(CheckedConsumer<? super Long> handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(EsetlegDoOnSignal.withOnRequest(this, handler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> doOnCancel(CheckedRunnable handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(EsetlegDoOnSignal.withOnCancel(this, handler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // resilience operators
-
     public final Esetleg<T> timeout(long timeout, TimeUnit unit, SchedulerService executor) {
-        Objects.requireNonNull(unit, "unit == null");
-        Objects.requireNonNull(executor, "executor == null");
-        return FolyamPlugins.onAssembly(new EsetlegTimeoutTimed<>(this, timeout, unit, executor));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> timeout(long timeout, TimeUnit unit, SchedulerService executor, Esetleg<? extends T> fallback) {
-        Objects.requireNonNull(unit, "unit == null");
-        Objects.requireNonNull(executor, "executor == null");
-        Objects.requireNonNull(fallback, "fallback == null");
-        return FolyamPlugins.onAssembly(new EsetlegTimeoutTimedFallback<>(this, timeout, unit, executor, fallback));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> timeout(Flow.Publisher<?> firstTimeout) {
-        Objects.requireNonNull(firstTimeout, "firstTimeout == null");
-        return FolyamPlugins.onAssembly(new EsetlegTimeoutSelector<>(this, firstTimeout));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> timeout(Flow.Publisher<?> firstTimeout, Esetleg<? extends T> fallback) {
-        Objects.requireNonNull(firstTimeout, "firstTimeout == null");
-        Objects.requireNonNull(fallback, "fallback == null");
-        return FolyamPlugins.onAssembly(new EsetlegTimeoutSelectorFallback<>(this, firstTimeout, fallback));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> onErrorComplete() {
-        return FolyamPlugins.onAssembly(new EsetlegOnErrorComplete<>(this));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> onErrorReturn(T item) {
-        Objects.requireNonNull(item, "item == null");
-        return onErrorFallback(Esetleg.just(item));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> onErrorFallback(Esetleg<? extends T> fallback) {
-        Objects.requireNonNull(fallback, "fallback == null");
-        return onErrorResumeNext(e -> fallback);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> onErrorResumeNext(CheckedFunction<? super Throwable, ? extends Esetleg<? extends T>> handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(new EsetlegOnErrorResumeNext<>(this, handler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> retry() {
-        return retry(Long.MAX_VALUE, e -> true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> retry(long times) {
-        return retry(times, e -> true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> retry(CheckedPredicate<? super Throwable> condition) {
-        return retry(Long.MAX_VALUE, condition);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> retry(long times, CheckedPredicate<? super Throwable> condition) {
-        Objects.requireNonNull(condition, "condition == null");
-        return FolyamPlugins.onAssembly(new EsetlegRetry<>(this, times, condition));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> retryWhen(CheckedFunction<? super Folyam<Throwable>, ? extends Flow.Publisher<?>> handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(new EsetlegRetryWhen<>(this, handler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-    // pair combinators
 
+    // pair combinators
     public final Folyam<T> startWith(Flow.Publisher<? extends T> other) {
-        Objects.requireNonNull(other, "other == null");
-        return Folyam.concatArray(other, this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> ambWith(Esetleg<? extends T> other) {
-        Objects.requireNonNull(other, "other == null");
-        return EsetlegAmbArray.ambWith(this, other);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> concatWith(Flow.Publisher<? extends T> other) {
-        Objects.requireNonNull(other, "other == null");
-        return Folyam.concatArray(this, other);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> mergeWith(Flow.Publisher<? extends T> other) {
-        Objects.requireNonNull(other, "other == null");
-        return Folyam.mergeArray(this, other);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     public final <U, R> Esetleg<R> zipWith(Esetleg<? extends T> other, CheckedBiFunction<? super T, ? super U, ? extends R> zipper) {
-        Objects.requireNonNull(other, "other == null");
-        Objects.requireNonNull(zipper, "zipper == null");
-        return zipArray(a -> zipper.apply((T)a[0], (U)a[1]), this, other);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -587,8 +461,7 @@ public abstract class Esetleg<T> implements FolyamPublisher<T> {
      * @since 0.1.2
      */
     public final <U> Esetleg<U> andThen(Esetleg<U> next) {
-        Objects.requireNonNull(next, "next == null");
-        return FolyamPlugins.onAssembly(new EsetlegAndThen<>(this, next));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -600,103 +473,74 @@ public abstract class Esetleg<T> implements FolyamPublisher<T> {
      * @since 0.1.2
      */
     public final <U> Folyam<U> andThen(Flow.Publisher<U> next) {
-        Objects.requireNonNull(next, "next == null");
-        return FolyamPlugins.onAssembly(new FolyamAndThen<>(this, next));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // cold-processors conversion operators
-
     public final ConnectableFolyam<T> publish() {
-        return FolyamPlugins.onAssembly(new ConnectableFolyamPublish<>(this, 1));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> Esetleg<R> publish(CheckedFunction<? super Folyam<T>, ? extends Esetleg<? extends R>> handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(new EsetlegPublish<>(this, handler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> cache() {
-        return FolyamPlugins.onAssembly(new EsetlegForcedWrap<>(replay().autoConnect()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final ConnectableFolyam<T> replay() {
-        return FolyamPlugins.onAssembly(new ConnectableFolyamReplayUnbounded<>(this, 1));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> Esetleg<R> replay(CheckedFunction<? super Folyam<T>, ? extends Esetleg<? extends R>> handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(new EsetlegReplay<>(this, handler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <U, R> Esetleg<R> multicast(CheckedFunction<? super Esetleg<T>, ? extends ConnectableFolyam<U>> multicaster, CheckedFunction<? super Folyam<U>, ? extends Esetleg<? extends R>> handler) {
-        Objects.requireNonNull(multicaster, "multicaster == null");
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(new EsetlegMulticast<>(this, multicaster, handler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // -----------------------------------------------------------------------------------
     // Blocking operators
     // -----------------------------------------------------------------------------------
-
     public final Optional<T> blockingGet() {
-        BlockingLastConsumer<T> s = new BlockingLastConsumer<>();
-        subscribe(s);
-        return Optional.ofNullable(s.blockingGet());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Optional<T> blockingGet(long timeout, TimeUnit unit) {
-        BlockingLastConsumer<T> s = new BlockingLastConsumer<>();
-        subscribe(s);
-        return Optional.ofNullable(s.blockingGet(timeout, unit));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final T blockingGet(T defaultItem) {
-        BlockingLastConsumer<T> s = new BlockingLastConsumer<>();
-        subscribe(s);
-        T v = s.blockingGet();
-        return v != null ? v : defaultItem;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final void blockingSubscribe() {
-        BlockingConsumerIgnore s = new BlockingConsumerIgnore();
-        subscribe(s);
-        try {
-            s.await();
-        } catch (InterruptedException ex) {
-            s.close();
-            FolyamPlugins.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final void blockingSubscribe(CheckedConsumer<? super T> onNext) {
-        blockingSubscribe(onNext, FolyamPlugins::onError, () -> { });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final void blockingSubscribe(CheckedConsumer<? super T> onNext, CheckedConsumer<? super Throwable> onError) {
-        blockingSubscribe(onNext, onError, () -> { });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final void blockingSubscribe(CheckedConsumer<? super T> onNext, CheckedConsumer<? super Throwable> onError, CheckedRunnable onComplete) {
-        Objects.requireNonNull(onNext, "onNext == null");
-        Objects.requireNonNull(onError, "onError == null");
-        Objects.requireNonNull(onComplete, "onComplete == null");
-
-        BlockingLambdaConsumer<T> s = new BlockingLambdaConsumer<>(onNext, onError, onComplete, 1);
-        subscribe(s);
-        s.run();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Iterable<T> blockingIterable() {
-        return new FolyamBlockingIterable<>(this, 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Stream<T> blockingStream() {
-        return FolyamBlockingIterable.toStream(this, 1, false);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Future<T> toCompletableFuture() {
-        CompletionStageConsumer<T> c = new CompletionStageConsumer<>();
-        subscribe(c);
-        return c;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

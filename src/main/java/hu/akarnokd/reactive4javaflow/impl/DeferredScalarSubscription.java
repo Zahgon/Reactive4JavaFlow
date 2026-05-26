@@ -17,7 +17,6 @@ package hu.akarnokd.reactive4javaflow.impl;
 
 import hu.akarnokd.reactive4javaflow.FolyamSubscriber;
 import hu.akarnokd.reactive4javaflow.fused.FusedSubscription;
-
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class DeferredScalarSubscription<T> extends AtomicInteger implements FusedSubscription<T> {
@@ -27,14 +26,20 @@ public class DeferredScalarSubscription<T> extends AtomicInteger implements Fuse
     protected T value;
 
     protected static final int NO_REQUEST_NO_VALUE = 0;
-    protected static final int NO_REQUEST_HAS_VALUE = 1;
-    protected static final int HAS_REQUEST_NO_VALUE = 2;
-    protected static final int HAS_REQUEST_HAS_VALUE = 3;
-    protected static final int CANCELLED = 4;
-    protected static final int FUSED_NONE = 5;
-    protected static final int FUSED_READY = 6;
-    protected static final int FUSED_CONSUMED = 7;
 
+    protected static final int NO_REQUEST_HAS_VALUE = 1;
+
+    protected static final int HAS_REQUEST_NO_VALUE = 2;
+
+    protected static final int HAS_REQUEST_HAS_VALUE = 3;
+
+    protected static final int CANCELLED = 4;
+
+    protected static final int FUSED_NONE = 5;
+
+    protected static final int FUSED_READY = 6;
+
+    protected static final int FUSED_CONSUMED = 7;
 
     public DeferredScalarSubscription(FolyamSubscriber<? super T> actual) {
         this.actual = actual;
@@ -42,104 +47,47 @@ public class DeferredScalarSubscription<T> extends AtomicInteger implements Fuse
 
     @Override
     public final int requestFusion(int mode) {
-        if ((mode & ASYNC) != 0) {
-            setRelease(FUSED_NONE);
-            return ASYNC;
-        }
-        return NONE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final T poll() throws Throwable {
-        if (getAcquire() == FUSED_READY) {
-            setRelease(FUSED_CONSUMED);
-            return value;
-        }
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final boolean isEmpty() {
-        return getAcquire() != FUSED_READY;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        if (compareAndSet(FUSED_READY, FUSED_CONSUMED)) {
-            value = null;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final void request(long n) {
-        for (;;) {
-            int s = getAcquire();
-            if (s == NO_REQUEST_HAS_VALUE) {
-                if (compareAndSet(NO_REQUEST_HAS_VALUE, HAS_REQUEST_HAS_VALUE)) {
-                    T v = value;
-                    actual.onNext(v);
-                    if (getAcquire() != CANCELLED) {
-                        actual.onComplete();
-                    }
-                }
-            } else
-            if (s == NO_REQUEST_NO_VALUE) {
-                if (!compareAndSet(NO_REQUEST_NO_VALUE, HAS_REQUEST_NO_VALUE)) {
-                    continue;
-                }
-            }
-            break;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        setRelease(CANCELLED);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isCancelled() {
-        return getAcquire() == CANCELLED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final void complete(T value) {
-        for (;;) {
-            int s = getAcquire();
-            if (s == HAS_REQUEST_NO_VALUE) {
-                setRelease(HAS_REQUEST_HAS_VALUE);
-                actual.onNext(value);
-                if (getAcquire() != CANCELLED) {
-                    actual.onComplete();
-                }
-            } else
-            if (s == NO_REQUEST_NO_VALUE) {
-                this.value = value;
-                if (!compareAndSet(NO_REQUEST_NO_VALUE, NO_REQUEST_HAS_VALUE)) {
-                    continue;
-                }
-            } else
-            if (s == FUSED_NONE) {
-                this.value = value;
-                setRelease(FUSED_READY);
-                actual.onNext(null);
-                if (getAcquire() != CANCELLED) {
-                    actual.onComplete();
-                }
-            }
-            break;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final void complete() {
-        if (getAcquire() != CANCELLED) {
-            setRelease(CANCELLED);
-            actual.onComplete();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final void error(Throwable ex) {
-        if (getAcquire() != CANCELLED) {
-            setRelease(CANCELLED);
-            actual.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

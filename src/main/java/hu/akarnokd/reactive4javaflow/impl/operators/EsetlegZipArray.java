@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.EmptySubscription;
-
 import java.util.concurrent.Flow;
 
 public final class EsetlegZipArray<T, R> extends Esetleg<R> {
@@ -39,33 +37,10 @@ public final class EsetlegZipArray<T, R> extends Esetleg<R> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super R> s) {
-        Flow.Publisher<? extends T>[] srcs = this.sources;
-        int n = srcs.length;
-        subscribe(srcs, n, s, zipper, delayError);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T, R> void subscribe(Flow.Publisher<? extends T>[] srcs, int n, FolyamSubscriber<? super R> actual, CheckedFunction<? super Object[], ? extends R> zipper, boolean delayError) {
-
-        if (n == 0) {
-            EmptySubscription.complete(actual);
-            return;
-        }
-        if (actual instanceof ConditionalSubscriber) {
-            if (n == 1) {
-                srcs[0].subscribe(new FolyamMap.MapConditionalSubscriber<T, R>((ConditionalSubscriber<? super R>) actual, v -> zipper.apply(new Object[] { v })));
-            } else {
-                FolyamZipArray.ZipArrayConditionalCoordinator<T, R> parent = new FolyamZipArray.ZipArrayConditionalCoordinator<>((ConditionalSubscriber<? super R>) actual, zipper, n, 1, delayError);
-                actual.onSubscribe(parent);
-                parent.subscribe(srcs, n);
-            }
-        } else {
-            if (n == 1) {
-                srcs[0].subscribe(new FolyamMap.MapSubscriber<>(actual, v -> zipper.apply(new Object[]{ v })));
-            } else {
-                FolyamZipArray.ZipArrayCoordinator<T, R> parent = new FolyamZipArray.ZipArrayCoordinator<>(actual, zipper, n, 1, delayError);
-                actual.onSubscribe(parent);
-                parent.subscribe(srcs, n);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

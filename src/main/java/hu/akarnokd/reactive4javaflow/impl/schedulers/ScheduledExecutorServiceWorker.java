@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.schedulers;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.util.OpenHashSet;
-
 import java.util.Objects;
 import java.util.concurrent.*;
 import java.util.function.Consumer;
@@ -39,103 +37,30 @@ public class ScheduledExecutorServiceWorker implements SchedulerService.Worker, 
 
     @Override
     public AutoDisposable schedule(Runnable task) {
-        Objects.requireNonNull(task, "task == null");
-        WorkerTask wt = new WorkerTask(task, this);
-        if (add(wt)) {
-            Future<?> f;
-            try {
-                f = exec.submit((Callable<Void>)wt);
-                wt.setFutureCanCancel(f);
-                return wt;
-            } catch (RejectedExecutionException ex) {
-                accept(wt);
-                FolyamPlugins.onError(ex);
-            }
-        }
-        return SchedulerService.REJECTED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AutoDisposable schedule(Runnable task, long delay, TimeUnit unit) {
-        Objects.requireNonNull(task, "task == null");
-        WorkerTask wt = new WorkerTask(task, this);
-        if (add(wt)) {
-            Future<?> f;
-            try {
-                f = exec.schedule((Callable<Void>)wt, delay, unit);
-                wt.setFutureCanCancel(f);
-                return wt;
-            } catch (RejectedExecutionException ex) {
-                accept(wt);
-                FolyamPlugins.onError(ex);
-            }
-        }
-        return SchedulerService.REJECTED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AutoDisposable schedulePeriodically(Runnable task, long initialDelay, long period, TimeUnit unit) {
-        Objects.requireNonNull(task, "task == null");
-        if (period <= 0L) {
-            return SchedulerService.Worker.super.schedulePeriodically(task, initialDelay, period, unit);
-        }
-        WorkerTask wt = new WorkerTask(task, this);
-        if (add(wt)) {
-            Future<?> f;
-            try {
-                f = exec.scheduleAtFixedRate(wt, initialDelay, period, unit);
-                wt.setFutureCanCancel(f);
-                return wt;
-            } catch (RejectedExecutionException ex) {
-                accept(wt);
-                FolyamPlugins.onError(ex);
-            }
-        }
-        return SchedulerService.REJECTED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected boolean add(AutoDisposable d) {
-        if (!closed) {
-            synchronized (this) {
-                if (!closed) {
-                    tasks.add(d);
-                    return true;
-                }
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void accept(AutoDisposable d) {
-        if (!closed) {
-            synchronized (this) {
-                if (!closed) {
-                    tasks.remove(d);
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        if (!closed) {
-            OpenHashSet<AutoDisposable> set;
-            synchronized (this) {
-                if (closed) {
-                    return;
-                }
-                set = tasks;
-                tasks = null;
-                closed = true;
-            }
-
-            Object[] o = set.keys();
-            for (Object e : o) {
-                if (e != null) {
-                    ((AutoDisposable) e).close();
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.processors.CachingProcessor;
-
 import java.lang.invoke.*;
 import java.util.concurrent.*;
 import java.util.function.Consumer;
@@ -38,6 +36,7 @@ public final class ConnectableFolyamReplaySizeAndTimeBound<T> extends Connectabl
     final SchedulerService executor;
 
     CachingProcessor<T> processor;
+
     static final VarHandle PROCESSOR = VH.find(MethodHandles.lookup(), ConnectableFolyamReplaySizeAndTimeBound.class, "processor", CachingProcessor.class);
 
     static final Flow.Subscription CONNECT = new BooleanSubscription();
@@ -52,47 +51,16 @@ public final class ConnectableFolyamReplaySizeAndTimeBound<T> extends Connectabl
 
     @Override
     protected AutoDisposable connectActual(Consumer<? super AutoDisposable> connectionHandler) {
-        for (; ; ) {
-            CachingProcessor<T> mp = (CachingProcessor<T>) PROCESSOR.getAcquire(this);
-            if (mp == null) {
-                mp = new CachingProcessor<>(maxSize, timeout, unit, executor);
-                if (!PROCESSOR.compareAndSet(this, null, mp)) {
-                    continue;
-                }
-            }
-            boolean b = mp.prepare(CONNECT);
-            connectionHandler.accept(mp);
-            if (b) {
-                source.subscribe(mp);
-            }
-
-            return mp;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void reset() {
-        CachingProcessor<T> mp = (CachingProcessor<T>) PROCESSOR.getAcquire(this);
-        if (mp != null) {
-            if (mp.hasTerminated()) {
-                PROCESSOR.compareAndSet(this, mp, null);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        for (; ; ) {
-            CachingProcessor<T> mp = (CachingProcessor<T>) PROCESSOR.getAcquire(this);
-            if (mp == null) {
-                mp = new CachingProcessor<>(maxSize, timeout, unit, executor);
-                if (!PROCESSOR.compareAndSet(this, null, mp)) {
-                    continue;
-                }
-            }
-            mp.subscribe(s);
-            break;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

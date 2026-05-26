@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -25,7 +24,6 @@ public final class FolyamNever extends Folyam<Object> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super Object> s) {
-        s.onSubscribe(EmptySubscription.INSTANCE);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

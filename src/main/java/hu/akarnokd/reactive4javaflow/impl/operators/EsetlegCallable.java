@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.FusedDynamicSource;
 import hu.akarnokd.reactive4javaflow.impl.DeferredScalarSubscription;
-
 import java.util.Objects;
 import java.util.concurrent.Callable;
 
@@ -33,23 +31,11 @@ public final class EsetlegCallable<T> extends Esetleg<T> implements FusedDynamic
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        DeferredScalarSubscription<T> dss = new DeferredScalarSubscription<>(s);
-        s.onSubscribe(dss);
-
-        if (!dss.isCancelled()) {
-            T v;
-            try {
-                v = Objects.requireNonNull(callable.call(), "The callable returned null");
-            } catch (Throwable ex) {
-                dss.error(ex);
-                return;
-            }
-            dss.complete(v);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T value() throws Throwable {
-        return Objects.requireNonNull(callable.call(), "The callable returned null");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl;
 
 public final class QueueHelper {
@@ -23,10 +22,10 @@ public final class QueueHelper {
     }
 
     public static int pow2(int x) {
-        return 1 << (32 - Integer.numberOfLeadingZeros(x - 1));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void clear(PlainQueue<?> q) {
-        while (q.poll() != null && !q.isEmpty()) ;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

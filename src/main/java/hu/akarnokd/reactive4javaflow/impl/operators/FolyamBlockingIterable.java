@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.fused.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.SpscArrayQueue;
-
 import java.lang.invoke.*;
 import java.lang.ref.Cleaner;
 import java.util.*;
@@ -42,17 +40,11 @@ public final class FolyamBlockingIterable<T> implements Iterable<T> {
 
     @Override
     public Iterator<T> iterator() {
-        BlockingIterator<T> parent = new BlockingIterator<>(prefetch);
-        source.subscribe(parent);
-        return parent;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Stream<T> toStream(FolyamPublisher<T> source, int prefetch, boolean parallel) {
-        BlockingIterator<T> parent = new BlockingIterator<>(prefetch);
-        source.subscribe(parent);
-
-        Spliterator<T> sp = Spliterators.spliterator(parent, 0, 0);
-        return StreamSupport.stream(sp, parallel).onClose(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class BlockingIterator<T> extends ReentrantLock implements FolyamSubscriber<T>, Iterator<T>, AutoDisposable, Runnable {
@@ -64,29 +56,37 @@ public final class FolyamBlockingIterable<T> implements Iterable<T> {
         final Condition condition;
 
         FusedQueue<T> queue;
+
         static final VarHandle QUEUE = VH.find(MethodHandles.lookup(), BlockingIterator.class, "queue", FusedQueue.class);
 
         boolean done;
+
         static final VarHandle DONE = VH.find(MethodHandles.lookup(), BlockingIterator.class, "done", Boolean.TYPE);
 
         Throwable error;
 
         boolean iteratorDone;
+
         T iteratorItem;
+
         Throwable iteratorError;
 
         int consumed;
+
         long missed;
 
         Flow.Subscription upstream;
+
         static final VarHandle UPSTREAM = VH.find(MethodHandles.lookup(), BlockingIterator.class, "upstream", Flow.Subscription.class);
 
         long wip;
+
         static final VarHandle WIP = VH.find(MethodHandles.lookup(), BlockingIterator.class, "wip", Long.TYPE);
 
         int sourceFused;
 
         Cleaner.Cleanable cleanable;
+
         static final VarHandle CLEANABLE = VH.find(MethodHandles.lookup(), BlockingIterator.class, "cleanable", Cleaner.Cleanable.class);
 
         BlockingIterator(int prefetch) {
@@ -98,15 +98,16 @@ public final class FolyamBlockingIterable<T> implements Iterable<T> {
 
         @Override
         public void close() {
-            SubscriptionHelper.cancel(this, UPSTREAM);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            SubscriptionHelper.cancel(this, UPSTREAM);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class IteratorCleanup implements Runnable {
+
             final Flow.Subscription upstream;
 
             IteratorCleanup(Flow.Subscription upstream) {
@@ -115,165 +116,46 @@ public final class FolyamBlockingIterable<T> implements Iterable<T> {
 
             @Override
             public void run() {
-                upstream.cancel();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            if (SubscriptionHelper.replace(this, UPSTREAM, subscription)) {
-                CLEANABLE.setRelease(this, CleanerHelper.register(this, new IteratorCleanup(subscription)));
-
-                if (subscription instanceof FusedSubscription) {
-                    FusedSubscription<T> fs = (FusedSubscription<T>) subscription;
-                    int m = fs.requestFusion(FusedSubscription.ANY | FusedSubscription.BOUNDARY);
-                    if (m == FusedSubscription.SYNC) {
-                        sourceFused = m;
-                        QUEUE.setRelease(this, fs);
-                        DONE.setRelease(this, true);
-                        signal();
-                        return;
-                    }
-                    if (m == FusedSubscription.ASYNC) {
-                        sourceFused = m;
-                        QUEUE.setRelease(this, fs);
-                        subscription.request(prefetch);
-                        return;
-                    }
-                }
-
-                int p = prefetch;
-                QUEUE.setRelease(this, new SpscArrayQueue<>(p));
-                subscription.request(p);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void signal() {
-            if ((long)WIP.getAndAdd(this, 1) == 0) {
-                lock();
-                try {
-                    condition.signal();
-                } finally {
-                    unlock();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            if (item != null) {
-                queue.offer(item);
-            }
-            signal();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            this.error = throwable;
-            DONE.setRelease(this, true);
-            signal();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            DONE.setRelease(this, true);
-            signal();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void tryClean() {
-            Cleaner.Cleanable c = cleanable;
-            if (c != null) {
-                c.clean();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean hasNext() {
-            if (!iteratorDone && iteratorItem == null && iteratorError == null) {
-                for (;;) {
-                    boolean d = (boolean) DONE.getAcquire(this);
-                    T v;
-                    try {
-                        v = queue.poll();
-                    } catch (Throwable ex) {
-                        iteratorDone = true;
-                        iteratorError = ex;
-                        tryClean();
-                        queue.clear();
-                        return true;
-                    }
-                    if (v == null) {
-                        if (d) {
-                            Throwable ex = error;
-                            if (ex != null) {
-                                iteratorError = ex;
-                                iteratorDone = true;
-                                tryClean();
-                                return true;
-                            }
-                            iteratorDone = true;
-                            tryClean();
-                            return false;
-                        }
-                        long m = missed;
-                        m = (long)WIP.getAndAdd(this, -m) - m;
-                        missed = m;
-                        if (m == 0L) {
-                            lock();
-                            try {
-                                while ((long) WIP.getAcquire(this) == 0L && !(boolean) DONE.getAcquire(this)) {
-                                    condition.await();
-                                }
-                            } catch (InterruptedException ex) {
-                                iteratorError = ex;
-                                iteratorDone = true;
-                                close();
-                                tryClean();
-                                return true;
-                            } finally {
-                                unlock();
-                            }
-                        }
-                    } else {
-                        iteratorItem = v;
-                        if (sourceFused != FusedSubscription.SYNC) {
-                            int c = consumed;
-                            int lim = limit;
-                            if (++c == lim) {
-                                consumed = 0;
-                                upstream.request(lim);
-                            } else {
-                                consumed = c;
-                            }
-                        }
-                        return true;
-                    }
-                }
-            }
-            return iteratorItem != null || iteratorError != null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public T next() {
-            if (hasNext()) {
-                Throwable e = iteratorError;
-                if (e != null) {
-                    iteratorError = null;
-                    if (e instanceof Error) {
-                        throw (Error)e;
-                    }
-                    if (e instanceof RuntimeException) {
-                        throw (RuntimeException)e;
-                    }
-                    throw new RuntimeException(e);
-                }
-                T v = iteratorItem;
-                if (v != null) {
-                    iteratorItem = null;
-                    return v;
-                }
-            }
-            throw new NoSuchElementException();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

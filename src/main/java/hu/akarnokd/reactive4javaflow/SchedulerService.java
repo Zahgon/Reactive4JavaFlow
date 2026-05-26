@@ -13,92 +13,55 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow;
 
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.schedulers.PeriodicTask;
-
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
-
 
 public interface SchedulerService {
 
     default AutoDisposable schedule(Runnable task) {
-        return schedule(task, 0L, TimeUnit.NANOSECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default AutoDisposable schedule(Runnable task, long delay, TimeUnit unit) {
-        Worker w = worker();
-        AutoDisposable d = w.schedule(() -> {
-            try {
-                task.run();
-            } catch (Throwable ex) {
-                FolyamPlugins.onError(ex);
-            } finally {
-                w.close();
-            }
-        }, delay, unit);
-        if (d == REJECTED) {
-            w.close();
-            return REJECTED;
-        }
-        return w;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default AutoDisposable schedulePeriodically(Runnable task, long initialDelay, long period, TimeUnit unit) {
-        Worker w = worker();
-        AutoDisposable d = w.schedulePeriodically(() -> {
-            try {
-                task.run();
-            } catch (Throwable ex) {
-                w.close();
-                FolyamPlugins.onError(ex);
-            }
-        }, initialDelay, period, unit);
-        if (d == REJECTED) {
-            w.close();
-            return REJECTED;
-        }
-        return w;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     Worker worker();
 
     default long now(TimeUnit unit) {
-        return unit.convert(System.currentTimeMillis(), TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default void start() {
-        // default no op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     default void shutdown() {
-        // default no op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     interface Worker extends AutoDisposable {
 
         default AutoDisposable schedule(Runnable task) {
-            return schedule(task, 0L, TimeUnit.NANOSECONDS);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         AutoDisposable schedule(Runnable task, long delay, TimeUnit unit);
 
         default AutoDisposable schedulePeriodically(Runnable task, long initialDelay, long period, TimeUnit unit) {
-            Objects.requireNonNull(task, "task == null");
-            PeriodicTask t = new PeriodicTask(this, task, period,  unit,now(unit) + initialDelay);
-            AutoDisposable d = schedule(t, initialDelay, unit);
-            if (d != REJECTED) {
-                t.setFirst(d);
-                return t;
-            }
-            return REJECTED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         default long now(TimeUnit unit) {
-            return unit.convert(System.currentTimeMillis(), TimeUnit.MILLISECONDS);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 

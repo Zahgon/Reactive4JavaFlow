@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.impl.DeferredScalarSubscription;
-
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.BiConsumer;
@@ -33,9 +31,7 @@ public final class FolyamCompletionStage<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        CompletionStageSubscription<T> parent = new CompletionStageSubscription<>(s);
-        s.onSubscribe(parent);
-        stage.whenComplete(parent.consumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class CompletionStageSubscription<T> extends DeferredScalarSubscription<T> implements BiConsumer<T, Throwable> {
@@ -49,22 +45,12 @@ public final class FolyamCompletionStage<T> extends Folyam<T> {
 
         @Override
         public void accept(T t, Throwable throwable) {
-            consumer.set(null);
-            if (throwable != null) {
-                error(throwable);
-            } else {
-                if (t != null) {
-                    complete(t);
-                } else {
-                    complete();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            super.cancel();
-            consumer.setRelease(null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class IndirectBiConsumer<T> extends AtomicReference<BiConsumer<T, Throwable>> implements BiConsumer<T, Throwable> {
@@ -75,10 +61,7 @@ public final class FolyamCompletionStage<T> extends Folyam<T> {
 
             @Override
             public void accept(T t, Throwable throwable) {
-                BiConsumer<T, Throwable> c = getAcquire();
-                if (c != null) {
-                    c.accept(t, throwable);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

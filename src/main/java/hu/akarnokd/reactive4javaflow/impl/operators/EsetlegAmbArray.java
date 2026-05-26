@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.EmptySubscription;
-
 import java.util.Arrays;
 import java.util.concurrent.Flow;
 
@@ -33,40 +31,10 @@ public final class EsetlegAmbArray<T> extends Esetleg<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        Flow.Publisher<? extends T>[] srcs = sources;
-        int n = srcs.length;
-        if (n == 0) {
-            EmptySubscription.complete(s);
-            return;
-        }
-        if (n == 1) {
-            Flow.Publisher<? extends T> fp = srcs[0];
-            if (fp == null) {
-                EmptySubscription.error(s, new NullPointerException("Flow.Publisher[0] == null"));
-            } else {
-                fp.subscribe(s);
-            }
-            return;
-        }
-        if (s instanceof ConditionalSubscriber) {
-            FolyamAmbArray.AmbConditionalCoordinator<T> parent = new FolyamAmbArray.AmbConditionalCoordinator<>((ConditionalSubscriber<? super T>)s, n);
-            s.onSubscribe(parent);
-            parent.subscribe(srcs, n);
-        } else {
-            FolyamAmbArray.AmbCoordinator<T> parent = new FolyamAmbArray.AmbCoordinator<>(s, n);
-            s.onSubscribe(parent);
-            parent.subscribe(srcs, n);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<T> ambWith(Esetleg<T> source, Esetleg<? extends T> other) {
-        if (source instanceof EsetlegAmbArray) {
-            EsetlegAmbArray aa = (EsetlegAmbArray) source;
-            int n = aa.sources.length;
-            Esetleg<? extends T>[] newSrcs = Arrays.copyOf(aa.sources, n + 1);
-            newSrcs[n] = other;
-            return new EsetlegAmbArray<>(newSrcs);
-        }
-        return new EsetlegAmbArray<>(new Esetleg[] { source, other });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

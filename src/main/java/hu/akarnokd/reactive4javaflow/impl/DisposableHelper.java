@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl;
 
 import hu.akarnokd.reactive4javaflow.FolyamPlugins;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
-
 import java.lang.invoke.VarHandle;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -27,6 +25,7 @@ import java.util.concurrent.atomic.AtomicReference;
  * of AutoDisposable containers.
  */
 public enum DisposableHelper implements AutoDisposable {
+
     /**
      * DON'T LEAK; represents a terminal state and indicates any subsequent AutoDisposable
      * should be disposed when replacing/updating an AutoDisposable container.
@@ -34,111 +33,35 @@ public enum DisposableHelper implements AutoDisposable {
     CLOSED;
 
     public static boolean replace(AtomicReference<AutoDisposable> field, AutoDisposable d) {
-        for (;;) {
-            AutoDisposable a = field.get();
-            if (a == CLOSED) {
-                if (d != null) {
-                    d.close();
-                }
-                return false;
-            }
-            if (field.compareAndSet(a, d)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean update(AtomicReference<AutoDisposable> field, AutoDisposable d) {
-        for (;;) {
-            AutoDisposable a = field.get();
-            if (a == CLOSED) {
-                if (d != null) {
-                    d.close();
-                }
-                return false;
-            }
-            if (field.compareAndSet(a, d)) {
-                if (a != null) {
-                    a.close();
-                }
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean update(Object target, VarHandle field, AutoDisposable d) {
-        for (;;) {
-            AutoDisposable a = (AutoDisposable)field.getAcquire(target);
-            if (a == CLOSED) {
-                if (d != null) {
-                    d.close();
-                }
-                return false;
-            }
-            if (field.compareAndSet(target, a, d)) {
-                if (a != null) {
-                    a.close();
-                }
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean close(AtomicReference<AutoDisposable> field) {
-        AutoDisposable a = field.getAcquire();
-        if (a != CLOSED) {
-            a = field.getAndSet(CLOSED);
-            if (a != CLOSED) {
-                if (a != null) {
-                    a.close();
-                }
-                return true;
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean close(Object target, VarHandle FIELD) {
-        AutoDisposable a = (AutoDisposable)FIELD.getAcquire(target);
-        if (a != CLOSED) {
-            a = (AutoDisposable)FIELD.getAndSet(target, CLOSED);
-            if (a != CLOSED) {
-                if (a != null) {
-                    a.close();
-                }
-                return true;
-            }
-        }
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean replace(Object target, VarHandle FIELD, AutoDisposable d) {
-        for (;;) {
-            AutoDisposable a = (AutoDisposable)FIELD.getAcquire(target);
-            if (a == CLOSED) {
-                if (d != null) {
-                    d.close();
-                }
-                return false;
-            }
-            if (FIELD.compareAndSet(target, a, d)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void closeSilently(AutoCloseable c) {
-        if (c != null) {
-            try {
-                c.close();
-            } catch (Throwable ex) {
-                FolyamPlugins.onError(ex);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        // deliberately no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

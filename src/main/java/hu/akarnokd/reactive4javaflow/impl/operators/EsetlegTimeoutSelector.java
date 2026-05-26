@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
-
 import java.util.concurrent.Flow;
 
 public final class EsetlegTimeoutSelector<T> extends Esetleg<T> {
@@ -34,10 +32,6 @@ public final class EsetlegTimeoutSelector<T> extends Esetleg<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new FolyamTimeoutSelector.TimeoutTimedSelectorConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, firstTimeout, v -> Esetleg.never()));
-        } else {
-            source.subscribe(new FolyamTimeoutSelector.TimeoutTimedSelectorSubscriber<>(s, firstTimeout, v -> Esetleg.never()));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

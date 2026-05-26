@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl;
 
 /**
@@ -21,33 +20,26 @@ package hu.akarnokd.reactive4javaflow.impl;
  */
 public final class ParameterHelper {
 
-    /** Utility class. */
+    /**
+     * Utility class.
+     */
     private ParameterHelper() {
         throw new IllegalStateException("No instances!");
     }
 
     public static void verifyPositive(int value, String name) {
-        if (value <= 0) {
-            throw new IllegalArgumentException(name + ": " + value + " <= 0");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void verifyPositive(long value, String name) {
-        if (value <= 0L) {
-            throw new IllegalArgumentException(name + ": " + value + " <= 0L");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public static void verifyNonNegative(int value, String name) {
-        if (value < 0) {
-            throw new IllegalArgumentException(name + ": " + value + " < 0");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void verifyNonNegative(long value, String name) {
-        if (value < 0L) {
-            throw new IllegalArgumentException(name + ": " + value + " < 0L");
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

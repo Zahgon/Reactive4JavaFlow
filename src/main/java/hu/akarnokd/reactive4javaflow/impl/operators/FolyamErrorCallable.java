@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.FusedDynamicSource;
 import hu.akarnokd.reactive4javaflow.impl.EmptySubscription;
-
 import java.util.Objects;
 import java.util.concurrent.Callable;
 
@@ -33,19 +31,11 @@ public final class FolyamErrorCallable<T> extends Folyam<T> implements FusedDyna
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        Throwable e;
-
-        try {
-            e = Objects.requireNonNull(error.call());
-        } catch (Throwable ex) {
-            e = ex;
-        }
-
-        EmptySubscription.error(s, e);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T value() throws Throwable {
-        throw error.call();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

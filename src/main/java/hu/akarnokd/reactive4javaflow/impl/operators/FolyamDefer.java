@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.impl.EmptySubscription;
-
 import java.util.Objects;
 import java.util.concurrent.*;
 
@@ -32,16 +30,6 @@ public final class FolyamDefer<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        Flow.Publisher<? extends T> p;
-
-        try {
-            p = Objects.requireNonNull(publisherFactory.call(), "The publisherFactory returned a null Publisher");
-        } catch (Throwable ex) {
-            FolyamPlugins.handleFatal(ex);
-            EmptySubscription.error(s, ex);
-            return;
-        }
-
-        p.subscribe(s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

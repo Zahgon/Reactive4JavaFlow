@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedBiFunction;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.Objects;
 import java.util.concurrent.Flow;
@@ -40,18 +38,9 @@ public final class FolyamWithLatestFrom<T, U, R> extends Folyam<R> {
         this.combiner = combiner;
     }
 
-
     @Override
     protected void subscribeActual(FolyamSubscriber<? super R> s) {
-        AbstractWithLatestFrom<T, U, R> parent;
-        if (s instanceof ConditionalSubscriber) {
-            parent = new WithLatestFromConditionalSubscriber<>((ConditionalSubscriber<? super R>)s, combiner);
-        } else {
-            parent = new WithLatestFromSubscriber<>(s, combiner);
-        }
-        s.onSubscribe(parent);
-        other.subscribe(parent.other);
-        source.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractWithLatestFrom<T, U, R> implements ConditionalSubscriber<T>, Flow.Subscription {
@@ -61,18 +50,23 @@ public final class FolyamWithLatestFrom<T, U, R> extends Folyam<R> {
         final OtherSubscriber<U> other;
 
         Flow.Subscription upstream;
+
         static final VarHandle UPSTREAM = VH.find(MethodHandles.lookup(), AbstractWithLatestFrom.class, "upstream", Flow.Subscription.class);
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), AbstractWithLatestFrom.class, "requested", long.class);
 
         U latest;
+
         static final VarHandle LATEST = VH.find(MethodHandles.lookup(), AbstractWithLatestFrom.class, "latest", Object.class);
 
         int wip;
+
         static final VarHandle WIP = VH.find(MethodHandles.lookup(), AbstractWithLatestFrom.class, "wip", int.class);
 
         Throwable error;
+
         static final VarHandle ERROR = VH.find(MethodHandles.lookup(), AbstractWithLatestFrom.class, "error", Throwable.class);
 
         protected AbstractWithLatestFrom(CheckedBiFunction<? super T, ? super U, ? extends R> combiner) {
@@ -82,22 +76,21 @@ public final class FolyamWithLatestFrom<T, U, R> extends Folyam<R> {
 
         @Override
         public final void onSubscribe(Flow.Subscription subscription) {
-            SubscriptionHelper.deferredReplace(this, UPSTREAM, REQUESTED, subscription);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            SubscriptionHelper.deferredRequest(this, UPSTREAM, REQUESTED, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            upstream.cancel();
-            SubscriptionHelper.cancel(other);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void innerNext(U u) {
-            LATEST.setRelease(this, u);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void innerError(Throwable ex);
@@ -114,26 +107,22 @@ public final class FolyamWithLatestFrom<T, U, R> extends Folyam<R> {
 
             @Override
             public void onSubscribe(Flow.Subscription subscription) {
-                if (SubscriptionHelper.replace(this, subscription)) {
-                    subscription.request(Long.MAX_VALUE);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(U item) {
-                parent.innerNext(item);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable throwable) {
-                setPlain(SubscriptionHelper.CANCELLED);
-                parent.innerError(throwable);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                setPlain(SubscriptionHelper.CANCELLED);
-                parent.innerComplete();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
@@ -149,57 +138,32 @@ public final class FolyamWithLatestFrom<T, U, R> extends Folyam<R> {
 
         @Override
         void innerError(Throwable ex) {
-            SubscriptionHelper.cancel(this, UPSTREAM);
-            HalfSerializer.onError(actual, this, WIP, ERROR, ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void innerComplete() {
-            if (latest == null) {
-                SubscriptionHelper.cancel(this, UPSTREAM);
-                HalfSerializer.onComplete(actual, this, WIP, ERROR);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            if ((int)WIP.getAcquire(this) != 0) {
-                return false;
-            }
-            U u = (U)LATEST.getAcquire(this);
-            if (u != null) {
-                R v;
-                try {
-                    v = Objects.requireNonNull(combiner.apply(item, u), "The combiner returned a null value");
-                } catch (Throwable ex) {
-                    upstream.cancel();
-                    SubscriptionHelper.cancel(other);
-                    onError(ex);
-                    return false;
-                }
-                HalfSerializer.onNext(actual, this, WIP, ERROR, v);
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            if (!tryOnNext(item) && (int)WIP.getAcquire(this) == 0) {
-                upstream.request(1);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            SubscriptionHelper.cancel(other);
-            HalfSerializer.onError(actual, this, WIP, ERROR, throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            SubscriptionHelper.cancel(other);
-            HalfSerializer.onComplete(actual, this, WIP, ERROR);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -214,56 +178,32 @@ public final class FolyamWithLatestFrom<T, U, R> extends Folyam<R> {
 
         @Override
         void innerError(Throwable ex) {
-            SubscriptionHelper.cancel(this, UPSTREAM);
-            HalfSerializer.onError(actual, this, WIP, ERROR, ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void innerComplete() {
-            if (latest == null) {
-                SubscriptionHelper.cancel(this, UPSTREAM);
-                HalfSerializer.onComplete(actual, this, WIP, ERROR);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            if ((int)WIP.getAcquire(this) != 0) {
-                return false;
-            }
-            U u = (U)LATEST.getAcquire(this);
-            if (u != null) {
-                R v;
-                try {
-                    v = Objects.requireNonNull(combiner.apply(item, u), "The combiner returned a null value");
-                } catch (Throwable ex) {
-                    upstream.cancel();
-                    SubscriptionHelper.cancel(other);
-                    onError(ex);
-                    return false;
-                }
-                return HalfSerializer.tryOnNext(actual, this, WIP, ERROR, v);
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            if (!tryOnNext(item) && (int)WIP.getAcquire(this) == 0) {
-                upstream.request(1);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            SubscriptionHelper.cancel(other);
-            HalfSerializer.onError(actual, this, WIP, ERROR, throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            SubscriptionHelper.cancel(other);
-            HalfSerializer.onComplete(actual, this, WIP, ERROR);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

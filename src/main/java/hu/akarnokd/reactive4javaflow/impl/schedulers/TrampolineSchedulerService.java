@@ -13,22 +13,21 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.schedulers;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.MpscLinkedArrayQueue;
-
 import java.lang.invoke.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 public final class TrampolineSchedulerService implements SchedulerService {
+
     @Override
     public Worker worker() {
-        return new TrampolineWorker();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class TrampolineWorker implements SchedulerService.Worker {
@@ -36,6 +35,7 @@ public final class TrampolineSchedulerService implements SchedulerService {
         final MpscLinkedArrayQueue<TrampolineTask> queue;
 
         long wip;
+
         static final VarHandle WIP = VH.find(MethodHandles.lookup(), TrampolineWorker.class, "wip", Long.TYPE);
 
         volatile boolean closed;
@@ -46,31 +46,16 @@ public final class TrampolineSchedulerService implements SchedulerService {
 
         @Override
         public AutoDisposable schedule(Runnable task, long delay, TimeUnit unit) {
-            if (!closed) {
-                TrampolineTask tt = new TrampolineTask(task, unit.toMillis(delay));
-                queue.offer(tt);
-                drain();
-                return tt;
-            }
-            return REJECTED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() {
-            closed = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if ((long)WIP.getAndAdd(this, 1) == 0) {
-                PlainQueue<TrampolineTask> q = queue;
-                do {
-                    TrampolineTask tt = q.poll();
-                    if (tt != null && !closed) {
-                        tt.run();
-                    }
-                } while ((long)WIP.getAndAdd(this, -1) - 1 != 0);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class TrampolineTask extends AtomicReference<Runnable> implements Runnable, AutoDisposable {
@@ -84,23 +69,12 @@ public final class TrampolineSchedulerService implements SchedulerService {
 
             @Override
             public void close() {
-                setRelease(null);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void run() {
-                Runnable r = getAcquire();
-                if (r != null) {
-                    setRelease(null);
-                    try {
-                        if (sleepMillis != 0L) {
-                            Thread.sleep(sleepMillis);
-                        }
-                        r.run();
-                    } catch (final Throwable ex) {
-                        FolyamPlugins.onError(ex);
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

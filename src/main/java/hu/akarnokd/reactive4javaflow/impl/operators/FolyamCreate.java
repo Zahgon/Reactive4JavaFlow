@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.functionals.CheckedConsumer;
 import hu.akarnokd.reactive4javaflow.fused.FusedSubscription;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.SpscLinkedArrayQueue;
-
 import java.lang.invoke.*;
 import java.util.*;
 import java.util.concurrent.Flow;
@@ -39,32 +37,7 @@ public final class FolyamCreate<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        AbstractFolyamEmitter<T> emitter;
-
-        switch (mode) {
-            case BUFFER:
-                emitter = new BufferFolyamEmitter<>(s, FolyamPlugins.defaultBufferSize());
-                break;
-            case DROP:
-                emitter = new DropFolyamEmitter<>(s);
-                break;
-            case LATEST:
-                emitter = new LatestFolyamEmitter<>(s);
-                break;
-            case ERROR:
-                emitter = new ErrorFolyamEmitter<>(s);
-                break;
-            default:
-                emitter = new MissingFolyamEmitter<>(s);
-        }
-
-        s.onSubscribe(emitter);
-        try {
-            onSubscribe.accept(emitter);
-        } catch (Throwable ex) {
-            FolyamPlugins.handleFatal(ex);
-            emitter.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /*
@@ -72,72 +45,35 @@ public final class FolyamCreate<T> extends Folyam<T> {
         return new BufferFolyamEmitter<>(subscriber, capacityHint);
     }
     */
-
     static abstract class AbstractFolyamEmitter<T> implements FolyamEmitter<T>, Flow.Subscription {
 
         AutoCloseable resource;
+
         static final VarHandle RESOURCE = VH.find(MethodHandles.lookup(), AbstractFolyamEmitter.class, "resource", AutoCloseable.class);
 
         @Override
         public void setResource(AutoCloseable resource) {
-            for (;;) {
-                AutoCloseable res = (AutoCloseable) RESOURCE.getAcquire(this);
-                if (res == DisposableHelper.CLOSED) {
-                    if (resource != null) {
-                        try {
-                            resource.close();
-                        } catch (Throwable ex) {
-                            FolyamPlugins.onError(ex);
-                        }
-                    }
-                    return;
-                }
-                if (RESOURCE.compareAndSet(this, res, resource)) {
-                    if (res != null) {
-                        try {
-                            res.close();
-                        } catch (Throwable ex) {
-                            FolyamPlugins.onError(ex);
-                        }
-                    }
-                    return;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isCancelled() {
-            return RESOURCE.getAcquire(this) == DisposableHelper.CLOSED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            AutoCloseable res = (AutoCloseable) RESOURCE.getAcquire(this);
-            if (res != DisposableHelper.CLOSED) {
-                res = (AutoCloseable)RESOURCE.getAndSet(this, DisposableHelper.CLOSED);
-                if (res != null && res != DisposableHelper.CLOSED) {
-                    try {
-                        res.close();
-                    } catch (Throwable ex) {
-                        FolyamPlugins.onError(ex);
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public FolyamEmitter<T> serialized() {
-            return new SerializedFolyamEmitter<>(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onError(Throwable ex) {
-            if (ex == null) {
-                ex = new NullPointerException("ex == null");
-            }
-            if (!tryOnError(ex)) {
-                FolyamPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -146,11 +82,13 @@ public final class FolyamCreate<T> extends Folyam<T> {
         final AbstractFolyamEmitter<T> actual;
 
         boolean emitting;
+
         boolean missed;
 
         List<T> queue;
 
         Throwable error;
+
         boolean done;
 
         SerializedFolyamEmitter(AbstractFolyamEmitter<T> actual) {
@@ -159,125 +97,42 @@ public final class FolyamCreate<T> extends Folyam<T> {
 
         @Override
         public long requested() {
-            return actual.requested();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public FolyamEmitter<T> serialized() {
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            if (item == null) {
-                onError(new NullPointerException("item == null"));
-                return;
-            }
-            synchronized (this) {
-                if (emitting) {
-                    if (!done) {
-                        List<T> q = queue;
-                        if (q == null) {
-                            q = new ArrayList<>();
-                            queue = q;
-                        }
-                        q.add(item);
-                        missed = true;
-                    }
-                    return;
-                }
-                emitting = true;
-            }
-
-            actual.onNext(item);
-
-            for (;;) {
-                List<T> q;
-                boolean d;
-                Throwable ex;
-                synchronized (this) {
-                    if (!missed) {
-                        missed = false;
-                        emitting = false;
-                        return;
-                    }
-                    missed = false;
-                    q = queue;
-                    queue = null;
-                    d = done;
-                    ex = error;
-                }
-
-                for (T v : q) {
-                    if (actual.isCancelled()) {
-                        return;
-                    }
-                    actual.onNext(v);
-                }
-
-                if (d) {
-                    if (ex == null) {
-                        actual.onComplete();
-                    } else {
-                        actual.onError(ex);
-                    }
-                    return;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            synchronized (this) {
-                if (emitting) {
-                    done = true;
-                    missed = true;
-                    return;
-                }
-                emitting = true;
-                done = true;
-            }
-
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnError(Throwable ex) {
-            if (ex == null) {
-                ex = new NullPointerException("ex == null");
-            }
-            synchronized (this) {
-                if (emitting) {
-                    if (!done && error == null) {
-                        error = ex;
-                        done = true;
-                        missed = true;
-                        return true;
-                    }
-                    return false;
-                }
-                emitting = true;
-                done = true;
-            }
-
-            return actual.tryOnError(ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable ex) {
-            if (!tryOnError(ex)) {
-                FolyamPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isCancelled() {
-            return actual.isCancelled();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void setResource(AutoCloseable resource) {
-            actual.setResource(resource);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -286,6 +141,7 @@ public final class FolyamCreate<T> extends Folyam<T> {
         final FolyamSubscriber<? super T> subscriber;
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), AbstractBackpressuredFolyamEmitter.class, "requested", Long.TYPE);
 
         AbstractBackpressuredFolyamEmitter(FolyamSubscriber<? super T> subscriber) {
@@ -294,47 +150,22 @@ public final class FolyamCreate<T> extends Folyam<T> {
 
         @Override
         public final long requested() {
-            return (long)REQUESTED.getAcquire(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.addRequested(this, REQUESTED, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnError(Throwable ex) {
-            AutoCloseable res = (AutoCloseable)RESOURCE.getAndSet(this, DisposableHelper.CLOSED);
-            if (res != DisposableHelper.CLOSED) {
-                if (ex == null) {
-                    ex = new NullPointerException("ex == null");
-                }
-                subscriber.onError(ex);
-                if (res != null) {
-                    try {
-                        res.close();
-                    } catch (Throwable exc) {
-                        FolyamPlugins.onError(exc);
-                    }
-                }
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            AutoCloseable res = (AutoCloseable)RESOURCE.getAndSet(this, DisposableHelper.CLOSED);
-            if (res != DisposableHelper.CLOSED) {
-                subscriber.onComplete();
-                if (res != null) {
-                    try {
-                        res.close();
-                    } catch (Throwable ex) {
-                        FolyamPlugins.onError(ex);
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -346,15 +177,8 @@ public final class FolyamCreate<T> extends Folyam<T> {
 
         @Override
         public void onNext(T item) {
-            if (item == null) {
-                onError(new NullPointerException("item == null"));
-            } else {
-                if (RESOURCE.getAcquire(this) != DisposableHelper.CLOSED) {
-                    subscriber.onNext(item);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     static final class DropFolyamEmitter<T> extends AbstractBackpressuredFolyamEmitter<T> {
@@ -367,21 +191,9 @@ public final class FolyamCreate<T> extends Folyam<T> {
 
         @Override
         public void onNext(T item) {
-            if (item == null) {
-                onError(new NullPointerException("item == null"));
-                return;
-            }
-            if (!isCancelled()) {
-                long r = requested();
-                long e = emitted;
-                if (r != e) {
-                    emitted = e + 1;
-                    subscriber.onNext(item);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 
     static final class ErrorFolyamEmitter<T> extends AbstractBackpressuredFolyamEmitter<T> {
 
@@ -393,31 +205,20 @@ public final class FolyamCreate<T> extends Folyam<T> {
 
         @Override
         public void onNext(T item) {
-            if (item == null) {
-                onError(new NullPointerException("item == null"));
-                return;
-            }
-            if (!isCancelled()) {
-                long r = requested();
-                long e = emitted;
-                if (r != e) {
-                    emitted = e + 1;
-                    subscriber.onNext(item);
-                } else {
-                    onError(new IllegalStateException("Flow.Subscriber is not ready to receive items."));
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static abstract class AbstractBufferingFolyamEmitter<T> extends AbstractBackpressuredFolyamEmitter<T> {
 
         int wip;
+
         static final VarHandle WIP = VH.find(MethodHandles.lookup(), AbstractBufferingFolyamEmitter.class, "wip", Integer.TYPE);
 
         Throwable error;
 
         boolean done;
+
         static final VarHandle DONE = VH.find(MethodHandles.lookup(), AbstractBufferingFolyamEmitter.class, "done", Boolean.TYPE);
 
         AutoCloseable toClose;
@@ -432,57 +233,22 @@ public final class FolyamCreate<T> extends Folyam<T> {
 
         @Override
         public final void onNext(T item) {
-            if (item == null) {
-                onError(new NullPointerException("item == null"));
-            } else {
-                if (!isCancelled()) {
-                    offerItem(item);
-                    if (isCancelled()) {
-                        cleanup();
-                    } else {
-                        drain();
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean tryOnError(Throwable ex) {
-            AutoCloseable res = (AutoCloseable)RESOURCE.getAcquire(this);
-            if (res != DisposableHelper.CLOSED) {
-                res = (AutoCloseable)RESOURCE.getAndSet(this, DisposableHelper.CLOSED);
-                if (res != DisposableHelper.CLOSED) {
-                    toClose = res;
-                    if (ex == null) {
-                        ex = new NullPointerException("ex == null");
-                    }
-                    error = ex;
-                    DONE.setRelease(this, true);
-                    drain();
-                    return true;
-                }
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onComplete() {
-            AutoCloseable res = (AutoCloseable)RESOURCE.getAcquire(this);
-            if (res != DisposableHelper.CLOSED) {
-                res = (AutoCloseable)RESOURCE.getAndSet(this, DisposableHelper.CLOSED);
-                if (res != DisposableHelper.CLOSED) {
-                    toClose = res;
-                    DONE.setRelease(this, true);
-                    drain();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            cancelled = true;
-            super.cancel();
-            cleanup();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void cleanup();
@@ -492,21 +258,14 @@ public final class FolyamCreate<T> extends Folyam<T> {
         abstract void drain();
 
         final void closeResource() {
-            AutoCloseable res = toClose;
-            toClose = null;
-            if (res != null) {
-                try {
-                    res.close();
-                } catch (Throwable ex) {
-                    FolyamPlugins.onError(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class LatestFolyamEmitter<T> extends AbstractBufferingFolyamEmitter<T> {
 
         T item;
+
         static final VarHandle ITEM = VH.find(MethodHandles.lookup(), LatestFolyamEmitter.class, "item", Object.class);
 
         LatestFolyamEmitter(FolyamSubscriber<? super T> subscriber) {
@@ -515,87 +274,19 @@ public final class FolyamCreate<T> extends Folyam<T> {
 
         @Override
         void cleanup() {
-            ITEM.setRelease(this, null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void offerItem(T item) {
-            ITEM.getAndSet(this, item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drain() {
-            if ((int)WIP.getAndAdd(this, 1) != 0) {
-                return;
-            }
-            int missed = 1;
-            long e = emitted;
-
-            FolyamSubscriber<? super T> a = subscriber;
-
-            for (;;) {
-                long r = requested();
-
-                while (e != r) {
-                    if (cancelled) {
-                        cleanup();
-                        closeResource();
-                        return;
-                    }
-
-                    boolean d = (boolean)DONE.getAcquire(this);
-                    @SuppressWarnings("unchecked")
-                    T v = (T)ITEM.getAndSet(this, null);
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        closeResource();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    a.onNext(v);
-
-                    e++;
-                }
-
-                if (e == r) {
-                    if (cancelled) {
-                        cleanup();
-                        closeResource();
-                        return;
-                    }
-
-                    if ((boolean)DONE.getAcquire(this) && ITEM.getAcquire(this) == null) {
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        closeResource();
-                        return;
-                    }
-                }
-
-                emitted = e;
-                missed = (int)WIP.getAndAdd(this, -missed) - missed;
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 
     static final class BufferFolyamEmitter<T> extends AbstractBufferingFolyamEmitter<T> implements FusedSubscription<T> {
 
@@ -610,166 +301,50 @@ public final class FolyamCreate<T> extends Folyam<T> {
 
         @Override
         void cleanup() {
-            if ((int)WIP.getAndAdd(this, 1) == 0) {
-                do {
-                    queue.clear();
-                } while ((int)WIP.getAndAdd(this, -1) - 1 != 0);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void offerItem(T item) {
-            queue.offer(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drain() {
-            if ((int)WIP.getAndAdd(this, 1) != 0) {
-                return;
-            }
-            if (outputFused) {
-                drainFused();
-            } else {
-                drainNormal();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drainFused() {
-            int missed = 1;
-
-            FolyamSubscriber<? super T> a = subscriber;
-            PlainQueue<T> q = queue;
-
-            for (;;) {
-                if (cancelled) {
-                    q.clear();
-                    closeResource();
-                    return;
-                }
-
-                boolean d = (boolean)DONE.getAcquire(this);
-
-                if (!q.isEmpty()) {
-                    a.onNext(null);
-                }
-
-                if (d) {
-                    Throwable ex = error;
-                    if (ex == null) {
-                        a.onComplete();
-                    } else {
-                        a.onError(ex);
-                    }
-                    closeResource();
-                    return;
-                }
-
-                missed = (int)WIP.getAndAdd(this, -missed) - missed;
-                if (missed == 0) {
-                    break;
-                }
-            }
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drainNormal() {
-            int missed = 1;
-            long e = emitted;
-
-            FolyamSubscriber<? super T> a = subscriber;
-            PlainQueue<T> q = queue;
-
-            for (;;) {
-                long r = requested();
-
-                while (e != r) {
-                    if (cancelled) {
-                        q.clear();
-                        closeResource();
-                        return;
-                    }
-
-                    boolean d = (boolean)DONE.getAcquire(this);
-                    @SuppressWarnings("unchecked")
-                    T v = q.poll();
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        closeResource();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    a.onNext(v);
-
-                    e++;
-                }
-
-                if (e == r) {
-                    if (cancelled) {
-                        q.clear();
-                        closeResource();
-                        return;
-                    }
-
-                    if ((boolean)DONE.getAcquire(this) && q.isEmpty()) {
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        closeResource();
-                        return;
-                    }
-                }
-
-                emitted = e;
-                missed = (int)WIP.getAndAdd(this, -missed) - missed;
-                if (missed == 0) {
-                    break;
-                }
-            }
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            super.request(n);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            if ((mode & ASYNC) != 0) {
-                outputFused = true;
-                return ASYNC;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public T poll() throws Throwable {
-            return queue.poll();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return queue.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            queue.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

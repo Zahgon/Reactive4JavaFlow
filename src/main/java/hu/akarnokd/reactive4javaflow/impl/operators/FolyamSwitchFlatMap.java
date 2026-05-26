@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.SpscArrayQueue;
-
 import java.lang.invoke.*;
 import java.util.*;
 import java.util.concurrent.Flow;
@@ -36,9 +34,7 @@ public final class FolyamSwitchFlatMap<T, R> extends Folyam<R> {
 
     final int bufferSize;
 
-    public FolyamSwitchFlatMap(Folyam<T> source,
-                        CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper,
-                          int maxActive, int bufferSize) {
+    public FolyamSwitchFlatMap(Folyam<T> source, CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper, int maxActive, int bufferSize) {
         super();
         this.source = source;
         this.mapper = mapper;
@@ -48,12 +44,10 @@ public final class FolyamSwitchFlatMap<T, R> extends Folyam<R> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super R> s) {
-        source.subscribe(new SwitchFlatMapSubscriber<T, R>(s, mapper, maxActive, bufferSize));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class SwitchFlatMapSubscriber<T, R>
-            extends AtomicInteger
-            implements FolyamSubscriber<T>, Flow.Subscription {
+    static final class SwitchFlatMapSubscriber<T, R> extends AtomicInteger implements FolyamSubscriber<T>, Flow.Subscription {
 
         private static final long serialVersionUID = 6801374887555723721L;
 
@@ -68,9 +62,11 @@ public final class FolyamSwitchFlatMap<T, R> extends Folyam<R> {
         final ArrayDeque<SfmInnerSubscriber<T, R>> active;
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), SwitchFlatMapSubscriber.class, "requested", long.class);
 
         Throwable error;
+
         static final VarHandle ERROR = VH.find(MethodHandles.lookup(), SwitchFlatMapSubscriber.class, "error", Throwable.class);
 
         Flow.Subscription s;
@@ -82,14 +78,13 @@ public final class FolyamSwitchFlatMap<T, R> extends Folyam<R> {
         volatile long version;
 
         final SfmInnerSubscriber<T, R>[] activeCache;
+
         long versionCache;
 
         long emitted;
 
         @SuppressWarnings("unchecked")
-        SwitchFlatMapSubscriber(FolyamSubscriber<? super R> actual,
-                                CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper, int maxActive,
-                                int bufferSize) {
+        SwitchFlatMapSubscriber(FolyamSubscriber<? super R> actual, CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper, int maxActive, int bufferSize) {
             this.actual = actual;
             this.mapper = mapper;
             this.maxActive = maxActive;
@@ -100,265 +95,63 @@ public final class FolyamSwitchFlatMap<T, R> extends Folyam<R> {
 
         @Override
         public void onSubscribe(Flow.Subscription s) {
-            this.s = s;
-
-            actual.onSubscribe(this);
-
-            s.request(Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            Flow.Publisher<? extends R> p;
-            try {
-                p = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null Publisher");
-            } catch (Throwable ex) {
-                FolyamPlugins.handleFatal(ex);
-                s.cancel();
-                onError(ex);
-                return;
-            }
-
-            SfmInnerSubscriber<T, R> inner = new SfmInnerSubscriber<>(this, bufferSize);
-            if (add(inner)) {
-                p.subscribe(inner);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean add(SfmInnerSubscriber<T, R> inner) {
-            SfmInnerSubscriber<T, R> evicted = null;
-            synchronized (this) {
-                if (cancelled) {
-                    return false;
-                }
-
-                if (active.size() == maxActive) {
-                    evicted = active.poll();
-                }
-                active.offer(inner);
-                version++;
-            }
-
-            if (evicted != null) {
-                evicted.cancel();
-            }
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void remove(SfmInnerSubscriber<T, R> inner) {
-            synchronized (this) {
-                active.remove(inner);
-                version++;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (ERROR.compareAndSet(this, null, t)) {
-                cancelInners();
-                done = true;
-                drain();
-            } else {
-                FolyamPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.addRequested(this, REQUESTED, n);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if (!cancelled) {
-                cancelled = true;
-                s.cancel();
-                cancelInners();
-                if (getAndIncrement() == 0) {
-                    clearCache();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void clearCache() {
-            Arrays.fill(activeCache, null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelInners() {
-            List<SfmInnerSubscriber<T, R>> subscribers = new ArrayList<>();
-            synchronized (this) {
-                subscribers.addAll(active);
-                active.clear();
-            }
-            for (SfmInnerSubscriber<T, R> inner : subscribers) {
-                inner.cancel();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(Throwable t) {
-            if (ERROR.compareAndSet(this, null, t)) {
-                s.cancel();
-                cancelInners();
-                done = true;
-                drain();
-            } else {
-                FolyamPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void updateInners() {
-            SfmInnerSubscriber<T, R>[] a = activeCache;
-            if (versionCache != version) {
-                synchronized (this) {
-                    int i = 0;
-                    Iterator<SfmInnerSubscriber<T, R>> it = active.iterator();
-                    while (it.hasNext()) {
-                        a[i++] = it.next();
-                    }
-                    for (int j = i; j < a.length; j++) {
-                        a[j] = null;
-                    }
-                    versionCache = version;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() == 0) {
-                int missed = 1;
-                FolyamSubscriber<? super R> a = actual;
-                SfmInnerSubscriber<T, R>[] inners = activeCache;
-                long e = emitted;
-
-                outer:
-                for (;;) {
-                    long r = (long)REQUESTED.getAcquire(this);
-
-
-                    for (;;) {
-                        if (cancelled) {
-                            clearCache();
-                            return;
-                        }
-
-                        boolean d = done;
-
-                        updateInners();
-                        long ver = versionCache;
-
-
-                        if (d) {
-                            Throwable ex = (Throwable)ERROR.getAcquire(this);
-                            if (ex != null) {
-                                clearCache();
-
-                                a.onError(ExceptionHelper.terminate(this, ERROR));
-                                return;
-                            } else
-                            if (inners[0] == null) {
-                                a.onComplete();
-                                return;
-                            }
-                        }
-
-                        int becameEmpty = 0;
-                        int activeCount = 0;
-
-                        draining:
-                        for (SfmInnerSubscriber<T, R> inner : inners) {
-                            if (cancelled) {
-                                clearCache();
-                                return;
-                            }
-
-                            if (inner == null) {
-                                break;
-                            }
-                            if (ver != version) {
-                                continue outer;
-                            }
-
-                            activeCount++;
-
-                            long f = 0;
-
-                            PlainQueue<R> q = inner.queue;
-
-                            while (e != r) {
-                                if (cancelled) {
-                                    clearCache();
-                                    return;
-                                }
-
-                                Throwable ex = (Throwable)ERROR.getAcquire(this);
-                                if (ex != null) {
-                                    clearCache();
-
-                                    a.onError(ExceptionHelper.terminate(this, ERROR));
-                                    return;
-                                }
-
-                                if (ver != version) {
-                                    if (f != 0L) {
-                                        inner.produced(f);
-                                    }
-                                    continue outer;
-                                }
-
-                                boolean d2 = inner.done;
-                                R v = q.poll();
-                                boolean empty = v == null;
-
-                                if (d2 && empty) {
-                                    remove(inner);
-                                    continue draining;
-                                }
-
-                                if (empty) {
-                                    if (f != 0L) {
-                                        inner.produced(f);
-                                        f = 0L;
-                                    }
-                                    becameEmpty++;
-                                    break;
-                                }
-
-                                a.onNext(v);
-                                e++;
-                                f++;
-                            }
-
-                            if (inner.done && q.isEmpty()) {
-                                remove(inner);
-                            } else
-                            if (f != 0L) {
-                                inner.produced(f);
-                            }
-                        }
-
-                        if (becameEmpty == activeCount || e == r) {
-                            break;
-                        }
-                    }
-
-                    emitted = e;
-                    missed = addAndGet(-missed);
-                    if (missed == 0) {
-                        break;
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        static final class SfmInnerSubscriber<T, R> extends AtomicReference<Flow.Subscription>
-                implements FolyamSubscriber<R> {
+        static final class SfmInnerSubscriber<T, R> extends AtomicReference<Flow.Subscription> implements FolyamSubscriber<R> {
 
             private static final long serialVersionUID = 4011255448052082638L;
 
@@ -382,41 +175,31 @@ public final class FolyamSwitchFlatMap<T, R> extends Folyam<R> {
             }
 
             void cancel() {
-                SubscriptionHelper.cancel(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onSubscribe(Flow.Subscription s) {
-                if (SubscriptionHelper.replace(this, s)) {
-                    s.request(bufferSize);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(R t) {
-                queue.offer(t);
-                parent.drain();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable t) {
-                parent.innerError(t);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                done = true;
-                parent.drain();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             void produced(long f) {
-                long p = produced + f;
-                if (p >= limit) {
-                    produced = 0;
-                    get().request(p);
-                } else {
-                    produced = p;
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

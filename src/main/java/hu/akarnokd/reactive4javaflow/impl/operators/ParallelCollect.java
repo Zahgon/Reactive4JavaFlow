@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedBiConsumer;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.util.Objects;
 import java.util.concurrent.*;
 
@@ -37,8 +35,7 @@ public final class ParallelCollect<T, C> extends ParallelFolyam<C> {
 
     final CheckedBiConsumer<? super C, ? super T> collector;
 
-    public ParallelCollect(ParallelFolyam<T> source,
-            Callable<? extends C> initialCollection, CheckedBiConsumer<? super C, ? super T> collector) {
+    public ParallelCollect(ParallelFolyam<T> source, Callable<? extends C> initialCollection, CheckedBiConsumer<? super C, ? super T> collector) {
         this.source = source;
         this.initialCollection = initialCollection;
         this.collector = collector;
@@ -46,42 +43,19 @@ public final class ParallelCollect<T, C> extends ParallelFolyam<C> {
 
     @Override
     public void subscribeActual(FolyamSubscriber<? super C>[] subscribers) {
-
-        int n = subscribers.length;
-        @SuppressWarnings("unchecked")
-        FolyamSubscriber<T>[] parents = new FolyamSubscriber[n];
-
-        for (int i = 0; i < n; i++) {
-
-            C initialValue;
-
-            try {
-                initialValue = Objects.requireNonNull(initialCollection.call(), "The initialSupplier returned a null value");
-            } catch (Throwable ex) {
-                FolyamPlugins.handleFatal(ex);
-                reportError(subscribers, ex);
-                return;
-            }
-
-            parents[i] = new ParallelCollectSubscriber<>(subscribers[i], initialValue, collector);
-        }
-
-        source.subscribe(parents);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void reportError(FolyamSubscriber<?>[] subscribers, Throwable ex) {
-        for (FolyamSubscriber<?> s : subscribers) {
-            EmptySubscription.error(s, ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int parallelism() {
-        return source.parallelism();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ParallelCollectSubscriber<T, C> extends DeferredScalarSubscription<C> implements FolyamSubscriber<T> {
-
 
         private static final long serialVersionUID = -4767392946044436228L;
 
@@ -93,8 +67,7 @@ public final class ParallelCollect<T, C> extends ParallelFolyam<C> {
 
         boolean done;
 
-        ParallelCollectSubscriber(FolyamSubscriber<? super C> subscriber,
-                C initialValue, CheckedBiConsumer<? super C, ? super T> collector) {
+        ParallelCollectSubscriber(FolyamSubscriber<? super C> subscriber, C initialValue, CheckedBiConsumer<? super C, ? super T> collector) {
             super(subscriber);
             this.collection = initialValue;
             this.collector = collector;
@@ -102,54 +75,27 @@ public final class ParallelCollect<T, C> extends ParallelFolyam<C> {
 
         @Override
         public void onSubscribe(Flow.Subscription s) {
-            this.upstream = s;
-
-            actual.onSubscribe(this);
-
-            s.request(Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-
-            try {
-                collector.accept(collection, t);
-            } catch (Throwable ex) {
-                FolyamPlugins.handleFatal(ex);
-                cancel();
-                onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                FolyamPlugins.onError(t);
-                return;
-            }
-            done = true;
-            collection = null;
-            actual.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            C c = collection;
-            collection = null;
-            complete(c);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            super.cancel();
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

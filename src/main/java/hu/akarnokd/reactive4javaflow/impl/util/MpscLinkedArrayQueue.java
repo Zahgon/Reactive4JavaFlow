@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.util;
 
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.Objects;
 
@@ -28,11 +26,15 @@ public final class MpscLinkedArrayQueue<T> implements PlainQueue<T> {
     static final VarHandle ARRAY = MethodHandles.arrayElementVarHandle(Object[].class);
 
     Island producerArray;
+
     static final VarHandle PRODUCER_ARRAY = VH.find(MethodHandles.lookup(), MpscLinkedArrayQueue.class, "producerArray", Island.class);
+
     static final VarHandle PRODUCER_INDEX = VH.find(MethodHandles.lookup(), Island.class, "producerIndex", Integer.TYPE);
 
     Island consumerArray;
+
     int consumerIndex;
+
     static final VarHandle CONSUMER_INDEX = VH.find(MethodHandles.lookup(), MpscLinkedArrayQueue.class, "consumerIndex", Integer.TYPE);
 
     static final VarHandle NEXT_ISLAND = VH.find(MethodHandles.lookup(), Island.class, "next", Island.class);
@@ -47,81 +49,26 @@ public final class MpscLinkedArrayQueue<T> implements PlainQueue<T> {
 
     @Override
     public boolean offer(T item) {
-        Objects.requireNonNull(item, "item == null");
-        int c = capacity;
-        for (;;) {
-            Island a = (Island)PRODUCER_ARRAY.getAcquire(this);
-            int idx = (int)PRODUCER_INDEX.getAndAdd(a, 1);
-            if (idx >= c) {
-                Island b = (Island)NEXT_ISLAND.getAcquire(a);
-                if (b != null) {
-                    if (b != EMPTY) {
-                        PRODUCER_ARRAY.compareAndSet(this, a, b);
-                    }
-                    continue;
-                }
-                b = new Island(c);
-                b.array[0] = item;
-                b.producerIndex = 1;
-                if (NEXT_ISLAND.compareAndSet(a, null, b)) {
-                    PRODUCER_ARRAY.compareAndSet(this, a, b);
-                    return true;
-                }
-                continue;
-            }
-            ARRAY.setRelease(a.array, idx, item);
-            return true;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T poll() {
-        Island a = consumerArray;
-        int ci = consumerIndex;
-        int c = capacity;
-
-        if (ci < c) {
-            @SuppressWarnings("unchecked")
-            T v = (T)ARRAY.getAcquire(a.array, ci);
-            if (v != null) {
-                ARRAY.set(a.array, ci, null);
-                consumerIndex = ci + 1;
-            }
-            return v;
-        }
-
-        Island b = (Island)NEXT_ISLAND.getAcquire(a);
-        if (b == null) {
-            return null;
-        }
-        @SuppressWarnings("unchecked")
-        T v = (T)ARRAY.getAcquire(b.array, 0);
-        ARRAY.set(b.array, 0, null);
-        consumerIndex = 1;
-        consumerArray = b;
-        NEXT_ISLAND.setRelease(a, EMPTY);
-        return v;
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        Island a = consumerArray;
-        int ci = consumerIndex;
-
-        if (ci >= capacity) {
-            return NEXT_ISLAND.getAcquire(a) == null;
-        }
-
-        return ARRAY.getAcquire(a.array, ci) == null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        QueueHelper.clear(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class Island {
+
         final Object[] array;
 
         Island next;
@@ -132,5 +79,4 @@ public final class MpscLinkedArrayQueue<T> implements PlainQueue<T> {
             array = new Object[capacity];
         }
     }
-
 }

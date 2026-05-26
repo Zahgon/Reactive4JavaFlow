@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.schedulers;
 
 import hu.akarnokd.reactive4javaflow.SchedulerService;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.OpenHashSet;
-
 import java.lang.invoke.*;
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
@@ -48,32 +46,32 @@ public final class SharedSchedulerService implements SchedulerService {
 
     @Override
     public void shutdown() {
-        worker.close();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AutoDisposable schedule(Runnable run) {
-        return worker.schedule(run);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AutoDisposable schedule(Runnable run, long delay, TimeUnit unit) {
-        return worker.schedule(run, delay, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AutoDisposable schedulePeriodically(Runnable run, long initialDelay, long period, TimeUnit unit) {
-        return worker.schedulePeriodically(run, initialDelay, period, unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long now(TimeUnit unit) {
-        return worker.now(unit);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Worker worker() {
-        return new SharedWorker(worker);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class SharedWorker implements SchedulerService.Worker {
@@ -91,79 +89,33 @@ public final class SharedSchedulerService implements SchedulerService {
 
         @Override
         public void close() {
-            if (!closed) {
-                OpenHashSet<AutoDisposable> set;
-                synchronized (this) {
-                    if (closed) {
-                        return;
-                    }
-                    set = tasks;
-                    tasks = null;
-                    closed = true;
-                }
-
-                Object[] as = set.keys();
-                for (Object o : as) {
-                    if (o != null) {
-                        ((AutoDisposable)o).close();
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         protected boolean add(AutoDisposable d) {
-            if (!closed) {
-                synchronized (this) {
-                    if (!closed) {
-                        tasks.add(d);
-                        return true;
-                    }
-                }
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void remove(AutoDisposable d) {
-            if (!closed) {
-                synchronized (this) {
-                    if (!closed) {
-                        tasks.remove(d);
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public AutoDisposable schedule(Runnable run, long delay, TimeUnit unit) {
-            Objects.requireNonNull(run, "run == null");
-
-            SharedAction sa = new SharedAction(run, this);
-            if (add(sa)) {
-
-                AutoDisposable d;
-                if (delay <= 0L) {
-                    d = worker.schedule(sa);
-                } else {
-                    d = worker.schedule(sa, delay, unit);
-                }
-                sa.setFuture(d);
-
-                return sa;
-            }
-            return REJECTED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public long now(TimeUnit unit) {
-            return worker.now(unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        static final class SharedAction
-                extends AtomicReference<SharedWorker>
-                implements Runnable, AutoDisposable {
+        static final class SharedAction extends AtomicReference<SharedWorker> implements Runnable, AutoDisposable {
+
             private static final long serialVersionUID = 4949851341419870956L;
 
             AutoDisposable future;
+
             static final VarHandle FUTURE = VH.find(MethodHandles.lookup(), SharedAction.class, "future", AutoDisposable.class);
 
             final Runnable actual;
@@ -175,48 +127,20 @@ public final class SharedSchedulerService implements SchedulerService {
 
             @Override
             public void run() {
-                try {
-                    actual.run();
-                } finally {
-                    complete();
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             void complete() {
-                SharedWorker cd = get();
-                if (cd != null && compareAndSet(cd, null)) {
-                    cd.remove(this);
-                }
-                for (;;) {
-                    AutoDisposable f = (AutoDisposable)FUTURE.getAcquire(this);
-                    if (f == DisposableHelper.CLOSED || FUTURE.compareAndSet(this, f, this)) {
-                        break;
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void close() {
-                SharedWorker cd = getAndSet(null);
-                if (cd != null) {
-                    cd.remove(this);
-                }
-                DisposableHelper.close(this, FUTURE);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             void setFuture(AutoDisposable d) {
-                AutoDisposable f = (AutoDisposable)FUTURE.getAcquire(this);
-                if (f != this) {
-                    if (f == DisposableHelper.CLOSED) {
-                        d.close();
-                    } else
-                    if (!FUTURE.compareAndSet(this, f, d)) {
-                        f = (AutoDisposable)FUTURE.getAcquire(this);
-                        if (f == DisposableHelper.CLOSED) {
-                            d.close();
-                        }
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

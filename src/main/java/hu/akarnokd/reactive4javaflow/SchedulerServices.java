@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow;
 
 import hu.akarnokd.reactive4javaflow.impl.schedulers.*;
-
 import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.function.*;
@@ -48,6 +46,7 @@ public final class SchedulerServices {
     }
 
     static final class ComputationHolder {
+
         private ComputationHolder() {
             throw new IllegalStateException("No instances!");
         }
@@ -56,6 +55,7 @@ public final class SchedulerServices {
     }
 
     static final class IOHolder {
+
         private IOHolder() {
             throw new IllegalStateException("No instances!");
         }
@@ -64,6 +64,7 @@ public final class SchedulerServices {
     }
 
     static final class NewThreadHolder {
+
         private NewThreadHolder() {
             throw new IllegalStateException("No instances!");
         }
@@ -72,30 +73,24 @@ public final class SchedulerServices {
     }
 
     static {
-
         TRAMPOLINE = new TrampolineSchedulerService();
-
         Function<Supplier<SchedulerService>, SchedulerService> init;
         SchedulerService scheduler;
-
         init = FolyamPlugins.onInitSingleSchedulerService;
         if (init == null) {
             init = Supplier::get;
         }
         SINGLE = Objects.requireNonNull(init.apply(() -> SingleHolder.INSTANCE), "Single SchedulerService initialized to null");
-
         init = FolyamPlugins.onInitComputationSchedulerService;
         if (init == null) {
             init = Supplier::get;
         }
         COMPUTATION = Objects.requireNonNull(init.apply(() -> ComputationHolder.INSTANCE), "Computation SchedulerService initialized to null");
-
         init = FolyamPlugins.onInitIOSchedulerService;
         if (init == null) {
             init = Supplier::get;
         }
         IO = Objects.requireNonNull(init.apply(() -> IOHolder.INSTANCE), "IO SchedulerService initialized to null");
-
         init = FolyamPlugins.onInitNewThreadSchedulerService;
         if (init == null) {
             init = Supplier::get;
@@ -104,93 +99,78 @@ public final class SchedulerServices {
     }
 
     public static SchedulerService single() {
-        Function<SchedulerService, SchedulerService> f = FolyamPlugins.onSingleSchedulerService;
-        return f != null ? f.apply(SINGLE) : SINGLE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchedulerService computation() {
-        Function<SchedulerService, SchedulerService> f = FolyamPlugins.onComputationSchedulerService;
-        return f != null ? f.apply(COMPUTATION) : COMPUTATION;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchedulerService io() {
-        Function<SchedulerService, SchedulerService> f = FolyamPlugins.onIOSchedulerService;
-        return f != null ? f.apply(IO) : IO;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchedulerService newThread() {
-        Function<SchedulerService, SchedulerService> f = FolyamPlugins.onNewThreadSchedulerService;
-        return f != null ? f.apply(NEW_THREAD) : NEW_THREAD;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchedulerService trampoline() {
-        return TRAMPOLINE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void start() {
-        SINGLE.start();
-        COMPUTATION.start();
-        IO.start();
-        NEW_THREAD.start();
-        ExecutorSchedulerService.startTimedHelpers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void shutdown() {
-        SINGLE.shutdown();
-        COMPUTATION.shutdown();
-        IO.shutdown();
-        NEW_THREAD.shutdown();
-        ExecutorSchedulerService.shutdownTimedHelpers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchedulerService newSingle(String name) {
-        return newSingle(name, Thread.NORM_PRIORITY, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchedulerService newSingle(String name, int priority, boolean daemon) {
-        return new SingleSchedulerService(name, priority, daemon);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchedulerService newParallel(int parallelism, String name) {
-        return newParallel(parallelism, name, Thread.NORM_PRIORITY, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchedulerService newParallel(int parallelism, String name, int priority, boolean daemon) {
-        return new ParallelSchedulerService(parallelism, name, priority, daemon);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchedulerService newIO(String name) {
-        return newIO(name, Thread.NORM_PRIORITY, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchedulerService newIO(String name, int priority, boolean daemon) {
-        return new IOSchedulerService(name, priority, daemon);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchedulerService newThread(String name) {
-        return newThread(name, Thread.NORM_PRIORITY, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchedulerService newThread(String name, int priority, boolean daemon) {
-        return new NewThreadSchedulerService(name, priority, daemon);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchedulerService newShared(SchedulerService.Worker worker) {
-        Objects.requireNonNull(worker, "worker == null");
-        return new SharedSchedulerService(worker);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchedulerService newExecutor(Executor exec) {
-        return newExecutor(exec, true);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static SchedulerService newExecutor(Executor exec, boolean trampoline) {
-        Objects.requireNonNull(exec, "exec == null");
-        return new ExecutorSchedulerService(exec, trampoline);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static BlockingSchedulerService newBlocking() {
-         return new BlockingSchedulerService();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

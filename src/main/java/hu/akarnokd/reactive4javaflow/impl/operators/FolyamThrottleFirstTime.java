@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
-
 import java.util.concurrent.*;
 
 public final class FolyamThrottleFirstTime<T> extends Folyam<T> {
@@ -40,11 +38,7 @@ public final class FolyamThrottleFirstTime<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new ThrottleFirstTimeConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, time, unit, executor));
-        } else {
-            source.subscribe(new ThrottleFirstTimeSubscriber<>(s, time, unit, executor));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ThrottleFirstTimeSubscriber<T> implements ConditionalSubscriber<T>, Flow.Subscription {
@@ -71,49 +65,39 @@ public final class FolyamThrottleFirstTime<T> extends Folyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            if (!tryOnNext(item)) {
-                upstream.request(1);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            long now = executor.now(unit);
-            if (lastTime + time <= now) {
-                lastTime = now;
-                actual.onNext(item);
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 
     static final class ThrottleFirstTimeConditionalSubscriber<T> implements ConditionalSubscriber<T>, Flow.Subscription {
 
@@ -139,45 +123,37 @@ public final class FolyamThrottleFirstTime<T> extends Folyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            if (!tryOnNext(item)) {
-                upstream.request(1);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            long now = executor.now(unit);
-            if (lastTime + time <= now) {
-                lastTime = now;
-                return actual.tryOnNext(item);
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

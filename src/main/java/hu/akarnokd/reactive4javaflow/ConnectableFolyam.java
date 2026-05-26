@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow;
 
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.operators.*;
 import hu.akarnokd.reactive4javaflow.impl.schedulers.ImmediateSchedulerService;
-
 import java.util.Objects;
 import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
@@ -31,45 +29,38 @@ public abstract class ConnectableFolyam<T> extends Folyam<T> {
     public abstract void reset();
 
     public final void connect(Consumer<? super AutoDisposable> connectionHandler) {
-        connectActual(connectionHandler);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final AutoDisposable connect() {
-        return connectActual(v -> { });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> autoConnect() {
-        return autoConnect(1, v -> { });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> autoConnect(int minSubscribers) {
-        return autoConnect(minSubscribers, v -> { });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> autoConnect(int minSubscribers, Consumer<? super AutoDisposable> connectionHandler) {
-        Objects.requireNonNull(connectionHandler, "connectionHandler == null");
-        if (minSubscribers <= 0) {
-            connect(connectionHandler);
-            return this;
-        }
-        return FolyamPlugins.onAssembly(new ConnectableFolyamAutoConnect<>(this, minSubscribers, connectionHandler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> refCount() {
-        return refCount(1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> refCount(int minSubscribers) {
-        return FolyamPlugins.onAssembly(new ConnectableFolyamRefCount<>(this, minSubscribers, 0, TimeUnit.NANOSECONDS, ImmediateSchedulerService.INSTANCE));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> refCount(long timeout, TimeUnit unit, SchedulerService executor) {
-        return refCount(1, timeout, unit, executor);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> refCount(int minSubscribers, long timeout, TimeUnit unit, SchedulerService executor) {
-        Objects.requireNonNull(unit, "unit == null");
-        Objects.requireNonNull(executor, "executor == null");
-        return FolyamPlugins.onAssembly(new ConnectableFolyamRefCount<>(this, minSubscribers, timeout, unit, executor));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

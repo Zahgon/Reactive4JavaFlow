@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
-
 import java.util.concurrent.Flow;
 
 /**
@@ -40,8 +38,6 @@ public final class FolyamAndThen<T, U> extends Folyam<U> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super U> s) {
-        EsetlegAndThen.AndThenMainSubscriber<U> parent = new EsetlegAndThen.AndThenMainSubscriber<>(s, next);
-        s.onSubscribe(parent);
-        parent.drain(source);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.processors;
 
 import hu.akarnokd.reactive4javaflow.Folyam;
@@ -22,17 +21,11 @@ public abstract class FolyamProcessor<T> extends Folyam<T> implements FlowProces
 
     @Override
     public final FolyamProcessor<T> toSerialized() {
-        if (this instanceof SerializedFolyamProcessor) {
-            return this;
-        }
-        return new SerializedFolyamProcessor<>(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public final FolyamProcessor<T> refCount() {
-        if (this instanceof FolyamProcessorRefCount) {
-            return this;
-        }
-        return new FolyamProcessorRefCount<>(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

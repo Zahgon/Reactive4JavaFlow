@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.fused.*;
 import hu.akarnokd.reactive4javaflow.impl.EmptySubscription;
-
 import java.util.*;
 import java.util.concurrent.*;
 
@@ -40,20 +38,7 @@ public final class FolyamDistinct<T, K> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        Collection<? super K> collection;
-
-        try {
-            collection = Objects.requireNonNull(collectionProvider.call(), "The collectionProvider returned a null collection");
-        } catch (Throwable ex) {
-            EmptySubscription.error(s, ex);
-            return;
-        }
-
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new DistinctConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, keySelector, collection));
-        } else {
-            source.subscribe(new DistinctSubscriber<>(s, keySelector, collection));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractDistinct<T, K> implements ConditionalSubscriber<T>, FusedSubscription<T> {
@@ -77,83 +62,48 @@ public final class FolyamDistinct<T, K> extends Folyam<T> {
 
         @Override
         public final void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            if (subscription instanceof FusedSubscription) {
-                qs = (FusedSubscription<T>)subscription;
-            }
-            onStart();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void onStart();
 
         @Override
         public final void onNext(T item) {
-            if (!tryOnNext(item) && !done) {
-                upstream.request(1);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final boolean checkDuplicate(T item) {
-            try {
-                K key = keySelector.apply(item);
-                return collection.add(key);
-            } catch (Throwable ex) {
-                upstream.cancel();
-                onError(ex);
-                return false;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final int requestFusion(int mode) {
-            FusedSubscription<T> fs = qs;
-            if (fs != null && (mode & BOUNDARY) == 0) {
-                int m = fs.requestFusion(mode);
-                sourceFused = m;
-                return m;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final T poll() throws Throwable {
-            FusedSubscription<T> fs = qs;
-            for (;;) {
-                T v = fs.poll();
-                if (v == null) {
-                    if (sourceFused == SYNC) {
-                        collection.clear();
-                    }
-                    return null;
-                }
-                if (collection.add(keySelector.apply(v))) {
-                    return v;
-                }
-                if (sourceFused == ASYNC) {
-                    upstream.request(1);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean isEmpty() {
-            return qs.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void clear() {
-            qs.clear();
-            collection.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -168,41 +118,22 @@ public final class FolyamDistinct<T, K> extends Folyam<T> {
 
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            if (item == null) {
-                actual.onNext(null);
-                return true;
-            }
-            if (checkDuplicate(item)) {
-                actual.onNext(item);
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (done) {
-                FolyamPlugins.onError(throwable);
-                return;
-            }
-            done = true;
-            collection.clear();
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            collection.clear();
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -215,39 +146,24 @@ public final class FolyamDistinct<T, K> extends Folyam<T> {
             this.actual = actual;
         }
 
-
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            if (item == null) {
-                return actual.tryOnNext(null);
-            }
-            return checkDuplicate(item) && actual.tryOnNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (done) {
-                FolyamPlugins.onError(throwable);
-                return;
-            }
-            done = true;
-            collection.clear();
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            collection.clear();
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
-
 import java.util.Objects;
 import java.util.concurrent.Flow;
 
@@ -42,26 +40,12 @@ public final class ParallelMap<T, R> extends ParallelFolyam<R> {
 
     @Override
     public void subscribeActual(FolyamSubscriber<? super R>[] subscribers) {
-
-        int n = subscribers.length;
-        @SuppressWarnings("unchecked")
-        FolyamSubscriber<? super T>[] parents = new FolyamSubscriber[n];
-
-        for (int i = 0; i < n; i++) {
-            FolyamSubscriber<? super R> a = subscribers[i];
-            if (a instanceof ConditionalSubscriber) {
-                parents[i] = new ParallelMapConditionalSubscriber<T, R>((ConditionalSubscriber<? super R>)a, mapper);
-            } else {
-                parents[i] = new ParallelMapSubscriber<T, R>(a, mapper);
-            }
-        }
-
-        source.subscribe(parents);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public int parallelism() {
-        return source.parallelism();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ParallelMapSubscriber<T, R> implements FolyamSubscriber<T>, Flow.Subscription {
@@ -81,60 +65,35 @@ public final class ParallelMap<T, R> extends ParallelFolyam<R> {
 
         @Override
         public void request(long n) {
-            s.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            s.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Flow.Subscription s) {
-            this.s = s;
-
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            R v;
-
-            try {
-                v = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null value");
-            } catch (Throwable ex) {
-                FolyamPlugins.handleFatal(ex);
-                cancel();
-                onError(ex);
-                return;
-            }
-
-            actual.onNext(v);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                FolyamPlugins.onError(t);
-                return;
-            }
-            done = true;
-            actual.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
+
     static final class ParallelMapConditionalSubscriber<T, R> implements ConditionalSubscriber<T>, Flow.Subscription {
 
         final ConditionalSubscriber<? super R> actual;
@@ -152,77 +111,37 @@ public final class ParallelMap<T, R> extends ParallelFolyam<R> {
 
         @Override
         public void request(long n) {
-            s.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            s.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Flow.Subscription s) {
-            this.s = s;
-
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (done) {
-                return;
-            }
-            R v;
-
-            try {
-                v = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null value");
-            } catch (Throwable ex) {
-                FolyamPlugins.handleFatal(ex);
-                cancel();
-                onError(ex);
-                return;
-            }
-
-            actual.onNext(v);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T t) {
-            if (done) {
-                return false;
-            }
-            R v;
-
-            try {
-                v = Objects.requireNonNull(mapper.apply(t), "The mapper returned a null value");
-            } catch (Throwable ex) {
-                FolyamPlugins.handleFatal(ex);
-                cancel();
-                onError(ex);
-                return false;
-            }
-
-            return actual.tryOnNext(v);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                FolyamPlugins.onError(t);
-                return;
-            }
-            done = true;
-            actual.onError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

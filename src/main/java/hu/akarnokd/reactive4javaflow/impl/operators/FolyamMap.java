@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.fused.*;
-
 import java.util.Objects;
 import java.util.concurrent.Flow;
 
@@ -36,11 +34,7 @@ public final class FolyamMap<T, R> extends Folyam<R> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super R> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new MapConditionalSubscriber<>((ConditionalSubscriber<? super R>) s, mapper));
-        } else {
-            source.subscribe(new MapSubscriber<>(s, mapper));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractMapSubscriber<T, R> implements FolyamSubscriber<T>, FusedSubscription<R> {
@@ -59,55 +53,40 @@ public final class FolyamMap<T, R> extends Folyam<R> {
 
         @Override
         public final R poll() throws Throwable {
-            T v = qs.poll();
-            if (v == null) {
-                return null;
-            }
-
-            return Objects.requireNonNull(mapper.apply(v), "The mapper returned a null item");
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean isEmpty() {
-            return qs.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void clear() {
-            qs.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final int requestFusion(int mode) {
-            if (qs != null && (mode & BOUNDARY) == 0) {
-                return qs.requestFusion(mode);
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onSubscribe(Flow.Subscription subscription) {
-            this.upstream = subscription;
-
-            if (subscription instanceof FusedSubscription) {
-                qs = (FusedSubscription) subscription;
-            }
-
-            start();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void start();
 
         @Override
         public final void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     static final class MapSubscriber<T, R> extends AbstractMapSubscriber<T, R> {
@@ -121,48 +100,22 @@ public final class FolyamMap<T, R> extends Folyam<R> {
 
         @Override
         void start() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            if (done) {
-                return;
-            }
-            if (item == null) {
-                actual.onNext(null);
-            } else {
-                R v;
-
-                try {
-                    v = Objects.requireNonNull(mapper.apply(item), "The mapper returned a null value");
-                } catch (Throwable ex) {
-                    upstream.cancel();
-                    onError(ex);
-                    return;
-                }
-
-                actual.onNext(v);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (done) {
-                FolyamPlugins.onError(throwable);
-                return;
-            }
-            done = true;
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -177,55 +130,27 @@ public final class FolyamMap<T, R> extends Folyam<R> {
 
         @Override
         void start() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            if (!tryOnNext(item) && !done) {
-                upstream.request(1);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            if (done) {
-                return false;
-            }
-            if (item == null) {
-                return actual.tryOnNext(null);
-            } else {
-                R v;
-
-                try {
-                    v = Objects.requireNonNull(mapper.apply(item), "The mapper returned a null value");
-                } catch (Throwable ex) {
-                    upstream.cancel();
-                    onError(ex);
-                    return false;
-                }
-
-                return actual.tryOnNext(v);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (done) {
-                FolyamPlugins.onError(throwable);
-                return;
-            }
-            done = true;
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

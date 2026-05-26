@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.errors.CompositeThrowable;
 import hu.akarnokd.reactive4javaflow.functionals.*;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.EmptySubscription;
-
 import java.util.Objects;
 import java.util.concurrent.Callable;
 
@@ -44,42 +42,6 @@ public final class EsetlegUsing<T, R> extends Esetleg<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        R res;
-
-        try {
-            res = resourceSupplier.call();
-        } catch (Throwable ex) {
-            EmptySubscription.error(s, ex);
-            return;
-        }
-
-        Esetleg<? extends T> p;
-
-        try {
-            p = Objects.requireNonNull(flowSupplier.apply(res), "The flowSupplier returned a null Flow.Publisher");
-        } catch (Throwable ex) {
-            if (eager) {
-                try {
-                    resourceCleanup.accept(res);
-                } catch (Throwable exc) {
-                    ex = new CompositeThrowable(ex, exc);
-                }
-                EmptySubscription.error(s, ex);
-            } else {
-                EmptySubscription.error(s, ex);
-                try {
-                    resourceCleanup.accept(res);
-                } catch (Throwable exc) {
-                    FolyamPlugins.onError(exc);
-                }
-            }
-            return;
-        }
-
-        if (s instanceof ConditionalSubscriber) {
-            p.subscribe(new FolyamUsing.UsingConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, res, resourceCleanup, eager));
-        } else {
-            p.subscribe(new FolyamUsing.UsingSubscriber<>(s, res, resourceCleanup, eager));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

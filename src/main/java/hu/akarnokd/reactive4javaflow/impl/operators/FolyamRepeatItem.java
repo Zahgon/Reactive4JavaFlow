@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.*;
 import hu.akarnokd.reactive4javaflow.impl.SubscriptionHelper;
-
 import java.util.concurrent.atomic.AtomicLong;
 
 public final class FolyamRepeatItem<T> extends Folyam<T> {
@@ -32,11 +30,7 @@ public final class FolyamRepeatItem<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            s.onSubscribe(new RepeatItemConditionalSubscription<>((ConditionalSubscriber<? super T>)s, item));
-        } else {
-            s.onSubscribe(new RepeatItemSubscription<>(s, item));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractRepeatItemSubscription<T> extends AtomicLong implements FusedSubscription<T> {
@@ -51,38 +45,32 @@ public final class FolyamRepeatItem<T> extends Folyam<T> {
 
         @Override
         public final int requestFusion(int mode) {
-            return mode & SYNC;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final T poll() throws Throwable {
-            return item;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean isEmpty() {
-            return item == null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void clear() {
-            item = null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            if (SubscriptionHelper.addRequested(this, n) == 0) {
-                if (n == Long.MAX_VALUE) {
-                    fastPath();
-                } else {
-                    slowPath(n);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            cancelled = true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void fastPath();
@@ -101,42 +89,12 @@ public final class FolyamRepeatItem<T> extends Folyam<T> {
 
         @Override
         void fastPath() {
-            FolyamSubscriber<? super T> a = actual;
-            T item = this.item;
-            for (;;) {
-                if (cancelled) {
-                    return;
-                }
-                a.onNext(item);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void slowPath(long n) {
-            FolyamSubscriber<? super T> a = actual;
-            T item = this.item;
-            long e = 0L;
-            for (;;) {
-
-                while (e != n) {
-                    if (cancelled) {
-                        return;
-                    }
-
-                    a.onNext(item);
-
-                    e++;
-                }
-
-                n = getAcquire();
-                if (e == n) {
-                    n = addAndGet(-e);
-                    if (n == 0L) {
-                        break;
-                    }
-                    e = 0;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -151,42 +109,12 @@ public final class FolyamRepeatItem<T> extends Folyam<T> {
 
         @Override
         void fastPath() {
-            ConditionalSubscriber<? super T> a = actual;
-            T item = this.item;
-            for (;;) {
-                if (cancelled) {
-                    return;
-                }
-                a.tryOnNext(item);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void slowPath(long n) {
-            ConditionalSubscriber<? super T> a = actual;
-            long e = 0L;
-            T item = this.item;
-            for (;;) {
-
-                while (e != n) {
-                    if (cancelled) {
-                        return;
-                    }
-
-                    if (a.tryOnNext(item)) {
-                        e++;
-                    }
-                }
-
-                n = getAcquire();
-                if (e == n) {
-                    n = addAndGet(-e);
-                    if (n == 0L) {
-                        break;
-                    }
-                    e = 0;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

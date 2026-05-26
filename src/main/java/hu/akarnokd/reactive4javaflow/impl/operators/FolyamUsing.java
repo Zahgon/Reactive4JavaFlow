@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.errors.CompositeThrowable;
 import hu.akarnokd.reactive4javaflow.functionals.*;
 import hu.akarnokd.reactive4javaflow.fused.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.Objects;
 import java.util.concurrent.*;
@@ -45,43 +43,7 @@ public final class FolyamUsing<T, R> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        R res;
-
-        try {
-            res = resourceSupplier.call();
-        } catch (Throwable ex) {
-            EmptySubscription.error(s, ex);
-            return;
-        }
-
-        Flow.Publisher<? extends T> p;
-
-        try {
-            p = Objects.requireNonNull(flowSupplier.apply(res), "The flowSupplier returned a null Flow.Publisher");
-        } catch (Throwable ex) {
-            if (eager) {
-                try {
-                    resourceCleanup.accept(res);
-                } catch (Throwable exc) {
-                    ex = new CompositeThrowable(ex, exc);
-                }
-                EmptySubscription.error(s, ex);
-            } else {
-                EmptySubscription.error(s, ex);
-                try {
-                    resourceCleanup.accept(res);
-                } catch (Throwable exc) {
-                    FolyamPlugins.onError(exc);
-                }
-            }
-            return;
-        }
-
-        if (s instanceof ConditionalSubscriber) {
-            p.subscribe(new UsingConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, res, resourceCleanup, eager));
-        } else {
-            p.subscribe(new UsingSubscriber<>(s, res, resourceCleanup, eager));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractUsingSubscriber<T, R> implements FusedSubscription<T> {
@@ -99,6 +61,7 @@ public final class FolyamUsing<T, R> extends Folyam<T> {
         int fusionMode;
 
         boolean once;
+
         static final VarHandle ONCE = VH.find(MethodHandles.lookup(), AbstractUsingSubscriber.class, "once", Boolean.TYPE);
 
         protected AbstractUsingSubscriber(R res, CheckedConsumer<? super R> resourceCleanup, boolean eager) {
@@ -106,76 +69,46 @@ public final class FolyamUsing<T, R> extends Folyam<T> {
             this.resourceCleanup = resourceCleanup;
             this.eager = eager;
         }
+
         @Override
         public final int requestFusion(int mode) {
-            FusedSubscription<T> fs = qs;
-            if (fs != null) {
-                int m = fs.requestFusion(mode);
-                fusionMode = m;
-                return m;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final T poll() throws Throwable {
-            T v = qs.poll();
-            if (v == null && fusionMode == SYNC) {
-                if (eager) {
-                    if (ONCE.compareAndSet(this, false, true)) {
-                        resourceCleanup.accept(res);
-                    }
-                } else {
-                    cleanup();
-                }
-            }
-            return v;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean isEmpty() {
-            return qs.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void clear() {
-            qs.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SuppressWarnings("unchecked")
         public final void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            if (subscription instanceof FusedSubscription) {
-                this.qs = (FusedSubscription<T>)subscription;
-            }
-            onSubscribe();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
+
         @Override
         public final void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            if (eager) {
-                cleanup();
-            }
-            upstream.cancel();
-            if (!eager) {
-                cleanup();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void onSubscribe();
 
         final void cleanup() {
-            if (ONCE.compareAndSet(this, false, true)) {
-                try {
-                    resourceCleanup.accept(res);
-                } catch (Throwable ex) {
-                    FolyamPlugins.onError(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -190,50 +123,24 @@ public final class FolyamUsing<T, R> extends Folyam<T> {
 
         @Override
         void onSubscribe() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (eager) {
-                if (ONCE.compareAndSet(this, false, true)) {
-                    try {
-                        resourceCleanup.accept(res);
-                    } catch (Throwable ex) {
-                        throwable = new CompositeThrowable(throwable, ex);
-                    }
-                }
-            }
-            actual.onError(throwable);
-            if (!eager) {
-                cleanup();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (eager) {
-                if (ONCE.compareAndSet(this, false, true)) {
-                    try {
-                        resourceCleanup.accept(res);
-                    } catch (Throwable ex) {
-                        actual.onError(ex);
-                        return;
-                    }
-                }
-            }
-            actual.onComplete();
-            if (!eager) {
-                cleanup();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 
     static final class UsingConditionalSubscriber<T, R> extends AbstractUsingSubscriber<T, R> implements ConditionalSubscriber<T> {
 
@@ -246,52 +153,27 @@ public final class FolyamUsing<T, R> extends Folyam<T> {
 
         @Override
         void onSubscribe() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            return actual.tryOnNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (eager) {
-                if (ONCE.compareAndSet(this, false, true)) {
-                    try {
-                        resourceCleanup.accept(res);
-                    } catch (Throwable ex) {
-                        throwable = new CompositeThrowable(throwable, ex);
-                    }
-                }
-            }
-            actual.onError(throwable);
-            if (!eager) {
-                cleanup();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (eager) {
-                if (ONCE.compareAndSet(this, false, true)) {
-                    try {
-                        resourceCleanup.accept(res);
-                    } catch (Throwable ex) {
-                        actual.onError(ex);
-                        return;
-                    }
-                }
-            }
-            actual.onComplete();
-            if (!eager) {
-                cleanup();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

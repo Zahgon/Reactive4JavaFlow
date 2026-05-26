@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.schedulers.TrampolineSchedulerService;
-
 import java.lang.invoke.*;
 import java.util.concurrent.TimeUnit;
 
@@ -40,21 +38,13 @@ public final class FolyamTimer extends Folyam<Long> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super Long> s) {
-        TimerSubscription parent = new TimerSubscription(s);
-        s.onSubscribe(parent);
-        SchedulerService exec = executor;
-        if (exec instanceof TrampolineSchedulerService) {
-            SchedulerService.Worker w = exec.worker();
-            parent.setTask(w);
-            w.schedule(parent, delay, unit);
-        } else {
-            parent.setTask(exec.schedule(parent, delay, unit));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class TimerSubscription extends DeferredScalarSubscription<Long> implements Runnable {
 
         AutoDisposable task;
+
         static final VarHandle TASK = VH.find(MethodHandles.lookup(), TimerSubscription.class, "task", AutoDisposable.class);
 
         public TimerSubscription(FolyamSubscriber<? super Long> actual) {
@@ -63,17 +53,16 @@ public final class FolyamTimer extends Folyam<Long> {
 
         @Override
         public void run() {
-            complete(0L);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void setTask(AutoDisposable d) {
-            DisposableHelper.replace(this, TASK, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            super.cancel();
-            DisposableHelper.close(this, TASK);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

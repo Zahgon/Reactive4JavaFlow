@@ -28,12 +28,11 @@ public final class EsetlegJust<T> extends Esetleg<T> implements FusedStaticSourc
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        s.onSubscribe(new FolyamJust.JustSubscription<>(s, value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T value() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 }

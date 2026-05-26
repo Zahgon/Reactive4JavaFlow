@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
-
 import java.util.concurrent.Flow;
 
 public final class ParallelFilterWhen<T> extends ParallelFolyam<T> {
@@ -38,24 +36,11 @@ public final class ParallelFilterWhen<T> extends ParallelFolyam<T> {
 
     @Override
     public int parallelism() {
-        return source.parallelism();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T>[] subscribers) {
-        int n = subscribers.length;
-
-        FolyamSubscriber<T>[] parent = new FolyamSubscriber[n];
-
-        for (int i = 0; i < n; i++) {
-            FolyamSubscriber<? super T> s = subscribers[i];
-            if (s instanceof ConditionalSubscriber) {
-                parent[i] = new FolyamFilterWhen.FilterWhenConditionalSubscriber<>((ConditionalSubscriber<? super T>) s, predicate, prefetch, false);
-            } else {
-                parent[i] = new FolyamFilterWhen.FilterWhenSubscriber<>(s, predicate, prefetch, false);
-            }
-        }
-
-        source.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

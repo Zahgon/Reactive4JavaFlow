@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.functionals.*;
 import hu.akarnokd.reactive4javaflow.fused.FusedSubscription;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.*;
-
 import java.lang.invoke.*;
 import java.util.Objects;
 import java.util.concurrent.Flow;
@@ -40,7 +38,7 @@ public final class FolyamDelaySelector<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        source.subscribe(new DelaySelectorSubscriber<>(s, delaySelector));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class DelaySelectorSubscriber<T> extends AtomicLong implements FolyamSubscriber<T>, FusedSubscription<T> {
@@ -56,9 +54,11 @@ public final class FolyamDelaySelector<T> extends Folyam<T> {
         volatile boolean cancelled;
 
         long active;
+
         static final VarHandle ACTIVE = VH.find(MethodHandles.lookup(), DelaySelectorSubscriber.class, "active", long.class);
 
         Throwable error;
+
         static final VarHandle ERROR = VH.find(MethodHandles.lookup(), DelaySelectorSubscriber.class, "error", Throwable.class);
 
         OpenHashSet<AutoDisposable> subscribers;
@@ -75,227 +75,84 @@ public final class FolyamDelaySelector<T> extends Folyam<T> {
 
         @Override
         public final void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onNext(T item) {
-
-            Flow.Publisher<?> p;
-
-            try {
-                p = Objects.requireNonNull(delaySelector.apply(item), "The delaySelector returned a null Flow.Publisher");
-            } catch (Throwable ex) {
-                upstream.cancel();
-                onError(ex);
-                return;
-            }
-
-            DelaySelectorInnerSubscriber<T> inner = new DelaySelectorInnerSubscriber<>(this, item);
-            if (add(inner)) {
-                ACTIVE.getAndAdd(this, 1);
-                p.subscribe(inner);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onError(Throwable throwable) {
-            if (ExceptionHelper.addThrowable(this, ERROR, throwable)) {
-                ACTIVE.getAndAdd(this, -1);
-                drain();
-            } else {
-                FolyamPlugins.onError(throwable);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onComplete() {
-            ACTIVE.getAndAdd(this, -1);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() == 0) {
-                if (outputFused) {
-                    drainFused();
-                } else {
-                    drainLoop();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drainFused() {
-            long missed = 1L;
-            PlainQueue<T> q = queue;
-            FolyamSubscriber<? super T> a = actual;
-
-            for (;;) {
-                if (cancelled) {
-                    q.clear();
-                    return;
-                }
-
-                boolean d = (long) ACTIVE.getAcquire(this) == 0L;
-
-                if (!q.isEmpty()) {
-                    a.onNext(null);
-                }
-
-                if (d) {
-                    Throwable ex = ExceptionHelper.terminate(this, ERROR);
-                    if (ex != null) {
-                        a.onError(ex);
-                    } else {
-                        a.onComplete();
-                    }
-                    return;
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0L) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drainLoop() {
-            long missed = 1L;
-            PlainQueue<T> q = queue;
-            FolyamSubscriber<? super T> a = actual;
-
-            for (;;) {
-
-                for (;;) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    boolean d = (long) ACTIVE.getAcquire(this) == 0L;
-
-                    T v = q.poll();
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        Throwable ex = ExceptionHelper.terminate(this, ERROR);
-                        if (ex != null) {
-                            a.onError(ex);
-                        } else {
-                            a.onComplete();
-                        }
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    a.onNext(v);
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0L) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            cancelled = true;
-            upstream.cancel();
-            cancelSubscribers();
-            if (getAndIncrement() == 0) {
-                queue.clear();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
+
         boolean add(AutoDisposable d) {
-            if (!cancelled) {
-                synchronized (this) {
-                    if (!cancelled) {
-                        OpenHashSet<AutoDisposable> subs = this.subscribers;
-                        if (subs != null) {
-                            subs.add(d);
-                            return true;
-                        }
-                    }
-                }
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void remove(AutoDisposable d) {
-            if (!cancelled) {
-                synchronized (this) {
-                    if (!cancelled) {
-                        OpenHashSet<AutoDisposable> subs = this.subscribers;
-                        if (subs != null) {
-                            subs.remove(d);
-                        }
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelSubscribers() {
-            OpenHashSet<AutoDisposable> set;
-            synchronized (this) {
-                set = subscribers;
-                subscribers = null;
-            }
-            if (set != null) {
-                Object[] o = set.keys();
-                for (Object e : o) {
-                    if (e != null) {
-                        ((AutoDisposable) e).close();
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerNext(T item) {
-            queue.offer(item);
-            ACTIVE.getAndAdd(this, -1);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(Throwable ex) {
-            if (ExceptionHelper.addThrowable(this, ERROR, ex)) {
-                ACTIVE.getAndAdd(this, -1);
-                drain();
-            } else {
-                FolyamPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            if ((mode & ASYNC) != 0) {
-                outputFused = true;
-                return ASYNC;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public T poll() throws Throwable {
-            return queue.poll();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return queue.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            queue.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -312,43 +169,27 @@ public final class FolyamDelaySelector<T> extends Folyam<T> {
 
         @Override
         public void close() {
-            SubscriptionHelper.cancel(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            if (SubscriptionHelper.replace(this, subscription)) {
-                subscription.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object item) {
-            if (getPlain() != SubscriptionHelper.CANCELLED) {
-                getPlain().cancel();
-                setPlain(SubscriptionHelper.CANCELLED);
-                parent.innerNext(this.item);
-                parent.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (getPlain() != SubscriptionHelper.CANCELLED) {
-                setPlain(SubscriptionHelper.CANCELLED);
-                parent.innerError(throwable);
-                parent.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (getPlain() != SubscriptionHelper.CANCELLED) {
-                setPlain(SubscriptionHelper.CANCELLED);
-                parent.innerNext(this.item);
-                parent.remove(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
-
 }

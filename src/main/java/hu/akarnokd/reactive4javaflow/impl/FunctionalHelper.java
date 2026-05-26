@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl;
 
 import hu.akarnokd.reactive4javaflow.functionals.*;
-
 import java.util.concurrent.Flow;
 
 public final class FunctionalHelper {
@@ -27,14 +25,15 @@ public final class FunctionalHelper {
     }
 
     public static final CheckedConsumer<Flow.Subscription> REQUEST_UNBOUNDED = new CheckedConsumer<>() {
+
         @Override
         public void accept(Flow.Subscription s) throws Throwable {
-            s.request(Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return "REQUEST_UNBOUNDED";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     };
 

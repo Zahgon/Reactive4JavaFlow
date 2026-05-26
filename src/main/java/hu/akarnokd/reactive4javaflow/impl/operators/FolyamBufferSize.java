@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -42,13 +40,7 @@ public final class FolyamBufferSize<T, C extends Collection<? super T>> extends 
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super C> s) {
-        if (size == skip) {
-            source.subscribe(new BufferSizeExactSubscriber<>(s, collectionSupplier, size));
-        } else if (size > skip) {
-            source.subscribe(new BufferOverlapSubscriber<>(s, collectionSupplier, size, skip));
-        } else {
-            source.subscribe(new BufferSkipSubscriber<>(s, collectionSupplier, size, skip));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class BufferSizeExactSubscriber<T, C extends Collection<? super T>> implements FolyamSubscriber<T>, Flow.Subscription {
@@ -73,60 +65,32 @@ public final class FolyamBufferSize<T, C extends Collection<? super T>> extends 
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            int c = count;
-            C buf = buffer;
-            if (c == 0) {
-                try {
-                    buf = Objects.requireNonNull(collectionSupplier.call(), "The collectionSupplier returned a null collection");
-                } catch (Throwable ex) {
-                    upstream.cancel();
-                    onError(ex);
-                    return;
-                }
-                buffer = buf;
-            }
-
-            buf.add(item);
-
-            if (++c == size) {
-                count = 0;
-                buffer = null;
-                actual.onNext(buf);
-            } else {
-                count = c;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            buffer = null;
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            C b = buffer;
-            buffer = null;
-            if (count != 0) {
-                actual.onNext(b);
-            }
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            upstream.request(SubscriptionHelper.multiplyCap(size, n));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -149,6 +113,7 @@ public final class FolyamBufferSize<T, C extends Collection<? super T>> extends 
         C buffer;
 
         boolean once;
+
         static final VarHandle ONCE = VH.find(MethodHandles.lookup(), BufferSkipSubscriber.class, "once", boolean.class);
 
         BufferSkipSubscriber(FolyamSubscriber<? super C> actual, Callable<C> collectionSupplier, int size, int skip) {
@@ -160,77 +125,32 @@ public final class FolyamBufferSize<T, C extends Collection<? super T>> extends 
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            C buf = buffer;
-            int idx = index;
-            if (idx == 0) {
-                try {
-                    buf = Objects.requireNonNull(collectionSupplier.call(), "The collectionSupplier returned a null collection");
-                } catch (Throwable ex) {
-                    upstream.cancel();
-                    onError(ex);
-                    return;
-                }
-                buffer = buf;
-            }
-
-            if (buf != null) {
-                buf.add(item);
-
-                int c = count + 1;
-                if (c == size) {
-                    count = 0;
-                    buffer = null;
-                    actual.onNext(buf);
-                } else {
-                    count = c;
-                }
-            }
-
-            if (++idx == skip) {
-                count = 0;
-                index = 0;
-            } else {
-                index = idx;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            buffer = null;
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            C b = buffer;
-            buffer = null;
-            if (count != 0) {
-                actual.onNext(b);
-            }
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            if (!(boolean)ONCE.getAcquire(this) && ONCE.compareAndSet(this, false, true)) {
-                long a = SubscriptionHelper.multiplyCap(n - 1, skip);
-                long b = SubscriptionHelper.addCap(a, size);
-                upstream.request(b);
-            } else {
-                long a = SubscriptionHelper.multiplyCap(n, skip);
-                upstream.request(a);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -255,12 +175,15 @@ public final class FolyamBufferSize<T, C extends Collection<? super T>> extends 
         Flow.Subscription upstream;
 
         boolean once;
+
         static final VarHandle ONCE = VH.find(MethodHandles.lookup(), BufferOverlapSubscriber.class, "once", boolean.class);
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), BufferOverlapSubscriber.class, "requested", long.class);
 
         boolean cancelled;
+
         static final VarHandle CANCELLED = VH.find(MethodHandles.lookup(), BufferOverlapSubscriber.class, "cancelled", boolean.class);
 
         BufferOverlapSubscriber(FolyamSubscriber<? super C> actual, Callable<C> collectionSupplier, int size, int skip) {
@@ -273,89 +196,32 @@ public final class FolyamBufferSize<T, C extends Collection<? super T>> extends 
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            ArrayDeque<C> bufs = buffers;
-            if (bufs == null) {
-                return;
-            }
-
-            int idx = index;
-            if (idx == 0) {
-                try {
-                    bufs.offer(Objects.requireNonNull(collectionSupplier.call(), "The collectionSupplier returned a null collection"));
-                } catch (Throwable ex) {
-                    upstream.cancel();
-                    onError(ex);
-                    return;
-                }
-            }
-
-            for (C b : bufs) {
-                b.add(item);
-            }
-
-            int c = count + 1;
-            if (c == size) {
-                count = c - skip;
-                produced++;
-                actual.onNext(bufs.poll());
-            } else {
-                count = c;
-            }
-
-            if (++idx == skip) {
-                index = 0;
-            } else {
-                index = idx;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (buffers == null) {
-                FolyamPlugins.onError(throwable);
-                return;
-            }
-            buffers = null;
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            ArrayDeque<C> bufs = buffers;
-            if (bufs == null) {
-                return;
-            }
-            long p = produced;
-            if (p != 0L) {
-                SubscriptionHelper.produced(this, REQUESTED, p);
-            }
-            SubscriptionHelper.postComplete(actual, bufs, this, REQUESTED, CANCELLED);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            if (SubscriptionHelper.postCompleteRequest(actual, buffers, this, REQUESTED, CANCELLED, n)) {
-                if (!(boolean)ONCE.getAcquire(this) && ONCE.compareAndSet(this, false, true)) {
-                    long a = SubscriptionHelper.multiplyCap(n - 1, skip);
-                    long b = SubscriptionHelper.addCap(a, size);
-                    upstream.request(b);
-                } else {
-                    long a = SubscriptionHelper.multiplyCap(n, skip);
-                    upstream.request(a);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            CANCELLED.setVolatile(this, true);
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

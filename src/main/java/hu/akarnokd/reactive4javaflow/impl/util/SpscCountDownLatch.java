@@ -16,7 +16,6 @@
 package hu.akarnokd.reactive4javaflow.impl.util;
 
 import hu.akarnokd.reactive4javaflow.impl.VH;
-
 import java.lang.invoke.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.locks.LockSupport;
@@ -29,49 +28,22 @@ public class SpscCountDownLatch {
     }
 
     Object waiter;
+
     static final VarHandle WAITER = VH.find(MethodHandles.lookup(), SpscCountDownLatch.class, "waiter", Object.class);
 
     public final void countDown() {
-        Object w = WAITER.getAndSet(this, this);
-        if (w != null && w != this) {
-            LockSupport.unpark((Thread)w);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final void await() throws InterruptedException {
-        if (WAITER.compareAndSet(this, null, Thread.currentThread())) {
-            for (;;) {
-                LockSupport.park();
-                if (Thread.interrupted()) {
-                    throw new InterruptedException();
-                }
-                if (WAITER.getAcquire(this) == this) {
-                    return;
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final boolean await(long time, TimeUnit unit) throws InterruptedException {
-        if (WAITER.compareAndSet(this, null, Thread.currentThread())) {
-            long deadline = System.currentTimeMillis() + unit.toMillis(time);
-            for (;;) {
-                LockSupport.parkUntil(deadline);
-                if (Thread.interrupted()) {
-                    throw new InterruptedException();
-                }
-                if (WAITER.getAcquire(this) == this) {
-                    return true;
-                }
-                if (System.currentTimeMillis() >= deadline) {
-                    return false;
-                }
-            }
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final long getCount() {
-        return WAITER.getAcquire(this) == this ? 0 : 1;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

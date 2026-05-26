@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl;
 
 import java.lang.invoke.*;
@@ -25,24 +24,18 @@ import java.lang.invoke.*;
  */
 public final class VH {
 
-    /** Utility class. */
+    /**
+     * Utility class.
+     */
     private VH() {
         throw new IllegalStateException("No instances!");
     }
 
     public static VarHandle find(MethodHandles.Lookup lookup, Class<?> parent, String field, Class<?> type) {
-        try {
-            return lookup.findVarHandle(parent, field, type);
-        } catch (Throwable ex) {
-            throw new  InternalError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static VarHandle findStatic(MethodHandles.Lookup lookup, Class<?> parent, String field, Class<?> type) {
-        try {
-            return lookup.findStaticVarHandle(parent, field, type);
-        } catch (Throwable ex) {
-            throw new  InternalError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

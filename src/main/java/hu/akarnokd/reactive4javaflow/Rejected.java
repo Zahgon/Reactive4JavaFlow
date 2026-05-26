@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow;
 
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
@@ -22,11 +21,11 @@ final class Rejected implements AutoDisposable {
 
     @Override
     public void close() {
-        // deliberately no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public String toString() {
-        return "Rejected";
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

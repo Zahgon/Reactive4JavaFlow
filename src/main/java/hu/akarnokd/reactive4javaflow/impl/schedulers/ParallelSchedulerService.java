@@ -13,18 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.schedulers;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.VH;
-
 import java.lang.invoke.*;
 import java.util.Objects;
 import java.util.concurrent.*;
 
 public final class ParallelSchedulerService implements SchedulerService, ThreadFactory, SchedulerMultiWorkerSupport {
+
     final int parallelism;
 
     final String namePrefix;
@@ -34,9 +33,11 @@ public final class ParallelSchedulerService implements SchedulerService, ThreadF
     final boolean daemon;
 
     long index;
+
     static final VarHandle INDEX = VH.find(MethodHandles.lookup(), ParallelSchedulerService.class, "index", Long.TYPE);
 
     ScheduledExecutorService[] executors;
+
     static final VarHandle EXECUTORS = VH.find(MethodHandles.lookup(), ParallelSchedulerService.class, "executors", ScheduledExecutorService[].class);
 
     static final ScheduledExecutorService[] SHUTDOWN = new ScheduledExecutorService[0];
@@ -59,142 +60,50 @@ public final class ParallelSchedulerService implements SchedulerService, ThreadF
     }
 
     ScheduledExecutorService pick() {
-        ScheduledExecutorService[] a = (ScheduledExecutorService[])EXECUTORS.getAcquire(this);
-        if (a == SHUTDOWN) {
-            return STOPPED;
-        }
-        int idx = n;
-        ScheduledExecutorService b = a[idx];
-        int j = idx + 1;
-        n = j == a.length ? 0 : j;
-        return b;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public AutoDisposable schedule(Runnable task) {
-        Objects.requireNonNull(task, "task == null");
-        ScheduledExecutorService exec = pick();
-        WorkerTask wt = new WorkerTask(task, null);
-        try {
-            Future<?> f = exec.submit((Callable<Void>)wt);
-            wt.setFutureNoCancel(f);
-            return wt;
-        } catch (RejectedExecutionException ex) {
-            FolyamPlugins.onError(ex);
-        }
-        return REJECTED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AutoDisposable schedule(Runnable task, long delay, TimeUnit unit) {
-        Objects.requireNonNull(task, "task == null");
-        ScheduledExecutorService exec = pick();
-        WorkerTask wt = new WorkerTask(task, null);
-        try {
-            Future<?> f = exec.schedule((Callable<Void>)wt, delay, unit);
-            wt.setFutureNoCancel(f);
-            return wt;
-        } catch (RejectedExecutionException ex) {
-            FolyamPlugins.onError(ex);
-        }
-        return REJECTED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AutoDisposable schedulePeriodically(Runnable task, long initialDelay, long period, TimeUnit unit) {
-        Objects.requireNonNull(task, "task == null");
-        if (period <= 0L) {
-            return SchedulerService.super.schedulePeriodically(task, initialDelay, period, unit);
-        }
-        ScheduledExecutorService exec = pick();
-        WorkerTask wt = new WorkerTask(task, null);
-        try {
-            Future<?> f = exec.scheduleAtFixedRate(wt, initialDelay, period, unit);
-            wt.setFutureNoCancel(f);
-            return wt;
-        } catch (RejectedExecutionException ex) {
-            FolyamPlugins.onError(ex);
-        }
-        return REJECTED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Worker worker() {
-        return new ScheduledExecutorServiceWorker(pick());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void createWorkers(int number, WorkerCallback callback) {
-        ScheduledExecutorService[] a = (ScheduledExecutorService[])EXECUTORS.getAcquire(this);
-        if (a == SHUTDOWN) {
-            ScheduledExecutorServiceWorker worker = new ScheduledExecutorServiceWorker(STOPPED);
-            for (int i = 0; i < number; i++) {
-                callback.onWorker(i, worker);
-            }
-        } else {
-            int count = a.length;
-            int j = (int)n % count;
-
-            for (int i = 0; i < number; i++) {
-                callback.onWorker(i, new ScheduledExecutorServiceWorker(a[j]));
-                if (++j == count) {
-                    j = 0;
-                }
-            }
-
-            n = j;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void start() {
-        ScheduledExecutorService[] b = null;
-        for (;;) {
-            ScheduledExecutorService[] a = (ScheduledExecutorService[])EXECUTORS.getAcquire(this);
-            if (a != SHUTDOWN) {
-                if (b != null) {
-                    for (ScheduledExecutorService c : b) {
-                        c.shutdown();
-                    }
-                    return;
-                }
-            }
-            if (b == null) {
-                b = create();
-            }
-            if (EXECUTORS.compareAndSet(this, a, b)) {
-                return;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void shutdown() {
-        ScheduledExecutorService[] a = (ScheduledExecutorService[])EXECUTORS.getAndSet(this, SHUTDOWN);
-        for (ScheduledExecutorService b : a) {
-            b.shutdownNow();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     ScheduledExecutorService[] create() {
-        int p = parallelism;
-        ScheduledExecutorService[] a = new ScheduledExecutorService[p];
-
-        for (int i = 0; i < p; i++) {
-            ScheduledExecutorService b = Executors.newScheduledThreadPool(1, this);
-            ((ScheduledThreadPoolExecutor)b).setRemoveOnCancelPolicy(true);
-            a[i] = b;
-        }
-
-        return a;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Thread newThread(Runnable r) {
-        Thread thread = new Thread(r, namePrefix + "-" + ((long)INDEX.getAndAdd(this, 1) + 1));
-        thread.setPriority(priority);
-        thread.setDaemon(daemon);
-        return thread;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

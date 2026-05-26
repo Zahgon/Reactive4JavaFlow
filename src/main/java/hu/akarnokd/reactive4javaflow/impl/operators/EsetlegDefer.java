@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.impl.EmptySubscription;
-
 import java.util.Objects;
 import java.util.concurrent.Callable;
 
@@ -32,16 +30,6 @@ public final class EsetlegDefer<T> extends Esetleg<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        Esetleg<? extends T> p;
-
-        try {
-            p = Objects.requireNonNull(supplier.call(), "The supplier returned a null Publisher");
-        } catch (Throwable ex) {
-            FolyamPlugins.handleFatal(ex);
-            EmptySubscription.error(s, ex);
-            return;
-        }
-
-        p.subscribe(s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

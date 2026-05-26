@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.fused.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.*;
-
 import java.lang.invoke.*;
 import java.util.*;
 import java.util.concurrent.Flow;
@@ -43,11 +41,7 @@ public final class FolyamFlattenIterable<T, R> extends Folyam<R> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super R> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new FlattenIterableConditionalSubscriber<>((ConditionalSubscriber<? super R>)s, mapper, prefetch));
-        } else {
-            source.subscribe(new FlattenIterableSubscriber<>(s, mapper, prefetch));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractFlattenIterable<T, R> extends AtomicInteger implements FusedSubscription<R>, FolyamSubscriber<T> {
@@ -59,10 +53,13 @@ public final class FolyamFlattenIterable<T, R> extends Folyam<R> {
         final int limit;
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), AbstractFlattenIterable.class, "requested", Long.TYPE);
 
         boolean done;
+
         static final VarHandle DONE = VH.find(MethodHandles.lookup(), AbstractFlattenIterable.class, "done", Boolean.TYPE);
+
         Throwable error;
 
         volatile boolean cancelled;
@@ -74,6 +71,7 @@ public final class FolyamFlattenIterable<T, R> extends Folyam<R> {
         Iterator<? extends R> current;
 
         int sourceFused;
+
         int outputFused;
 
         int consumed;
@@ -88,132 +86,58 @@ public final class FolyamFlattenIterable<T, R> extends Folyam<R> {
 
         @Override
         public final void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            if (subscription instanceof FusedSubscription) {
-                FusedSubscription<T> fs = (FusedSubscription<T>) subscription;
-                int m = fs.requestFusion(ANY);
-                if (m == SYNC) {
-                    sourceFused = m;
-                    queue = fs;
-                    DONE.setRelease(this, true);
-                    onStart();
-                    return;
-                }
-                if (m == ASYNC) {
-                    sourceFused = m;
-                    queue = fs;
-                    onStart();
-                    fs.request(prefetch);
-                    return;
-                }
-            }
-
-            int pf = prefetch;
-            if (pf == 1) {
-                queue = new SpscOneQueue<>();
-            } else {
-                queue = new SpscArrayQueue<>(pf);
-            }
-
-            onStart();
-
-            subscription.request(pf);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void onStart();
 
         @Override
         public final R poll() throws Throwable {
-            Iterator<? extends R> it = current;
-            for (;;) {
-                if (it == null) {
-                    T v = queue.poll();
-                    if (v != null) {
-
-                        it = mapper.apply(v).iterator();
-
-                        if (it.hasNext()) {
-                            current = it;
-                            return Objects.requireNonNull(it.next(), "The iterator returned a null value");
-                        }
-                        it = null;
-                        continue;
-                    }
-                    return null;
-                }
-                if (it.hasNext()) {
-                    return Objects.requireNonNull(it.next(), "The iterator returned a null value");
-                }
-                it = null;
-                current = null;
-            }
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean isEmpty() {
-            return current == null && queue.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void clear() {
-            current = null;
-            queue.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            SubscriptionHelper.addRequested(this, REQUESTED, n);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final int requestFusion(int mode) {
-            if (sourceFused == SYNC && (mode & SYNC) != 0) {
-                outputFused = SYNC;
-                return SYNC;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onNext(T item) {
-            if (item != null) {
-                queue.offer(item);
-            }
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onError(Throwable throwable) {
-            error = throwable;
-            DONE.setRelease(this, true);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onComplete() {
-            DONE.setRelease(this, true);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            cancelled = true;
-            upstream.cancel();
-            if (getAndIncrement() == 0) {
-                clear();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void drain() {
-            if (getAndIncrement() == 0) {
-                if (sourceFused == SYNC) {
-                    drainSync();
-                } else {
-                    drainNormal();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void drainSync();
@@ -232,245 +156,17 @@ public final class FolyamFlattenIterable<T, R> extends Folyam<R> {
 
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drainSync() {
-            FolyamSubscriber<? super R> a = actual;
-            FusedQueue<T> q = queue;
-            Iterator<? extends R> it = current;
-            int missed = 1;
-            long e = emitted;
-
-            outer:
-            for (;;) {
-
-                if (it == null) {
-
-                    if (cancelled) {
-                        clear();
-                        return;
-                    }
-
-                    T v;
-
-                    try {
-                        v = q.poll();
-                    } catch (Throwable ex) {
-                        upstream.cancel();
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-
-                    boolean empty = v == null;
-
-                    if (empty) {
-                        a.onComplete();
-                        return;
-                    }
-
-                    try {
-                        it = mapper.apply(v).iterator();
-                        if (!it.hasNext()) {
-                            it = null;
-                            continue;
-                        }
-                    } catch (Throwable ex) {
-                        upstream.cancel();
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-                    current = it;
-                }
-
-                long r = (long)REQUESTED.getAcquire(this);
-
-                while (e != r) {
-                    if (cancelled) {
-                        clear();
-                        return;
-                    }
-
-                    R v;
-
-                    try {
-                        v = it.next();
-                    } catch (Throwable ex) {
-                        current = null;
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-
-                    if (cancelled) {
-                        clear();
-                        return;
-                    }
-
-                    a.onNext(v);
-                    e++;
-
-                    if (cancelled) {
-                        clear();
-                        return;
-                    }
-
-                    boolean has;
-
-                    try {
-                        has = it.hasNext();
-                    } catch (Throwable ex) {
-                        current = null;
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-
-                    if (!has) {
-                        it = null;
-                        current = null;
-                        continue outer;
-                    }
-                }
-
-                emitted = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drainNormal() {
-            FolyamSubscriber<? super R> a = actual;
-            FusedQueue<T> q = queue;
-            Iterator<? extends R> it = current;
-            int missed = 1;
-            long e = emitted;
-            int lim = limit;
-
-            outer:
-            for (;;) {
-
-                if (it == null) {
-
-                    if (cancelled) {
-                        clear();
-                        return;
-                    }
-
-                    boolean d = (boolean)DONE.getAcquire(this);
-                    T v;
-
-                    try {
-                        v = q.poll();
-                    } catch (Throwable ex) {
-                        upstream.cancel();
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        return;
-                    }
-
-                    if (!empty) {
-
-                        int c = consumed + 1;
-                        if (c == lim) {
-                            consumed = 0;
-                            upstream.request(lim);
-                        } else {
-                            consumed = c;
-                        }
-
-                        try {
-                            it = mapper.apply(v).iterator();
-                            if (!it.hasNext()) {
-                                it = null;
-                                continue;
-                            }
-                        } catch (Throwable ex) {
-                            upstream.cancel();
-                            q.clear();
-                            a.onError(ex);
-                            return;
-                        }
-                        current = it;
-                    }
-                }
-
-                if (it != null) {
-                    long r = (long)REQUESTED.getAcquire(this);
-
-                    while (e != r) {
-                        if (cancelled) {
-                            clear();
-                            return;
-                        }
-
-                        R v;
-
-                        try {
-                            v = it.next();
-                        } catch (Throwable ex) {
-                            current = null;
-                            q.clear();
-                            a.onError(ex);
-                            return;
-                        }
-
-                        if (cancelled) {
-                            clear();
-                            return;
-                        }
-
-                        a.onNext(v);
-                        e++;
-
-                        if (cancelled) {
-                            clear();
-                            return;
-                        }
-
-                        boolean has;
-
-                        try {
-                            has = it.hasNext();
-                        } catch (Throwable ex) {
-                            current = null;
-                            q.clear();
-                            a.onError(ex);
-                            return;
-                        }
-
-                        if (!has) {
-                            it = null;
-                            current = null;
-                            continue outer;
-                        }
-                    }
-                }
-
-                emitted = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -485,247 +181,17 @@ public final class FolyamFlattenIterable<T, R> extends Folyam<R> {
 
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drainSync() {
-            ConditionalSubscriber<? super R> a = actual;
-            FusedQueue<T> q = queue;
-            Iterator<? extends R> it = current;
-            int missed = 1;
-            long e = emitted;
-
-            outer:
-            for (;;) {
-
-                if (it == null) {
-
-                    if (cancelled) {
-                        clear();
-                        return;
-                    }
-
-                    T v;
-
-                    try {
-                        v = q.poll();
-                    } catch (Throwable ex) {
-                        upstream.cancel();
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-
-                    boolean empty = v == null;
-
-                    if (empty) {
-                        a.onComplete();
-                        return;
-                    }
-
-                    try {
-                        it = mapper.apply(v).iterator();
-                        if (!it.hasNext()) {
-                            it = null;
-                            continue;
-                        }
-                    } catch (Throwable ex) {
-                        upstream.cancel();
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-                    current = it;
-                }
-
-                long r = (long)REQUESTED.getAcquire(this);
-
-                while (e != r) {
-                    if (cancelled) {
-                        clear();
-                        return;
-                    }
-
-                    R v;
-
-                    try {
-                        v = it.next();
-                    } catch (Throwable ex) {
-                        current = null;
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-
-                    if (cancelled) {
-                        clear();
-                        return;
-                    }
-
-                    if (a.tryOnNext(v)) {
-                        e++;
-                    }
-
-                    if (cancelled) {
-                        clear();
-                        return;
-                    }
-
-                    boolean has;
-
-                    try {
-                        has = it.hasNext();
-                    } catch (Throwable ex) {
-                        current = null;
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-
-                    if (!has) {
-                        it = null;
-                        current = null;
-                        continue outer;
-                    }
-                }
-
-                emitted = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drainNormal() {
-            ConditionalSubscriber<? super R> a = actual;
-            FusedQueue<T> q = queue;
-            Iterator<? extends R> it = current;
-            int missed = 1;
-            long e = emitted;
-            int lim = limit;
-
-            outer:
-            for (;;) {
-
-                if (it == null) {
-
-                    if (cancelled) {
-                        clear();
-                        return;
-                    }
-
-                    boolean d = (boolean)DONE.getAcquire(this);
-                    T v;
-
-                    try {
-                        v = q.poll();
-                    } catch (Throwable ex) {
-                        upstream.cancel();
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        return;
-                    }
-
-                    if (!empty) {
-
-                        int c = consumed + 1;
-                        if (c == lim) {
-                            consumed = 0;
-                            upstream.request(lim);
-                        } else {
-                            consumed = c;
-                        }
-
-                        try {
-                            it = mapper.apply(v).iterator();
-                            if (!it.hasNext()) {
-                                it = null;
-                                continue;
-                            }
-                        } catch (Throwable ex) {
-                            upstream.cancel();
-                            q.clear();
-                            a.onError(ex);
-                            return;
-                        }
-                        current = it;
-                    }
-                }
-
-                if (it != null) {
-                    long r = (long)REQUESTED.getAcquire(this);
-
-                    while (e != r) {
-                        if (cancelled) {
-                            clear();
-                            return;
-                        }
-
-                        R v;
-
-                        try {
-                            v = it.next();
-                        } catch (Throwable ex) {
-                            current = null;
-                            q.clear();
-                            a.onError(ex);
-                            return;
-                        }
-
-                        if (cancelled) {
-                            clear();
-                            return;
-                        }
-
-                        if (a.tryOnNext(v)) {
-                            e++;
-                        }
-
-                        if (cancelled) {
-                            clear();
-                            return;
-                        }
-
-                        boolean has;
-
-                        try {
-                            has = it.hasNext();
-                        } catch (Throwable ex) {
-                            current = null;
-                            q.clear();
-                            a.onError(ex);
-                            return;
-                        }
-
-                        if (!has) {
-                            it = null;
-                            current = null;
-                            continue outer;
-                        }
-                    }
-                }
-
-                emitted = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

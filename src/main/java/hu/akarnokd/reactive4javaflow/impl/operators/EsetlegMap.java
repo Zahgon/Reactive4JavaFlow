@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -33,6 +32,6 @@ public final class EsetlegMap<T, R> extends Esetleg<R> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super R> s) {
-        source.subscribe(new FolyamMap.MapSubscriber<>(s, mapper));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

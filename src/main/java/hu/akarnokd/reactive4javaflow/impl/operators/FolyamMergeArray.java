@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
-
 import java.util.Arrays;
 import java.util.concurrent.Flow;
 
@@ -34,25 +32,10 @@ public final class FolyamMergeArray<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        Flow.Publisher<? extends T>[] srcs = this.sources;
-        int n = srcs.length;
-
-        FolyamSubscriber<? super Flow.Publisher<? extends T>> subscriber =
-                FolyamFlatMap.createSubscriber(s, v -> v, Integer.MAX_VALUE, FolyamPlugins.defaultBufferSize(), delayError);
-        subscriber.onSubscribe(new FolyamArray.ArraySubscription<>(subscriber, srcs, 0, n));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Folyam<T> mergeWith(Folyam<T> source, Flow.Publisher<? extends T> other, boolean delayError) {
-        if (source instanceof FolyamMergeArray) {
-            FolyamMergeArray aa = (FolyamMergeArray) source;
-            if (aa.delayError == delayError) {
-                int n = aa.sources.length;
-                Flow.Publisher<? extends T>[] newSrcs = Arrays.copyOf(aa.sources, n + 1);
-                newSrcs[n] = other;
-                return new FolyamMergeArray<>(newSrcs, delayError);
-            }
-        }
-        return new FolyamMergeArray<>(new Flow.Publisher[] { source, other }, delayError);
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
-
 import java.util.concurrent.Flow;
 
 public final class EsetlegDelaySubscription<T> extends Esetleg<T> {
@@ -34,13 +32,6 @@ public final class EsetlegDelaySubscription<T> extends Esetleg<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        FolyamDelaySubscription.AbstractDelaySubscription<T> parent;
-        if (s instanceof ConditionalSubscriber) {
-            parent = new FolyamDelaySubscription.DelaySubscriptionConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, source);
-        } else {
-            parent = new FolyamDelaySubscription.DelaySubscriptionSubscriber<>(s, source);
-        }
-        s.onSubscribe(parent);
-        other.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

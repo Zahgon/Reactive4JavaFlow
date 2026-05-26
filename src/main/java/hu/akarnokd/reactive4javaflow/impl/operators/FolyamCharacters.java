@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.*;
 import hu.akarnokd.reactive4javaflow.impl.SubscriptionHelper;
-
 import java.util.concurrent.atomic.AtomicLong;
 
 public final class FolyamCharacters extends Folyam<Integer> {
@@ -38,11 +36,7 @@ public final class FolyamCharacters extends Folyam<Integer> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super Integer> s) {
-        if (s instanceof ConditionalSubscriber) {
-            s.onSubscribe(new CharactersConditionalSubscription((ConditionalSubscriber<? super Integer>)s, chars, start, end));
-        } else {
-            s.onSubscribe(new CharactersSubscription(s, chars, start, end));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractArraySubscription extends AtomicLong implements FusedSubscription<Integer> {
@@ -63,43 +57,32 @@ public final class FolyamCharacters extends Folyam<Integer> {
 
         @Override
         public final int requestFusion(int mode) {
-            return mode & SYNC;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final Integer poll() throws Throwable {
-            int idx = index;
-            if (idx == end) {
-                return null;
-            }
-            index = idx + 1;
-            return (int)chars.charAt(idx);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean isEmpty() {
-            return index == end;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void clear() {
-            index = end;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            if (SubscriptionHelper.addRequested(this, n) == 0) {
-                if (n == Long.MAX_VALUE) {
-                    fastPath();
-                } else {
-                    slowPath(n);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            cancelled = true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void fastPath();
@@ -118,57 +101,12 @@ public final class FolyamCharacters extends Folyam<Integer> {
 
         @Override
         void fastPath() {
-            FolyamSubscriber<? super Integer> a = actual;
-            CharSequence items = chars;
-            int e = end;
-            for (int i = index; i != e; i++) {
-                if (cancelled) {
-                    return;
-                }
-                a.onNext((int)items.charAt(i));
-            }
-            if (!cancelled) {
-                a.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void slowPath(long n) {
-            FolyamSubscriber<? super Integer> a = actual;
-            CharSequence items = chars;
-            int idx = index;
-            long e = 0L;
-            int f = end;
-            for (;;) {
-
-                while (idx != f && e != n) {
-                    if (cancelled) {
-                        return;
-                    }
-
-                    a.onNext((int)items.charAt(idx));
-
-                    idx++;
-                    e++;
-                }
-
-                if (idx == f) {
-                    if (!cancelled) {
-                        a.onComplete();
-                    }
-                    return;
-                }
-
-                n = getAcquire();
-                if (e == n) {
-                    index = idx;
-                    n = addAndGet(-e);
-                    if (n == 0L) {
-                        break;
-                    }
-                    e = 0;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -183,57 +121,12 @@ public final class FolyamCharacters extends Folyam<Integer> {
 
         @Override
         void fastPath() {
-            ConditionalSubscriber<? super Integer> a = actual;
-            CharSequence items = chars;
-            int e = end;
-            for (int i = index; i != e; i++) {
-                if (cancelled) {
-                    return;
-                }
-                a.tryOnNext((int)items.charAt(i));
-            }
-            if (!cancelled) {
-                a.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void slowPath(long n) {
-            ConditionalSubscriber<? super Integer> a = actual;
-            CharSequence items = chars;
-            int idx = index;
-            long e = 0L;
-            int f = end;
-            for (;;) {
-
-                while (idx != f && e != n) {
-                    if (cancelled) {
-                        return;
-                    }
-
-                    if (a.tryOnNext((int)items.charAt(idx))) {
-                        e++;
-                    }
-                    idx++;
-                }
-
-                if (idx == f) {
-                    if (!cancelled) {
-                        a.onComplete();
-                    }
-                    return;
-                }
-
-                n = getAcquire();
-                if (e == n) {
-                    index = idx;
-                    n = addAndGet(-e);
-                    if (n == 0L) {
-                        break;
-                    }
-                    e = 0;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedConsumer;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.concurrent.Flow;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -38,11 +36,7 @@ public final class FolyamOnBackpressureLatest<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new OnBackpressureLatestConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, onDrop));
-        } else {
-            source.subscribe(new OnBackpressureLatestSubscriber<>(s, onDrop));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractOnBackpressureLatest<T> extends AtomicInteger implements FolyamSubscriber<T>, Flow.Subscription {
@@ -52,16 +46,19 @@ public final class FolyamOnBackpressureLatest<T> extends Folyam<T> {
         Flow.Subscription upstream;
 
         T value;
+
         static final VarHandle VALUE = VH.find(MethodHandles.lookup(), AbstractOnBackpressureLatest.class, "value", Object.class);
 
         volatile boolean cancelled;
 
         boolean done;
+
         static final VarHandle DONE = VH.find(MethodHandles.lookup(), AbstractOnBackpressureLatest.class, "done", boolean.class);
 
         Throwable error;
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), AbstractOnBackpressureLatest.class, "requested", long.class);
 
         long emitted;
@@ -72,71 +69,41 @@ public final class FolyamOnBackpressureLatest<T> extends Folyam<T> {
 
         @Override
         public final void onSubscribe(Flow.Subscription subscription) {
-            this.upstream = subscription;
-            onStart();
-            subscription.request(Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void onStart();
 
         final void drain() {
-            if (getAndIncrement() == 0) {
-                drainLoop();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void drainLoop();
 
         @Override
         public final void request(long n) {
-            SubscriptionHelper.addRequested(this, REQUESTED, n);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            cancelled = true;
-            upstream.cancel();
-            if (getAndIncrement() == 0) {
-                VALUE.setRelease(this, null);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SuppressWarnings("unchecked")
         @Override
         public final void onNext(T item) {
-            if (done) {
-                return;
-            }
-            T v = (T)VALUE.getAndSet(this, item);
-            if (v != null) {
-                try {
-                    onDrop.accept(v);
-                } catch (Throwable ex) {
-                    FolyamPlugins.handleFatal(ex);
-                    upstream.cancel();
-                    onError(ex);
-                    return;
-                }
-            }
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onError(Throwable throwable) {
-            if (done) {
-                FolyamPlugins.onError(throwable);
-                return;
-            }
-            error = throwable;
-            DONE.setRelease(this, true);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onComplete() {
-            DONE.setRelease(this, true);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -151,58 +118,14 @@ public final class FolyamOnBackpressureLatest<T> extends Folyam<T> {
 
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         void drainLoop() {
-            int missed = 1;
-            FolyamSubscriber<? super T> a = actual;
-            long e = emitted;
-
-            for (;;) {
-                long r = (long)REQUESTED.getAcquire(this);
-
-                for (;;) {
-                    if (cancelled) {
-                        VALUE.setRelease(this, null);
-                        return;
-                    }
-
-                    boolean d = (boolean)DONE.getAcquire(this);
-                    T v = (T)VALUE.getAcquire(this);
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        return;
-                    }
-
-                    if (empty || e == r) {
-                        break;
-                    }
-
-                    v = (T)VALUE.getAndSet(this, null);
-
-                    a.onNext(v);
-
-                    e++;
-                }
-
-                emitted = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 
     static final class OnBackpressureLatestConditionalSubscriber<T> extends AbstractOnBackpressureLatest<T> {
@@ -216,57 +139,13 @@ public final class FolyamOnBackpressureLatest<T> extends Folyam<T> {
 
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         @SuppressWarnings("unchecked")
         void drainLoop() {
-            int missed = 1;
-            ConditionalSubscriber<? super T> a = actual;
-            long e = emitted;
-
-            for (;;) {
-                long r = (long)REQUESTED.getAcquire(this);
-
-                for (;;) {
-                    if (cancelled) {
-                        VALUE.setRelease(this, null);
-                        return;
-                    }
-
-                    boolean d = (boolean)DONE.getAcquire(this);
-                    T v = (T)VALUE.getAcquire(this);
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        Throwable ex = error;
-                        if (ex == null) {
-                            a.onComplete();
-                        } else {
-                            a.onError(ex);
-                        }
-                        return;
-                    }
-
-                    if (empty || e == r) {
-                        break;
-                    }
-
-                    v = (T)VALUE.getAndSet(this, null);
-
-                    if (a.tryOnNext(v)) {
-                        e++;
-                    }
-                }
-
-                emitted = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

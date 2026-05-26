@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.schedulers;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.disposables.SequentialAutoDisposable;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.util.OpenHashSet;
-
 import java.util.Objects;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
@@ -50,11 +48,11 @@ import java.util.concurrent.locks.*;
  *
  * In the example code above, {@code observeOn(scheduler)} will execute
  * on the main thread of the Java application.
- *
  */
 public final class BlockingSchedulerService implements SchedulerService {
 
-    static final Runnable SHUTDOWN = () -> { };
+    static final Runnable SHUTDOWN = () -> {
+    };
 
     final ConcurrentLinkedQueue<Runnable> queue;
 
@@ -90,7 +88,7 @@ public final class BlockingSchedulerService implements SchedulerService {
      */
     @Override
     public void start() {
-        execute(() -> { });
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -101,132 +99,52 @@ public final class BlockingSchedulerService implements SchedulerService {
      * @param action the action to execute
      */
     public void execute(Runnable action) {
-        Objects.requireNonNull(action, "action is null");
-        if (!running.get() && running.compareAndSet(false, true)) {
-            thread = Thread.currentThread();
-            queue.offer(action);
-            wip.getAndIncrement();
-            drainLoop();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void drainLoop() {
-        final AtomicBoolean stop = shutdown;
-        final AtomicLong wip = this.wip;
-
-        for (;;) {
-            if (stop.get()) {
-                cancelAll();
-                return;
-            }
-            do {
-                Runnable a = queue.poll();
-                if (a == SHUTDOWN) {
-                    cancelAll();
-                    return;
-                }
-                try {
-                    a.run();
-                } catch (Throwable ex) {
-                    FolyamPlugins.onError(ex);
-                }
-            } while (wip.decrementAndGet() != 0);
-
-            if (wip.get() == 0 && !stop.get()) {
-                lock.lock();
-                try {
-                    while (wip.get() == 0 && !stop.get()) {
-                        condition.await();
-                    }
-                } catch (InterruptedException ex) {
-                    // deliberately ignored
-                } finally {
-                    lock.unlock();
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void cancelAll() {
-        final ConcurrentLinkedQueue<Runnable> q = queue;
-
-        Runnable a;
-
-        while ((a = q.poll()) != null) {
-            if (a instanceof AutoDisposable) {
-                ((AutoDisposable)a).close();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AutoDisposable schedule(Runnable run, long delay, TimeUnit unit) {
-        Objects.requireNonNull(run, "run is null");
-        Objects.requireNonNull(unit, "unit is null");
-        if (shutdown.get()) {
-            return REJECTED;
-        }
-
-        final BlockingDirectTask task = new BlockingDirectTask(run);
-
-        if (delay == 0L) {
-            enqueue(task);
-            return task;
-        }
-
-        SequentialAutoDisposable inner = new SequentialAutoDisposable();
-        final SequentialAutoDisposable outer = new SequentialAutoDisposable(inner);
-
-        AutoDisposable d = timedHelper.schedule(() -> {
-            outer.replace(task);
-            enqueue(task);
-        }, delay, unit);
-
-        if (d == REJECTED) {
-            return d;
-        }
-
-        inner.replace(d);
-
-        return outer;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void shutdown() {
-        if (shutdown.compareAndSet(false, true)) {
-            enqueue(SHUTDOWN);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void enqueue(Runnable action) {
-        queue.offer(action);
-        if (wip.getAndIncrement() == 0L) {
-            lock.lock();
-            try {
-                condition.signal();
-            } finally {
-                lock.unlock();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Worker worker() {
-        return new BlockingWorker();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final int READY = 0;
+
     static final int RUNNING = 1;
+
     static final int INTERRUPTING = 2;
+
     static final int INTERRUPTED = 3;
+
     static final int FINISHED = 4;
+
     static final int CANCELLED = 5;
 
-    final class BlockingDirectTask
-            extends AtomicInteger
-            implements Runnable, AutoDisposable {
+    final class BlockingDirectTask extends AtomicInteger implements Runnable, AutoDisposable {
 
         private static final long serialVersionUID = -9165914884456950194L;
+
         final Runnable task;
 
         BlockingDirectTask(Runnable task) {
@@ -235,43 +153,12 @@ public final class BlockingSchedulerService implements SchedulerService {
 
         @Override
         public void run() {
-            try {
-                if (compareAndSet(READY, RUNNING)) {
-                    try {
-                        task.run();
-                    } finally {
-                        compareAndSet(RUNNING, FINISHED);
-                    }
-                }
-            } finally {
-                while (get() == INTERRUPTING) { }
-
-                if (get() == INTERRUPTED) {
-                    Thread.interrupted();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() {
-            for (;;) {
-                int s = get();
-                if (s >= INTERRUPTING) {
-                    break;
-                }
-
-                if (s == READY && compareAndSet(READY, CANCELLED)) {
-                    break;
-                }
-                if (compareAndSet(RUNNING, INTERRUPTING)) {
-                    Thread t = thread;
-                    if (t != null) {
-                        t.interrupt();
-                    }
-                    set(INTERRUPTED);
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -287,87 +174,23 @@ public final class BlockingSchedulerService implements SchedulerService {
 
         @Override
         public void close() {
-            if (!closed) {
-                OpenHashSet<AutoDisposable> set;
-                synchronized (this) {
-                    if (closed) {
-                        return;
-                    }
-                    set = tasks;
-                    tasks = null;
-                    closed = true;
-                }
-
-                Object[] as = set.keys();
-                for (Object o : as) {
-                    if (o != null) {
-                        ((AutoDisposable)o).close();
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         protected boolean add(AutoDisposable d) {
-            if (!closed) {
-                synchronized (this) {
-                    if (!closed) {
-                        tasks.add(d);
-                        return true;
-                    }
-                }
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void remove(AutoDisposable d) {
-            if (!closed) {
-                synchronized (this) {
-                    if (!closed) {
-                        tasks.remove(d);
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public AutoDisposable schedule(Runnable run, long delay, TimeUnit unit) {
-            Objects.requireNonNull(run, "run is null");
-            Objects.requireNonNull(unit, "unit is null");
-
-            if (shutdown.get() || closed) {
-                return REJECTED;
-            }
-
-            final BlockingTask task = new BlockingTask(run);
-            if (add(task)) {
-
-                if (delay == 0L) {
-                    enqueue(task);
-                    return task;
-                }
-
-                SequentialAutoDisposable inner = new SequentialAutoDisposable();
-                final SequentialAutoDisposable outer = new SequentialAutoDisposable(inner);
-
-                AutoDisposable d = timedHelper.schedule(() -> {
-                    outer.replace(task);
-                    enqueue(task);
-                }, delay, unit);
-
-                if (d == REJECTED) {
-                    return d;
-                }
-
-                inner.replace(d);
-
-                return outer;
-            }
-            return REJECTED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
-        final class BlockingTask
-                extends AtomicInteger
-                implements Runnable, AutoDisposable {
+        final class BlockingTask extends AtomicInteger implements Runnable, AutoDisposable {
 
             private static final long serialVersionUID = -9165914884456950194L;
 
@@ -379,45 +202,12 @@ public final class BlockingSchedulerService implements SchedulerService {
 
             @Override
             public void run() {
-                try {
-                    if (compareAndSet(READY, RUNNING)) {
-                        try {
-                            task.run();
-                        } finally {
-                            compareAndSet(RUNNING, FINISHED);
-                            remove(this);
-                        }
-                    }
-                } finally {
-                    while (get() == INTERRUPTING) { }
-
-                    if (get() == INTERRUPTED) {
-                        Thread.interrupted();
-                    }
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void close() {
-                for (;;) {
-                    int s = get();
-                    if (s >= INTERRUPTING) {
-                        return;
-                    }
-
-                    if (s == READY && compareAndSet(READY, CANCELLED)) {
-                        break;
-                    }
-                    if (compareAndSet(RUNNING, INTERRUPTING)) {
-                        Thread t = thread;
-                        if (t != null) {
-                            t.interrupt();
-                        }
-                        set(INTERRUPTED);
-                        break;
-                    }
-                }
-                remove(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.errors.CompositeThrowable;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.SubscriptionArbiter;
-
 import java.util.Objects;
 import java.util.concurrent.Flow;
 
@@ -38,11 +36,7 @@ public final class FolyamOnErrorResumeNext<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new OnErrorResumeNextConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, handler));
-        } else {
-            source.subscribe(new OnErrorResumeNextSubscriber<>(s, handler));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class OnErrorResumeNextSubscriber<T> extends SubscriptionArbiter implements FolyamSubscriber<T> {
@@ -62,44 +56,22 @@ public final class FolyamOnErrorResumeNext<T> extends Folyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            arbiterReplace(subscription);
-            if (!once) {
-                actual.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            produced++;
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (once) {
-                actual.onError(throwable);
-                return;
-            }
-            once = true;
-            Flow.Publisher<? extends T> p;
-
-            try {
-                p = Objects.requireNonNull(handler.apply(throwable), "The handler returned a null Flow.Publisher");
-            } catch (Throwable ex) {
-                actual.onError(new CompositeThrowable(throwable, ex));
-                return;
-            }
-
-            long c = produced;
-            if (c != 0) {
-                arbiterProduced(c);
-            }
-            p.subscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -120,53 +92,27 @@ public final class FolyamOnErrorResumeNext<T> extends Folyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            arbiterReplace(subscription);
-            if (!once) {
-                actual.onSubscribe(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            produced++;
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            if (actual.tryOnNext(item)) {
-                produced++;
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (once) {
-                actual.onError(throwable);
-                return;
-            }
-            once = true;
-            Flow.Publisher<? extends T> p;
-
-            try {
-                p = Objects.requireNonNull(handler.apply(throwable), "The handler returned a null Flow.Publisher");
-            } catch (Throwable ex) {
-                actual.onError(new CompositeThrowable(throwable, ex));
-                return;
-            }
-
-            long c = produced;
-            if (c != 0) {
-                arbiterProduced(c);
-            }
-            p.subscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
-
 import java.util.concurrent.*;
 
 public final class FolyamDelayTime<T> extends Folyam<T> {
@@ -37,10 +35,9 @@ public final class FolyamDelayTime<T> extends Folyam<T> {
         this.executor = executor;
     }
 
-
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        source.subscribe(new DelaySubscriber<>(s, delay, unit, executor.worker()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class DelaySubscriber<T> implements FolyamSubscriber<T>, Flow.Subscription, Runnable {
@@ -66,46 +63,37 @@ public final class FolyamDelayTime<T> extends Folyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            worker.schedule(() -> actual.onNext(item), delay, unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            error = throwable;
-            worker.schedule(this, delay, unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            worker.schedule(this, delay, unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            Throwable ex = error;
-            if (ex == null) {
-                actual.onComplete();
-            } else {
-                actual.onError(ex);
-            }
-            worker.close();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
-            worker.close();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

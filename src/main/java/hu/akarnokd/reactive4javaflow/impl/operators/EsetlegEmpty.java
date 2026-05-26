@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -26,11 +25,11 @@ public final class EsetlegEmpty extends Esetleg<Object> implements FusedStaticSo
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super Object> s) {
-        EmptySubscription.complete(s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Object value() {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

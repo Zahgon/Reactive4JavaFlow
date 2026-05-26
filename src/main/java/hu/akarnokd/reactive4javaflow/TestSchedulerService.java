@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow;
 
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.VH;
-
 import java.lang.invoke.*;
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
@@ -30,9 +28,11 @@ public final class TestSchedulerService implements SchedulerService {
     long timeNanos;
 
     long index;
+
     static final VarHandle INDEX = VH.find(MethodHandles.lookup(), TestSchedulerService.class, "index", Long.TYPE);
 
     long workers;
+
     static final VarHandle WORKERS = VH.find(MethodHandles.lookup(), TestSchedulerService.class, "workers", Long.TYPE);
 
     public TestSchedulerService() {
@@ -40,36 +40,31 @@ public final class TestSchedulerService implements SchedulerService {
     }
 
     long nextIndex() {
-        return (long)INDEX.getAndAdd(this, 1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AutoDisposable schedule(Runnable task) {
-        TestTask tt = new TestTask(task, timeNanos, nextIndex(), null);
-        queue.offer(tt);
-        return tt;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AutoDisposable schedule(Runnable task, long delay, TimeUnit unit) {
-        TestTask tt = new TestTask(task, timeNanos + unit.toNanos(delay), nextIndex(), null);
-        queue.offer(tt);
-        return tt;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Worker worker() {
-        WORKERS.getAndAdd(this, 1);
-        return new TestWorker();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long now(TimeUnit unit) {
-        return unit.convert(timeNanos, TimeUnit.NANOSECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void advanceTimeBy(long time, TimeUnit unit) {
-        drainUntil(timeNanos + unit.toNanos(time));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -77,73 +72,41 @@ public final class TestSchedulerService implements SchedulerService {
      * @return the number of active workers
      */
     public long activeWorkers() {
-        return (long)WORKERS.getAcquire(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void decrementWorker() {
-        WORKERS.getAndAdd(this, -1);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void drainUntil(long upToNanos) {
-        long now = timeNanos;
-        PriorityBlockingQueue<TestTask> q = queue;
-        for (;;) {
-            TestTask tt = q.peek();
-            if (tt == null || tt.dueNanos > upToNanos) {
-                break;
-            }
-            q.remove(tt);
-            timeNanos = tt.dueNanos;
-            tt.run();
-        }
-        timeNanos = upToNanos;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void clear(Object tag) {
-        queue.removeIf(tt -> tt.parent == tag);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final class TestWorker extends AtomicBoolean implements SchedulerService.Worker {
 
         @Override
         public AutoDisposable schedule(Runnable task) {
-            if (!getAcquire()) {
-                TestTask tt = new TestTask(task, timeNanos, nextIndex(), this);
-                queue.offer(tt);
-                if (getAcquire()) {
-                    queue.remove(tt);
-                    return REJECTED;
-                }
-                return tt;
-            }
-            return REJECTED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public AutoDisposable schedule(Runnable task, long delay, TimeUnit unit) {
-            if (!getAcquire()) {
-                TestTask tt = new TestTask(task, timeNanos + unit.toNanos(delay), nextIndex(), this);
-                queue.offer(tt);
-                if (getAcquire()) {
-                    queue.remove(tt);
-                    return REJECTED;
-                }
-                return tt;
-            }
-            return REJECTED;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void close() {
-            if (compareAndSet(false, true)) {
-                decrementWorker();
-                clear(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public long now(TimeUnit unit) {
-            return TestSchedulerService.this.now(unit);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -162,28 +125,19 @@ public final class TestSchedulerService implements SchedulerService {
             setRelease(run);
         }
 
-
         @Override
         public void close() {
-            setRelease(null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            Runnable r = getAcquire();
-            if (r != null) {
-                setRelease(null);
-                try {
-                    r.run();
-                } catch (Throwable ex) {
-                    FolyamPlugins.onError(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int compareTo(TestTask o) {
-            return Long.compare(index, o.index);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

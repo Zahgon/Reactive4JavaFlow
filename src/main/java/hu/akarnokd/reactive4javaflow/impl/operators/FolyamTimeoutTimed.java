@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.AtomicDisposable;
-
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicLong;
 
@@ -41,14 +39,9 @@ public final class FolyamTimeoutTimed<T> extends Folyam<T> {
         this.executor = executor;
     }
 
-
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new TimeoutTimedConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, timeout, unit, executor.worker()));
-        } else {
-            source.subscribe(new TimeoutTimedSubscriber<>(s, timeout, unit, executor.worker()));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractTimeoutTimed<T> extends AtomicLong implements Flow.Subscription {
@@ -70,68 +63,35 @@ public final class FolyamTimeoutTimed<T> extends Folyam<T> {
         }
 
         public final void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            AtomicDisposable d = new AtomicDisposable();
-            task = d;
-            onStart();
-            if (d.get() == null) {
-                d.replace(worker.schedule(() -> timeout(0L), timeout, unit));
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void onStart();
 
         @Override
         public final void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            if (getAndSet(Long.MIN_VALUE) != Long.MIN_VALUE) {
-                upstream.cancel();
-                worker.close();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void timeout(long index) {
-            if (get() == index && compareAndSet(index, Long.MIN_VALUE)) {
-                upstream.cancel();
-                error(new TimeoutException("Timeout awaiting item index: " + index));
-                worker.close();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public final void onNext(T item) {
-            AutoDisposable d = task;
-            if (d != null) {
-                d.close();
-            }
-
-            long idx = getAcquire();
-            if (idx != Long.MIN_VALUE && compareAndSet(idx, idx + 1)) {
-                next(item);
-
-                task = worker.schedule(() -> timeout(idx + 1), timeout, unit);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public final void onError(Throwable throwable) {
-            if (getAndSet(Long.MIN_VALUE) != Long.MIN_VALUE) {
-                error(throwable);
-                task = null;
-                worker.close();
-            } else {
-                FolyamPlugins.onError(throwable);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public final void onComplete() {
-            if (getAndSet(Long.MIN_VALUE) != Long.MIN_VALUE) {
-                complete();
-                task = null;
-                worker.close();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void error(Throwable ex);
@@ -152,22 +112,22 @@ public final class FolyamTimeoutTimed<T> extends Folyam<T> {
 
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void error(Throwable ex) {
-            actual.onError(ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void next(T item) {
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void complete() {
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -182,38 +142,27 @@ public final class FolyamTimeoutTimed<T> extends Folyam<T> {
 
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void error(Throwable ex) {
-            actual.onError(ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void next(T item) {
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            AutoDisposable d = task;
-            if (d != null) {
-                d.close();
-            }
-
-            long idx = getAcquire();
-            if (idx != Long.MIN_VALUE && compareAndSet(idx, idx + 1)) {
-                boolean b = actual.tryOnNext(item);
-                task = worker.schedule(() -> timeout(idx + 1), timeout, unit);
-                return b;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void complete() {
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.fused.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.SpscLinkedArrayQueue;
-
 import java.lang.invoke.*;
 import java.util.Objects;
 import java.util.concurrent.Flow;
@@ -44,35 +42,13 @@ public final class FolyamCombineLatest<T, R> extends Folyam<R> {
         this.delayError = delayError;
     }
 
-
     @Override
     protected void subscribeActual(FolyamSubscriber<? super R> s) {
-        subscribe(sources, sources.length, s, combiner, prefetch, delayError);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T, R> void subscribe(Flow.Publisher<? extends T>[] sources, int n, FolyamSubscriber<? super R> actual, CheckedFunction<? super Object[], ? extends R> combiner, int prefetch, boolean delayError) {
-
-        if (n == 0) {
-            EmptySubscription.complete(actual);
-            return;
-        }
-        if (actual instanceof ConditionalSubscriber) {
-            if (n == 1) {
-                sources[0].subscribe(new FolyamMap.MapConditionalSubscriber<T, R>((ConditionalSubscriber<? super R>) actual, v -> combiner.apply(new Object[] { v })));
-            } else {
-                CombineLatestConditionalCoordinator<T, R> parent = new CombineLatestConditionalCoordinator<>((ConditionalSubscriber<? super R>) actual, combiner, n, prefetch, delayError);
-                actual.onSubscribe(parent);
-                parent.subscribe(sources, n);
-            }
-        } else {
-            if (n == 1) {
-                sources[0].subscribe(new FolyamMap.MapSubscriber<>(actual, v -> combiner.apply(new Object[]{ v })));
-            } else {
-                CombineLatestCoordinator<T, R> parent = new CombineLatestCoordinator<>(actual, combiner, n, prefetch, delayError);
-                actual.onSubscribe(parent);
-                parent.subscribe(sources, n);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractCombineLatest<T, R> extends AtomicInteger implements FusedSubscription<R> {
@@ -90,21 +66,24 @@ public final class FolyamCombineLatest<T, R> extends Folyam<R> {
         volatile boolean cancelled;
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), AbstractCombineLatest.class, "requested", Long.TYPE);
 
         Object[] values;
+
         static final VarHandle VALUES = VH.find(MethodHandles.lookup(), AbstractCombineLatest.class, "values", Object[].class);
 
         Throwable error;
+
         static final VarHandle ERROR = VH.find(MethodHandles.lookup(), AbstractCombineLatest.class, "error", Throwable.class);
 
         long emitted;
 
         int done;
+
         static final VarHandle DONE = VH.find(MethodHandles.lookup(), AbstractCombineLatest.class, "done", Integer.TYPE);
 
         int active;
-
 
         protected AbstractCombineLatest(CheckedFunction<? super Object[], ? extends R> combiner, int n, int prefetch, boolean delayError) {
             this.combiner = combiner;
@@ -119,137 +98,57 @@ public final class FolyamCombineLatest<T, R> extends Folyam<R> {
         }
 
         final void subscribe(Flow.Publisher<? extends T>[] sources, int n) {
-            CombineLatestInnerSubscriber<T>[] subs = this.subscribers;
-
-            for (int i = 0; i < n; i++) {
-                if (cancelled || (!delayError && ERROR.getAcquire(this) != null)) {
-                    return;
-                }
-                Flow.Publisher<? extends T> p = sources[i];
-                if (p == null) {
-                    EmptySubscription.error(subs[i], new NullPointerException("Flow.Publisher[" + i + "] == null"));
-                    for (int j = i + 1; j < n; j++) {
-                        EmptySubscription.complete(subs[i]);
-                    }
-                    break;
-                } else {
-                    p.subscribe(subs[i]);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            SubscriptionHelper.addRequested(this, REQUESTED, n);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            cancelled = true;
-            cancelSubscribers(this.subscribers);
-            if (getAndIncrement() == 0) {
-                VALUES.setRelease(this, null);
-                queue.clear();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void cancelSubscribers(CombineLatestInnerSubscriber<T>[] subs) {
-            for (CombineLatestInnerSubscriber<?> inner : subs) {
-                inner.cancel();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void innerNext(CombineLatestInnerSubscriber<T> sender, int index, T item) {
-            boolean shouldDrain = false;
-            Object[] vals = (Object[])VALUES.getAcquire(this);
-            if (vals == null) {
-                return;
-            }
-
-            synchronized (this) {
-                int a = active;
-
-                if (vals[index] == null) {
-                    a++;
-                    active = a;
-                }
-                vals[index] = item;
-                if (a == vals.length) {
-                    shouldDrain = true;
-                    queue.offer(vals.clone(), sender);
-                }
-            }
-
-            if (shouldDrain) {
-                drain();
-            } else {
-                sender.request();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void innerError(CombineLatestInnerSubscriber<T> sender, Throwable ex) {
-            if (ExceptionHelper.addThrowable(this, ERROR, ex)) {
-                if (!delayError) {
-                    cancelSubscribers(subscribers);
-                } else {
-                    DONE.getAndAdd(this, 1);
-                }
-                drain();
-            } else {
-                FolyamPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void innerComplete(CombineLatestInnerSubscriber<T> sender) {
-            DONE.getAndAdd(this, 1);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            if ((mode & ASYNC) != 0) {
-                outputFused = true;
-                return ASYNC;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public R poll() throws Throwable {
-            SpscLinkedArrayQueue<Object> q = this.queue;
-            Object[] vals = (Object[]) q.poll();
-            if (vals != null) {
-                CombineLatestInnerSubscriber<?> sender = (CombineLatestInnerSubscriber<?>) q.poll();
-
-                R v = Objects.requireNonNull(combiner.apply(vals), "The combiner returned a null value");
-
-                sender.request();
-
-                return v;
-            }
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return queue.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            VALUES.setRelease(this, null);
-            queue.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void drain() {
-            if (getAndIncrement() == 0) {
-                if (outputFused) {
-                    drainFusedLoop();
-                } else {
-                    drainLoop();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void drainFusedLoop();
@@ -268,134 +167,12 @@ public final class FolyamCombineLatest<T, R> extends Folyam<R> {
 
         @Override
         void drainFusedLoop() {
-            int missed = 1;
-            FolyamSubscriber<? super R> a = actual;
-            SpscLinkedArrayQueue<Object> q = queue;
-            int n = subscribers.length;
-
-            for (; ; ) {
-                if (cancelled) {
-                    VALUES.setRelease(this, null);
-                    q.clear();
-                    return;
-                }
-
-                if (!delayError) {
-                    Throwable ex = (Throwable) ERROR.getAcquire(this);
-                    if (ex != null) {
-                        ex = ExceptionHelper.terminate(this, ERROR);
-                        VALUES.setRelease(this, null);
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-                }
-
-                boolean d = n == (int) DONE.getAcquire(this);
-
-                if (!q.isEmpty()) {
-                    a.onNext(null);
-                }
-
-                if (d) {
-                    Throwable ex = ExceptionHelper.terminate(this, ERROR);
-                    VALUES.setRelease(this, null);
-                    if (ex != null) {
-                        a.onError(ex);
-                    } else {
-                        a.onComplete();
-                    }
-                    return;
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drainLoop() {
-            int missed = 1;
-            FolyamSubscriber<? super R> a = actual;
-            SpscLinkedArrayQueue<Object> q = queue;
-            CheckedFunction<? super Object[], ? extends R> combiner = this.combiner;
-            long e = emitted;
-            int n = subscribers.length;
-
-            for (;;) {
-
-                long r = (long)REQUESTED.getAcquire(this);
-
-                for (;;) {
-                    if (cancelled) {
-                        VALUES.setRelease(this, null);
-                        q.clear();
-                        return;
-                    }
-
-                    if (!delayError) {
-                        Throwable ex = (Throwable)ERROR.getAcquire(this);
-                        if (ex != null) {
-                            ex = ExceptionHelper.terminate(this, ERROR);
-                            VALUES.setRelease(this, null);
-                            q.clear();
-                            a.onError(ex);
-                            return;
-                        }
-                    }
-
-                    boolean d = n == (int)DONE.getAcquire(this);
-
-                    boolean empty = q.isEmpty();
-
-                    if (d && empty) {
-                        Throwable ex = ExceptionHelper.terminate(this, ERROR);
-                        VALUES.setRelease(this, null);
-                        if (ex != null) {
-                            a.onError(ex);
-                        } else {
-                            a.onComplete();
-                        }
-                        return;
-                    }
-
-                    if (e == r || empty) {
-                        break;
-                    }
-
-                    Object[] array = (Object[])q.poll();
-                    CombineLatestInnerSubscriber<?> sender = (CombineLatestInnerSubscriber<?>)q.poll();
-
-                    R v;
-
-                    try {
-                        v = Objects.requireNonNull(combiner.apply(array), "The combiner returned a null value");
-                    } catch (Throwable ex) {
-                        ExceptionHelper.addThrowable(this, ERROR, ex);
-                        cancelSubscribers(subscribers);
-                        ex = ExceptionHelper.terminate(this, ERROR);
-                        VALUES.setRelease(this, null);
-                        q.clear();
-                        a.onError(ex);
-                        return;
-
-                    }
-
-                    a.onNext(v);
-
-                    e++;
-
-                    sender.request();
-                }
-
-                emitted = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -408,137 +185,14 @@ public final class FolyamCombineLatest<T, R> extends Folyam<R> {
             this.actual = actual;
         }
 
-
         @Override
         void drainFusedLoop() {
-            int missed = 1;
-            FolyamSubscriber<? super R> a = actual;
-            SpscLinkedArrayQueue<Object> q = queue;
-            int n = subscribers.length;
-
-            for (; ; ) {
-                if (cancelled) {
-                    VALUES.setRelease(this, null);
-                    q.clear();
-                    return;
-                }
-
-                if (!delayError) {
-                    Throwable ex = (Throwable) ERROR.getAcquire(this);
-                    if (ex != null) {
-                        ex = ExceptionHelper.terminate(this, ERROR);
-                        VALUES.setRelease(this, null);
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-                }
-
-                boolean d = n == (int) DONE.getAcquire(this);
-
-                if (!q.isEmpty()) {
-                    a.onNext(null);
-                }
-
-                if (d) {
-                    Throwable ex = ExceptionHelper.terminate(this, ERROR);
-                    VALUES.setRelease(this, null);
-                    if (ex != null) {
-                        a.onError(ex);
-                    } else {
-                        a.onComplete();
-                    }
-                    return;
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drainLoop() {
-            int missed = 1;
-            ConditionalSubscriber<? super R> a = actual;
-            SpscLinkedArrayQueue<Object> q = queue;
-            CheckedFunction<? super Object[], ? extends R> combiner = this.combiner;
-            long e = emitted;
-            int n = subscribers.length;
-
-            for (;;) {
-
-                long r = (long)REQUESTED.getAcquire(this);
-
-                for (;;) {
-                    if (cancelled) {
-                        VALUES.setRelease(this, null);
-                        q.clear();
-                        return;
-                    }
-
-                    if (!delayError) {
-                        Throwable ex = (Throwable)ERROR.getAcquire(this);
-                        if (ex != null) {
-                            ex = ExceptionHelper.terminate(this, ERROR);
-                            VALUES.setRelease(this, null);
-                            q.clear();
-                            a.onError(ex);
-                            return;
-                        }
-                    }
-
-                    boolean d = n == (int)DONE.getAcquire(this);
-
-                    boolean empty = q.isEmpty();
-
-                    if (d && empty) {
-                        Throwable ex = ExceptionHelper.terminate(this, ERROR);
-                        VALUES.setRelease(this, null);
-                        if (ex != null) {
-                            a.onError(ex);
-                        } else {
-                            a.onComplete();
-                        }
-                        return;
-                    }
-
-                    if (e == r || empty) {
-                        break;
-                    }
-
-                    Object[] array = (Object[])q.poll();
-                    CombineLatestInnerSubscriber<?> sender = (CombineLatestInnerSubscriber<?>)q.poll();
-
-                    R v;
-
-                    try {
-                        v = Objects.requireNonNull(combiner.apply(array), "The combiner returned a null value");
-                    } catch (Throwable ex) {
-                        ExceptionHelper.addThrowable(this, ERROR, ex);
-                        cancelSubscribers(subscribers);
-                        ex = ExceptionHelper.terminate(this, ERROR);
-                        VALUES.setRelease(this, null);
-                        q.clear();
-                        a.onError(ex);
-                        return;
-
-                    }
-
-                    if (a.tryOnNext(v)) {
-                        e++;
-                    }
-
-                    sender.request();
-                }
-
-                emitted = e;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -563,38 +217,30 @@ public final class FolyamCombineLatest<T, R> extends Folyam<R> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            if (SubscriptionHelper.replace(this, subscription)) {
-                subscription.request(prefetch);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            parent.innerNext(this, index, item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            parent.innerError(this, throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.innerComplete(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancel() {
-            SubscriptionHelper.cancel(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void request() {
-            int c = consumed + 1;
-            if (c == limit) {
-                consumed = 0;
-                getPlain().request(c);
-            } else {
-                consumed = c;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

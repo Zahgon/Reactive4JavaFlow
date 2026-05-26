@@ -13,17 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow;
 
 import hu.akarnokd.reactive4javaflow.functionals.*;
 import hu.akarnokd.reactive4javaflow.impl.EmptySubscription;
 import hu.akarnokd.reactive4javaflow.impl.operators.*;
-
 import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.Function;
-
 import static hu.akarnokd.reactive4javaflow.impl.ParameterHelper.verifyPositive;
 
 public abstract class ParallelFolyam<T> {
@@ -31,69 +28,42 @@ public abstract class ParallelFolyam<T> {
     public abstract int parallelism();
 
     public final void subscribe(FolyamSubscriber<? super T>[] subscribers) {
-        if (validate(subscribers)) {
-            applyPlugins(subscribers);
-            subscribeActual(subscribers);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     protected abstract void subscribeActual(FolyamSubscriber<? super T>[] subscribers);
 
     final boolean validate(FolyamSubscriber<? super T>[] subscribers) {
-        int p = parallelism();
-        if (p != subscribers.length) {
-            IllegalArgumentException ex = new IllegalArgumentException("Subscribers expected: " + p + ", actual: " + subscribers.length);
-            for (FolyamSubscriber<? super T> s : subscribers) {
-                EmptySubscription.error(s, ex);
-            }
-            return false;
-        }
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     final void applyPlugins(FolyamSubscriber<? super T>[] subscribers) {
-        for (int i = 0; i < subscribers.length; i++) {
-            subscribers[i] = Objects.requireNonNull(
-                    FolyamPlugins.onSubscribe(this, subscribers[i]),
-                    "The plugin onSubscribe handler returned a null value"
-                    );
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // ------------------------------------------------------------------------
     // General source operators
     // ------------------------------------------------------------------------
-
     public static <T> ParallelFolyam<T> fromPublisher(Flow.Publisher<? extends T> source) {
-        return fromPublisher(source, Runtime.getRuntime().availableProcessors(), FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> ParallelFolyam<T> fromPublisher(Flow.Publisher<? extends T> source, int parallelism) {
-        Objects.requireNonNull(source, "source == null");
-        verifyPositive(parallelism, "parallelism");
-        return FolyamPlugins.onAssembly(new ParallelFromPublisher<>(source, parallelism, FolyamPlugins.defaultBufferSize()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> ParallelFolyam<T> fromPublisher(Flow.Publisher<? extends T> source, int parallelism, int prefetch) {
-        Objects.requireNonNull(source, "source == null");
-        verifyPositive(parallelism, "parallelism");
-        verifyPositive(prefetch, "prefetch");
-        return FolyamPlugins.onAssembly(new ParallelFromPublisher<>(source, parallelism, prefetch));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SafeVarargs
     public static <T> ParallelFolyam<T> fromArray(Flow.Publisher<? extends T>... sources) {
-        Objects.requireNonNull(sources, "sources == null");
-        if (sources.length == 0) {
-            throw new IllegalArgumentException("sources.length == 0");
-        }
-        return FolyamPlugins.onAssembly(new ParallelFromArray<>(sources));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // ------------------------------------------------------------------------
     // Instance operators
     // ------------------------------------------------------------------------
-
     /**
      * Specifies where each 'rail' will observe its incoming values with
      * no work-stealing and default prefetch amount.
@@ -114,7 +84,7 @@ public abstract class ParallelFolyam<T> {
      * @return the new ParallelFolyam instance
      */
     public final ParallelFolyam<T> runOn(SchedulerService scheduler) {
-        return runOn(scheduler, FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     /**
@@ -137,298 +107,237 @@ public abstract class ParallelFolyam<T> {
      * @return the new ParallelFolyam instance
      */
     public final ParallelFolyam<T> runOn(SchedulerService scheduler, int prefetch) {
-        Objects.requireNonNull(scheduler, "scheduler");
-        verifyPositive(prefetch, "prefetch");
-        return FolyamPlugins.onAssembly(new ParallelRunOn<>(this, scheduler, prefetch));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public final <R> ParallelFolyam<R> map(CheckedFunction<? super T, ? extends R> mapper) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        return FolyamPlugins.onAssembly(new ParallelMap<>(this, mapper));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> map(CheckedFunction<? super T, ? extends R> mapper, ParallelFailureHandling failureHandling) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        Objects.requireNonNull(failureHandling, "failureHandling == null");
-        return FolyamPlugins.onAssembly(new ParallelMapTry<>(this, mapper, failureHandling));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> map(CheckedFunction<? super T, ? extends R> mapper, CheckedBiFunction<? super Long, ? super Throwable, ParallelFailureHandling> failureHandling) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        Objects.requireNonNull(failureHandling, "failureHandling == null");
-        return FolyamPlugins.onAssembly(new ParallelMapTry<>(this, mapper, failureHandling));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> mapOptional(CheckedFunction<? super T, ? extends Optional<R>> mapper) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        return FolyamPlugins.onAssembly(new ParallelMapOptional<>(this, mapper));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> mapOptional(CheckedFunction<? super T, ? extends Optional<R>> mapper, ParallelFailureHandling failureHandling) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        Objects.requireNonNull(failureHandling, "failureHandling == null");
-        return FolyamPlugins.onAssembly(new ParallelMapOptionalTry<>(this, mapper, failureHandling));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> mapOptional(CheckedFunction<? super T, ? extends Optional<R>> mapper, CheckedBiFunction<? super Long, ? super Throwable, ParallelFailureHandling> failureHandling) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        Objects.requireNonNull(failureHandling, "failureHandling == null");
-        return FolyamPlugins.onAssembly(new ParallelMapOptionalTry<>(this, mapper, failureHandling));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> mapWhen(CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper) {
-        return mapWhen(mapper, FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> mapWhen(CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper, int prefetch) {
-        return mapWhen(mapper, (a, b) -> b, prefetch);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <U, R> ParallelFolyam<R> mapWhen(CheckedFunction<? super T, ? extends Flow.Publisher<? extends U>> mapper, CheckedBiFunction<? super T, ? super U, ? extends R> combiner) {
-        return mapWhen(mapper, combiner, FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <U, R> ParallelFolyam<R> mapWhen(CheckedFunction<? super T, ? extends Flow.Publisher<? extends U>> mapper, CheckedBiFunction<? super T, ? super U, ? extends R> combiner, int prefetch) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        Objects.requireNonNull(mapper, "combiner == null");
-        verifyPositive(prefetch, "prefetch");
-        return FolyamPlugins.onAssembly(new ParallelMapWhen<>(this, mapper, combiner, prefetch));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final ParallelFolyam<T> filter(CheckedPredicate<? super T> predicate) {
-        Objects.requireNonNull(predicate, "predicate == null");
-        return FolyamPlugins.onAssembly(new ParallelFilter<>(this, predicate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final ParallelFolyam<T> filter(CheckedPredicate<? super T> predicate, ParallelFailureHandling failureHandling) {
-        Objects.requireNonNull(predicate, "predicate == null");
-        Objects.requireNonNull(failureHandling, "failureHandling == null");
-        return FolyamPlugins.onAssembly(new ParallelFilterTry<>(this, predicate, failureHandling));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final ParallelFolyam<T> filter(CheckedPredicate<? super T> predicate, CheckedBiFunction<? super Long, ? super Throwable, ParallelFailureHandling> failureHandling) {
-        Objects.requireNonNull(predicate, "predicate == null");
-        Objects.requireNonNull(failureHandling, "failureHandling == null");
-        return FolyamPlugins.onAssembly(new ParallelFilterTry<>(this, predicate, failureHandling));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final ParallelFolyam<T> filterWhen(CheckedFunction<? super T, ? extends Flow.Publisher<Boolean>> predicate) {
-        return filterWhen(predicate, FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final ParallelFolyam<T> filterWhen(CheckedFunction<? super T, ? extends Flow.Publisher<Boolean>> predicate, int prefetch) {
-        Objects.requireNonNull(predicate, "predicate == null");
-        verifyPositive(prefetch, "prefetch");
-        return FolyamPlugins.onAssembly(new ParallelFilterWhen<>(this, predicate, prefetch));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> R to(Function<? super ParallelFolyam<T>, ? extends R> converter) {
-        return converter.apply(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> compose(Function<? super ParallelFolyam<T>, ? extends ParallelFolyam<R>> composer) {
-        return to(composer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // state peeking operators
-
     public final ParallelFolyam<T> doOnNext(CheckedConsumer<? super T> handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(new ParallelPeek<>(this, handler, v -> { }, e -> { }, () -> { }, s -> { }, r -> { }, () -> { }));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final ParallelFolyam<T> doOnNext(CheckedConsumer<? super T> handler, ParallelFailureHandling failureHandling) {
-        Objects.requireNonNull(handler, "handler == null");
-        Objects.requireNonNull(failureHandling, "failureHandling == null");
-        return FolyamPlugins.onAssembly(new ParallelDoOnNextTry<>(this, handler, failureHandling));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final ParallelFolyam<T> doOnNext(CheckedConsumer<? super T> handler, CheckedBiFunction<? super Long, ? super Throwable, ParallelFailureHandling> failureHandling) {
-        Objects.requireNonNull(handler, "handler == null");
-        Objects.requireNonNull(failureHandling, "failureHandling == null");
-        return FolyamPlugins.onAssembly(new ParallelDoOnNextTry<>(this, handler, failureHandling));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final ParallelFolyam<T> doAfterNext(CheckedConsumer<? super T> handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(new ParallelPeek<>(this, v -> { }, handler, e -> { }, () -> { }, s -> { }, r -> { }, () -> { }));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final ParallelFolyam<T> doOnError(CheckedConsumer<? super Throwable> handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(new ParallelPeek<>(this, v -> { }, v -> { }, handler, () -> { }, s -> { }, r -> { }, () -> { }));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final ParallelFolyam<T> doOnComplete(CheckedRunnable handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(new ParallelPeek<>(this, v -> { }, v -> { }, e -> { }, handler, s -> { }, r -> { }, () -> { }));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final ParallelFolyam<T> doOnCancel(CheckedRunnable handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(new ParallelPeek<>(this, v -> { }, v -> { }, e -> { }, () -> { }, s -> { }, r -> { }, handler));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final ParallelFolyam<T> doOnSubscribe(CheckedConsumer<? super Flow.Subscription> handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(new ParallelPeek<>(this, v -> { }, v -> { }, e -> { }, () -> { }, handler, r -> { }, () -> { }));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final ParallelFolyam<T> doOnRequest(CheckedConsumer<? super Long> handler) {
-        Objects.requireNonNull(handler, "handler == null");
-        return FolyamPlugins.onAssembly(new ParallelPeek<>(this, v -> { }, v -> { }, e -> { }, () -> { }, s -> { }, handler, () -> { }));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // mappers of inner flows
-
     public final <R> ParallelFolyam<R> concatMap(CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper) {
-        return concatMap(mapper, FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> concatMap(CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper, int prefetch) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        return FolyamPlugins.onAssembly(new ParallelConcatMap<>(this, mapper, prefetch, false));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> concatMapDelayError(CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper) {
-        return concatMapDelayError(mapper, FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> concatMapDelayError(CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper, int prefetch) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        return FolyamPlugins.onAssembly(new ParallelConcatMap<>(this, mapper, prefetch, true));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> flatMap(CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper) {
-        return flatMap(mapper, FolyamPlugins.defaultBufferSize(), FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> flatMap(CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper, int maxConcurrency) {
-        return flatMap(mapper, maxConcurrency, FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> flatMap(CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper, int maxConcurrency, int prefetch) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        return FolyamPlugins.onAssembly(new ParallelFlatMap<>(this, mapper, false, maxConcurrency, prefetch));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> flatMapDelayError(CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper) {
-        return flatMapDelayError(mapper, FolyamPlugins.defaultBufferSize(), FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> flatMapDelayError(CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper, int maxConcurrency) {
-        return flatMapDelayError(mapper, maxConcurrency, FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> flatMapDelayError(CheckedFunction<? super T, ? extends Flow.Publisher<? extends R>> mapper, int maxConcurrency, int prefetch) {
-        Objects.requireNonNull(mapper, "mapper == null");
-        return FolyamPlugins.onAssembly(new ParallelFlatMap<>(this, mapper, true, maxConcurrency, prefetch));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // rail-wise reductions
-
     public final <R> ParallelFolyam<R> reduce(Callable<? extends R> initialSupplier, CheckedBiFunction<R, ? super T, R> reducer) {
-        Objects.requireNonNull(initialSupplier, "initialSupplier == null");
-        Objects.requireNonNull(reducer, "reducer == null");
-        return FolyamPlugins.onAssembly(new ParallelReduce<>(this, initialSupplier, reducer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final <R> ParallelFolyam<R> collect(Callable<? extends R> initialSupplier, CheckedBiConsumer<R, ? super T> collector) {
-        Objects.requireNonNull(initialSupplier, "initialSupplier == null");
-        Objects.requireNonNull(collector, "collector == null");
-        return FolyamPlugins.onAssembly(new ParallelCollect<>(this, initialSupplier, collector));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // ------------------------------------------------------------------------
     // Converters back to Folyam/Esetleg
     // ------------------------------------------------------------------------
-
     public final Folyam<T> sequential() {
-        return sequential(FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> sequential(int prefetch) {
-        return FolyamPlugins.onAssembly(new ParallelJoin<>(this, prefetch, false));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> sequentialDelayError() {
-        return sequentialDelayError(FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> sequentialDelayError(int prefetch) {
-        return FolyamPlugins.onAssembly(new ParallelJoin<>(this, prefetch, true));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> sequential(SchedulerService executor) {
-        return sequential(executor, FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> sequential(SchedulerService executor, int prefetch) {
-        Objects.requireNonNull(executor, "executor == null");
-        return FolyamPlugins.onAssembly(new ParallelJoinAsync<>(this, prefetch, false, executor));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> sequentialDelayError(SchedulerService executor) {
-        return sequentialDelayError(executor, FolyamPlugins.defaultBufferSize());
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> sequentialDelayError(SchedulerService executor, int prefetch) {
-        Objects.requireNonNull(executor, "executor == null");
-        return FolyamPlugins.onAssembly(new ParallelJoinAsync<>(this, prefetch, true, executor));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> ignoreElements() {
-        return FolyamPlugins.onAssembly(new ParallelIgnoreElements<>(this));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> reduce(CheckedBiFunction<T, T, T> reducer) {
-        Objects.requireNonNull(reducer, "reducer == null");
-        return FolyamPlugins.onAssembly(new ParallelReduceFull<>(this, reducer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> sorted(Comparator<? super T> comparator) {
-        return sorted(comparator, 16);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Folyam<T> sorted(Comparator<? super T> comparator, int capacityHint) {
-        Objects.requireNonNull(comparator, "comparator == null");
-        int ch = capacityHint / parallelism() + 1;
-        ParallelFolyam<List<T>> railReduced = reduce(() -> (List<T>)new ArrayList<T>(ch), (a, b) -> { a.add(b); return a; });
-        ParallelFolyam<List<T>> railSorted = railReduced.map(list -> { list.sort(comparator); return list; });
-
-        return FolyamPlugins.onAssembly(new ParallelSortedJoin<>(railSorted, comparator));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     // aggregators
-
     public final Esetleg<T> min(Comparator<? super T> comparator) {
-        Objects.requireNonNull(comparator, "comparator == null");
-        return reduce((a, b) -> comparator.compare(a, b) < 0 ? a : b);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<T> max(Comparator<? super T> comparator) {
-        Objects.requireNonNull(comparator, "comparator == null");
-        return reduce((a, b) -> comparator.compare(a, b) >= 0 ? a : b);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<Integer> sumInt(CheckedFunction<? super T, ? extends Number> valueSelector) {
-        Objects.requireNonNull(valueSelector, "valueSelector == null");
-        return FolyamPlugins.onAssembly(new ParallelSumInt<>(this, valueSelector));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<Long> sumLong(CheckedFunction<? super T, ? extends Number> valueSelector) {
-        Objects.requireNonNull(valueSelector, "valueSelector == null");
-        return FolyamPlugins.onAssembly(new ParallelSumLong<>(this, valueSelector));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<Float> sumFloat(CheckedFunction<? super T, ? extends Number> valueSelector) {
-        Objects.requireNonNull(valueSelector, "valueSelector == null");
-        return FolyamPlugins.onAssembly(new ParallelSumFloat<>(this, valueSelector));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public final Esetleg<Double> sumDouble(CheckedFunction<? super T, ? extends Number> valueSelector) {
-        Objects.requireNonNull(valueSelector, "valueSelector == null");
-        return FolyamPlugins.onAssembly(new ParallelSumDouble<>(this, valueSelector));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

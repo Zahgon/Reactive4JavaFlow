@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.errors.CompositeThrowable;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.*;
 import java.util.concurrent.Flow;
@@ -38,25 +36,7 @@ public final class FolyamConcatIterable<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-
-        Iterator<? extends Flow.Publisher<? extends T>> it;
-
-        try {
-            it = Objects.requireNonNull(sources.iterator(), "The iterable returned a null iterator");
-        } catch (Throwable ex) {
-            EmptySubscription.error(s, ex);
-            return;
-        }
-
-        AbstractConcatIterable<T> parent;
-
-        if (s instanceof ConditionalSubscriber) {
-            parent = new ConcatIterableConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, delayError, it);
-        } else {
-            parent = new ConcatIterableSubscriber<>(s, delayError, it);
-        }
-        s.onSubscribe(parent);
-        parent.drain();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractConcatIterable<T> extends SubscriptionArbiter {
@@ -68,6 +48,7 @@ public final class FolyamConcatIterable<T> extends Folyam<T> {
         long produced;
 
         int wip;
+
         static final VarHandle WIP = VH.find(MethodHandles.lookup(), AbstractConcatIterable.class, "wip", Integer.TYPE);
 
         Throwable error;
@@ -78,11 +59,11 @@ public final class FolyamConcatIterable<T> extends Folyam<T> {
         }
 
         public void onSubscribe(Flow.Subscription subscription) {
-            arbiterReplace(subscription);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         public void onComplete() {
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void drain();
@@ -99,66 +80,16 @@ public final class FolyamConcatIterable<T> extends Folyam<T> {
 
         @Override
         public void onNext(T item) {
-            produced++;
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (delayError) {
-                error = CompositeThrowable.combine(error, throwable);
-                drain();
-                return;
-            }
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if ((int)WIP.getAndAdd(this, 1) == 0) {
-                do {
-                    if (arbiterIsCancelled()) {
-                        return;
-                    }
-
-                    boolean b;
-
-                    try {
-                        b = sources.hasNext();
-                    } catch (Throwable ex) {
-                        ex = CompositeThrowable.combine(error, ex);
-                        actual.onError(ex);
-                        return;
-                    }
-
-                    if (!b) {
-                        Throwable ex = error;
-                        if (ex == null) {
-                            actual.onComplete();
-                        } else {
-                            actual.onError(ex);
-                        }
-                        return;
-                    }
-
-                    Flow.Publisher<? extends T> p;
-
-                    try {
-                        p = Objects.requireNonNull(sources.next(), "The iterator returned a null Flow.Publisher");
-                    } catch (Throwable ex) {
-                        ex = CompositeThrowable.combine(error, ex);
-                        actual.onError(ex);
-                        return;
-                    }
-
-                    long c = produced;
-                    if (c != 0L) {
-                        produced = 0L;
-                        arbiterProduced(c);
-                    }
-
-                    p.subscribe(this);
-                } while  ((int)WIP.getAndAdd(this, -1) - 1 != 0);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -173,75 +104,21 @@ public final class FolyamConcatIterable<T> extends Folyam<T> {
 
         @Override
         public void onNext(T item) {
-            produced++;
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            if (actual.tryOnNext(item)) {
-                produced++;
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (delayError) {
-                error = CompositeThrowable.combine(error, throwable);
-                drain();
-                return;
-            }
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if ((int)WIP.getAndAdd(this, 1) == 0) {
-                do {
-                    if (arbiterIsCancelled()) {
-                        return;
-                    }
-
-                    boolean b;
-
-                    try {
-                        b = sources.hasNext();
-                    } catch (Throwable ex) {
-                        ex = CompositeThrowable.combine(error, ex);
-                        actual.onError(ex);
-                        return;
-                    }
-
-                    if (!b) {
-                        Throwable ex = error;
-                        if (ex == null) {
-                            actual.onComplete();
-                        } else {
-                            actual.onError(ex);
-                        }
-                        return;
-                    }
-
-                    Flow.Publisher<? extends T> p;
-
-                    try {
-                        p = Objects.requireNonNull(sources.next(), "The iterator returned a null Flow.Publisher");
-                    } catch (Throwable ex) {
-                        ex = CompositeThrowable.combine(error, ex);
-                        actual.onError(ex);
-                        return;
-                    }
-
-                    long c = produced;
-                    if (c != 0L) {
-                        produced = 0L;
-                        arbiterProduced(c);
-                    }
-
-                    p.subscribe(this);
-                } while  ((int)WIP.getAndAdd(this, -1) - 1 != 0);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

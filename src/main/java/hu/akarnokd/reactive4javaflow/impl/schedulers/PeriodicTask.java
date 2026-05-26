@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.schedulers;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.concurrent.TimeUnit;
 
@@ -38,9 +36,11 @@ public final class PeriodicTask implements Runnable, AutoDisposable {
     long count;
 
     AutoDisposable first;
+
     static final VarHandle FIRST = VH.find(MethodHandles.lookup(), PeriodicTask.class, "first", AutoDisposable.class);
 
     AutoDisposable next;
+
     static final VarHandle NEXT = VH.find(MethodHandles.lookup(), PeriodicTask.class, "next", AutoDisposable.class);
 
     public PeriodicTask(SchedulerService.Worker worker, Runnable actual, long period, TimeUnit unit, long start) {
@@ -51,33 +51,17 @@ public final class PeriodicTask implements Runnable, AutoDisposable {
         this.start = start;
     }
 
-
     @Override
     public void run() {
-        try {
-            actual.run();
-        } catch (Throwable ex) {
-            FolyamPlugins.onError(ex);
-            return;
-        }
-
-        SchedulerService.Worker w = this.worker;
-
-        long time = start + (++count) * period;
-        long now = w.now(unit);
-        long delay = Math.max(0L, time - now);
-
-        AutoDisposable d = w.schedule(this, delay, unit);
-        DisposableHelper.replace(this, NEXT, d);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        DisposableHelper.close(this, FIRST);
-        DisposableHelper.close(this, NEXT);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void setFirst(AutoDisposable d) {
-        DisposableHelper.replace(this, FIRST, d);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

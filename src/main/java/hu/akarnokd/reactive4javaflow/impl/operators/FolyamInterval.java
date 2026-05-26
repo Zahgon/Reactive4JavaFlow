@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.fused.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.schedulers.TrampolineSchedulerService;
-
 import java.lang.invoke.*;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -55,22 +53,7 @@ public final class FolyamInterval extends Folyam<Long> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super Long> s) {
-        AbstractIntervalSubscription parent;
-
-        if (s instanceof ConditionalSubscriber) {
-            parent = new IntervalConditionalSubscription((ConditionalSubscriber<? super Long>)s, start, end);
-        } else {
-            parent = new IntervalSubscription(s, start, end);
-        }
-        s.onSubscribe(parent);
-        SchedulerService exec = executor;
-        if (exec instanceof TrampolineSchedulerService) {
-            SchedulerService.Worker w = exec.worker();
-            parent.setTask(w);
-            w.schedulePeriodically(parent, initialDelay, period, unit);
-        } else {
-            parent.setTask(exec.schedulePeriodically(parent, initialDelay, period, unit));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractIntervalSubscription extends AtomicInteger implements FusedSubscription<Long>, Runnable {
@@ -78,15 +61,19 @@ public final class FolyamInterval extends Folyam<Long> {
         final long end;
 
         AutoDisposable task;
+
         static final VarHandle TASK = VH.find(MethodHandles.lookup(), AbstractIntervalSubscription.class, "task", AutoDisposable.class);
 
         long available;
+
         static final VarHandle AVAILABLE = VH.find(MethodHandles.lookup(), AbstractIntervalSubscription.class, "available", Long.TYPE);
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), AbstractIntervalSubscription.class, "requested", Long.TYPE);
 
         boolean cancelled;
+
         static final VarHandle CANCELLED = VH.find(MethodHandles.lookup(), AbstractIntervalSubscription.class, "cancelled", Boolean.TYPE);
 
         boolean fused;
@@ -101,65 +88,36 @@ public final class FolyamInterval extends Folyam<Long> {
 
         @Override
         public final int requestFusion(int mode) {
-            if ((mode & ASYNC) != 0) {
-                fused = true;
-                return ASYNC;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final Long poll() throws Throwable {
-            long c = consumed;
-            long a = (long)AVAILABLE.getAcquire(this);
-            long f = end;
-            if (c != a && c != f) {
-                consumed = c + 1;
-                return c;
-            }
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean isEmpty() {
-            long c = consumed;
-            return c == end || c == (long)AVAILABLE.getAcquire(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void clear() {
-            consumed = end;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void run() {
-            long a = available;
-            long f = end;
-            if (a != f) {
-                AVAILABLE.setRelease(this, ++a);
-                drain();
-                if (a == f) {
-                    DisposableHelper.close(this, TASK);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            SubscriptionHelper.addRequested(this, REQUESTED, n);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            if (fused) {
-                drainFused();
-            } else {
-                drainNormal();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void drainFused();
@@ -168,12 +126,11 @@ public final class FolyamInterval extends Folyam<Long> {
 
         @Override
         public final void cancel() {
-            CANCELLED.setRelease(this, true);
-            DisposableHelper.close(this, TASK);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void setTask(AutoDisposable d) {
-            DisposableHelper.replace(this, TASK, d);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -188,92 +145,12 @@ public final class FolyamInterval extends Folyam<Long> {
 
         @Override
         void drainFused() {
-            int missed = 1;
-
-            FolyamSubscriber<? super Long> a = actual;
-            long f = end;
-
-            for (;;) {
-
-                if ((boolean)CANCELLED.getAcquire(this)) {
-                    return;
-                }
-
-                long avail = (long)AVAILABLE.getAcquire(this);
-                long c = consumed;
-
-                if (avail != c) {
-                    a.onNext(null);
-                }
-
-                if (avail == f) {
-                    a.onComplete();
-                    return;
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drainNormal() {
-            int missed = 1;
-
-            FolyamSubscriber<? super Long> a = actual;
-            long c = consumed;
-            long f = end;
-
-            for (;;) {
-
-                long r = (long)REQUESTED.getAcquire(this);
-
-                while (c != r) {
-                    if ((boolean)CANCELLED.getAcquire(this)) {
-                        return;
-                    }
-
-                    long avail = (long)AVAILABLE.getAcquire(this);
-                    boolean d = avail == f;
-                    boolean empty = avail == c;
-
-                    if (d && empty) {
-                        a.onComplete();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    a.onNext(c);
-
-                    c++;
-                }
-
-                if (c == r) {
-                    if ((boolean)CANCELLED.getAcquire(this)) {
-                        return;
-                    }
-
-                    long avail = (long)AVAILABLE.getAcquire(this);
-                    boolean d = avail == f;
-                    boolean empty = avail == c;
-
-                    if (d && empty) {
-                        a.onComplete();
-                        return;
-                    }
-                }
-
-                consumed = c;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -290,94 +167,12 @@ public final class FolyamInterval extends Folyam<Long> {
 
         @Override
         void drainFused() {
-            int missed = 1;
-
-            ConditionalSubscriber<? super Long> a = actual;
-            long f = end;
-
-            for (;;) {
-
-                if ((boolean)CANCELLED.getAcquire(this)) {
-                    return;
-                }
-
-                long avail = (long)AVAILABLE.getAcquire(this);
-                long c = consumed;
-
-                if (avail != c) {
-                    a.tryOnNext(null);
-                }
-
-                if (avail == f) {
-                    a.onComplete();
-                    return;
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void drainNormal() {
-            int missed = 1;
-
-            ConditionalSubscriber<? super Long> a = actual;
-            long c = consumed;
-            long e = emitted;
-            long f = end;
-
-            for (;;) {
-
-                long r = (long)REQUESTED.getAcquire(this);
-
-                while (c != r) {
-                    if ((boolean)CANCELLED.getAcquire(this)) {
-                        return;
-                    }
-
-                    long avail = (long)AVAILABLE.getAcquire(this);
-                    boolean d = avail == f;
-                    boolean empty = avail == c;
-
-                    if (d && empty) {
-                        a.onComplete();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    a.onNext(c);
-
-                    c++;
-                }
-
-                if (c == r) {
-                    if ((boolean)CANCELLED.getAcquire(this)) {
-                        return;
-                    }
-
-                    long avail = (long)AVAILABLE.getAcquire(this);
-                    boolean d = avail == f;
-                    boolean empty = avail == c;
-
-                    if (d && empty) {
-                        a.onComplete();
-                        return;
-                    }
-                }
-
-                emitted = e;
-                consumed = c;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.consumers;
 
 import hu.akarnokd.reactive4javaflow.FolyamSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.concurrent.*;
 
@@ -27,34 +25,30 @@ public final class CompletionStageConsumer<T> extends CompletableFuture<T> imple
     T item;
 
     Flow.Subscription upstream;
+
     static final VarHandle UPSTREAM = VH.find(MethodHandles.lookup(), CompletionStageConsumer.class, "upstream", Flow.Subscription.class);
 
     @Override
     public void onSubscribe(Flow.Subscription subscription) {
-        if (SubscriptionHelper.replace(this, UPSTREAM, subscription)) {
-            whenComplete(this::cancel);
-            subscription.request(Long.MAX_VALUE);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void cancel(T t, Throwable e) {
-        SubscriptionHelper.cancel(this, UPSTREAM);
-        item = null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T item) {
-        this.item = item;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable throwable) {
-        item = null;
-        super.completeExceptionally(throwable);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        super.complete(item);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

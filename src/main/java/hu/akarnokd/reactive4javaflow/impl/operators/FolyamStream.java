@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.*;
 import java.util.concurrent.atomic.AtomicLong;
@@ -35,29 +33,7 @@ public final class FolyamStream<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        Iterator<? extends T> it;
-        boolean has;
-
-        try {
-            it = source.iterator();
-            has = it.hasNext();
-        } catch (Throwable ex) {
-            EmptySubscription.error(s, ex);
-            source.close();
-            return;
-        }
-
-        if (!has) {
-            EmptySubscription.complete(s);
-            source.close();
-            return;
-        }
-
-        if (s instanceof ConditionalSubscriber) {
-            s.onSubscribe(new StreamConditionalSubscription<>((ConditionalSubscriber<? super T>)s, it, source));
-        } else {
-            s.onSubscribe(new StreamSubscription<>(s, it, source));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractStreamSubscription<T> extends AtomicLong implements FusedSubscription<T> {
@@ -65,6 +41,7 @@ public final class FolyamStream<T> extends Folyam<T> {
         Iterator<? extends T> iterator;
 
         Stream<? extends T> resource;
+
         static final VarHandle RESOURCE = VH.find(MethodHandles.lookup(), AbstractStreamSubscription.class, "resource", Stream.class);
 
         boolean checkNext;
@@ -77,63 +54,37 @@ public final class FolyamStream<T> extends Folyam<T> {
         }
 
         void closeResource() {
-            Stream<?> a = (Stream<?>)RESOURCE.getAcquire(this);
-            if (a != null) {
-                a = (Stream<?>)RESOURCE.getAndSetAcquire(this, null);
-                if (a != null) {
-                    a.close();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            cancelled = true;
-            closeResource();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            if (SubscriptionHelper.addRequested(this, n) == 0L) {
-                if (n == Long.MAX_VALUE) {
-                    fastPath();
-                } else {
-                    slowPath(n);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final int requestFusion(int mode) {
-            return mode & SYNC;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final T poll() throws Throwable {
-            Iterator<? extends T> it = iterator;
-            if (it != null) {
-                if (checkNext) {
-                    if (it.hasNext()) {
-                        return Objects.requireNonNull(it.next(), "The iterator returned a null value");
-                    }
-                    iterator = null;
-                    closeResource();
-                } else {
-                    checkNext = true;
-                    return Objects.requireNonNull(it.next(), "The iterator returned a null value");
-                }
-            }
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean isEmpty() {
-            return iterator == null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void clear() {
-            iterator = null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void fastPath();
@@ -152,121 +103,12 @@ public final class FolyamStream<T> extends Folyam<T> {
 
         @Override
         void fastPath() {
-            FolyamSubscriber<? super T> a = actual;
-            Iterator<? extends T> it = iterator;
-            for (;;) {
-                if (cancelled) {
-                    return;
-                }
-
-                T v;
-
-                try {
-                    v = Objects.requireNonNull(it.next(), "The iterator returned a null value");
-                } catch (Throwable ex) {
-                    FolyamPlugins.handleFatal(ex);
-                    a.onError(ex);
-                    closeResource();
-                    return;
-                }
-
-                if (cancelled) {
-                    return;
-                }
-
-                a.onNext(v);
-
-                if (cancelled) {
-                    return;
-                }
-
-                boolean b;
-
-                try {
-                    b = it.hasNext();
-                } catch (Throwable ex) {
-                    FolyamPlugins.handleFatal(ex);
-                    a.onError(ex);
-                    closeResource();
-                    return;
-                }
-
-                if (!b) {
-                    if (!cancelled) {
-                        a.onComplete();
-                        closeResource();
-                    }
-                    return;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void slowPath(long n) {
-            FolyamSubscriber<? super T> a = actual;
-            Iterator<? extends T> it = iterator;
-
-            long e = 0L;
-
-            for (;;) {
-
-                while (e != n) {
-                    if (cancelled) {
-                        return;
-                    }
-
-                    T v;
-
-                    try {
-                        v = Objects.requireNonNull(it.next(), "The iterator returned a null value");
-                    } catch (Throwable ex) {
-                        FolyamPlugins.handleFatal(ex);
-                        a.onError(ex);
-                        closeResource();
-                        return;
-                    }
-
-                    if (cancelled) {
-                        return;
-                    }
-
-                    a.onNext(v);
-
-                    if (cancelled) {
-                        return;
-                    }
-
-                    boolean b;
-
-                    try {
-                        b = it.hasNext();
-                    } catch (Throwable ex) {
-                        FolyamPlugins.handleFatal(ex);
-                        a.onError(ex);
-                        closeResource();
-                        return;
-                    }
-
-                    if (!b) {
-                        if (!cancelled) {
-                            a.onComplete();
-                            closeResource();
-                        }
-                        return;
-                    }
-
-                    e++;
-                }
-
-                n = getAcquire();
-                if (n == e) {
-                    n = addAndGet(-e);
-                    if (n == 0L) {
-                        break;
-                    }
-                    e = 0L;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -281,121 +123,12 @@ public final class FolyamStream<T> extends Folyam<T> {
 
         @Override
         void fastPath() {
-            ConditionalSubscriber<? super T> a = actual;
-            Iterator<? extends T> it = iterator;
-            for (;;) {
-                if (cancelled) {
-                    return;
-                }
-
-                T v;
-
-                try {
-                    v = Objects.requireNonNull(it.next(), "The iterator returned a null value");
-                } catch (Throwable ex) {
-                    FolyamPlugins.handleFatal(ex);
-                    a.onError(ex);
-                    closeResource();
-                    return;
-                }
-
-                if (cancelled) {
-                    return;
-                }
-
-                a.tryOnNext(v);
-
-                if (cancelled) {
-                    return;
-                }
-
-                boolean b;
-
-                try {
-                    b = it.hasNext();
-                } catch (Throwable ex) {
-                    FolyamPlugins.handleFatal(ex);
-                    a.onError(ex);
-                    closeResource();
-                    return;
-                }
-
-                if (!b) {
-                    if (!cancelled) {
-                        a.onComplete();
-                        closeResource();
-                    }
-                    return;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void slowPath(long n) {
-            ConditionalSubscriber<? super T> a = actual;
-            Iterator<? extends T> it = iterator;
-
-            long e = 0L;
-
-            for (;;) {
-
-                while (e != n) {
-                    if (cancelled) {
-                        return;
-                    }
-
-                    T v;
-
-                    try {
-                        v = Objects.requireNonNull(it.next(), "The iterator returned a null value");
-                    } catch (Throwable ex) {
-                        FolyamPlugins.handleFatal(ex);
-                        a.onError(ex);
-                        closeResource();
-                        return;
-                    }
-
-                    if (cancelled) {
-                        return;
-                    }
-
-                    if (a.tryOnNext(v)) {
-                        e++;
-                    }
-
-                    if (cancelled) {
-                        return;
-                    }
-
-                    boolean b;
-
-                    try {
-                        b = it.hasNext();
-                    } catch (Throwable ex) {
-                        FolyamPlugins.handleFatal(ex);
-                        a.onError(ex);
-                        closeResource();
-                        return;
-                    }
-
-                    if (!b) {
-                        if (!cancelled) {
-                            a.onComplete();
-                            closeResource();
-                        }
-                        return;
-                    }
-                }
-
-                n = getAcquire();
-                if (n == e) {
-                    n = addAndGet(-e);
-                    if (n == 0L) {
-                        break;
-                    }
-                    e = 0L;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
-
 import java.util.concurrent.TimeUnit;
 
 public final class EsetlegDelayTime<T> extends Esetleg<T> {
@@ -37,9 +35,8 @@ public final class EsetlegDelayTime<T> extends Esetleg<T> {
         this.executor = executor;
     }
 
-
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        source.subscribe(new FolyamDelayTime.DelaySubscriber<>(s, delay, unit, executor.worker()));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

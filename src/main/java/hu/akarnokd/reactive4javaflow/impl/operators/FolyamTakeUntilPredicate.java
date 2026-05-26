@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedPredicate;
 import hu.akarnokd.reactive4javaflow.fused.*;
-
 import java.util.concurrent.Flow;
 
 public final class FolyamTakeUntilPredicate<T> extends Folyam<T> {
@@ -35,11 +33,7 @@ public final class FolyamTakeUntilPredicate<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new TakeUntilPredicateConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, predicate));
-        } else {
-            source.subscribe(new TakeUntilPredicateSubscriber<>(s, predicate));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractTakeUntilPredicate<T> implements ConditionalSubscriber<T>, FusedSubscription<T> {
@@ -62,75 +56,44 @@ public final class FolyamTakeUntilPredicate<T> extends Folyam<T> {
 
         @Override
         public final void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final int requestFusion(int mode) {
-            FusedSubscription<T> fs = qs;
-            if (fs != null && (mode & BOUNDARY) == 0) {
-                int m = fs.requestFusion(mode);
-                sourceFused = m;
-                return m;
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final T poll() throws Throwable {
-            if (done) {
-                return null;
-            }
-            if (delayDone) {
-                onComplete();
-                return null;
-            }
-            T v = qs.poll();
-
-            if (v != null) {
-                if (predicate.test(v)) {
-                    if (sourceFused == ASYNC) {
-                        delayDone = true;
-                    } else {
-                        done = true;
-                    }
-                }
-            }
-
-            return v;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean isEmpty() {
-            return done || qs.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void clear() {
-            qs.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            if (subscription instanceof FusedSubscription) {
-                qs = (FusedSubscription<T>)subscription;
-            }
-            onStart();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void onStart();
 
         @Override
         public final void onNext(T item) {
-            if (!tryOnNext(item) && !done) {
-                upstream.request(1);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -145,49 +108,22 @@ public final class FolyamTakeUntilPredicate<T> extends Folyam<T> {
 
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            if (item == null) {
-                actual.onNext(null);
-                return true;
-            }
-            actual.onNext(item);
-
-            boolean b;
-            try {
-                b = predicate.test(item);
-            } catch (Throwable ex) {
-                upstream.cancel();
-                onError(ex);
-                return false;
-            }
-            if (b) {
-                upstream.cancel();
-                onComplete();
-            }
-            return true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (done) {
-                FolyamPlugins.onError(throwable);
-                return;
-            }
-            done = true;
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -202,49 +138,22 @@ public final class FolyamTakeUntilPredicate<T> extends Folyam<T> {
 
         @Override
         void onStart() {
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            if (item == null) {
-                return actual.tryOnNext(null);
-            }
-
-            boolean c = actual.tryOnNext(item);
-
-            boolean b;
-            try {
-                b = predicate.test(item);
-            } catch (Throwable ex) {
-                upstream.cancel();
-                onError(ex);
-                return false;
-            }
-            if (b) {
-                upstream.cancel();
-                onComplete();
-            }
-            return c;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (done) {
-                FolyamPlugins.onError(throwable);
-                return;
-            }
-            done = true;
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (done) {
-                return;
-            }
-            done = true;
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

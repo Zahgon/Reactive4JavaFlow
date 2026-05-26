@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedBiFunction;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.util.Objects;
 import java.util.concurrent.Flow;
 import java.util.concurrent.atomic.*;
@@ -43,14 +41,10 @@ public final class ParallelReduceFull<T> extends Esetleg<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        ParallelReduceFullMainSubscriber<T> parent = new ParallelReduceFullMainSubscriber<>(s, source.parallelism(), reducer);
-        s.onSubscribe(parent);
-
-        source.subscribe(parent.subscribers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ParallelReduceFullMainSubscriber<T> extends DeferredScalarSubscription<T> {
-
 
         private static final long serialVersionUID = -5370107872170712765L;
 
@@ -77,90 +71,24 @@ public final class ParallelReduceFull<T> extends Esetleg<T> {
         }
 
         SlotPair<T> addValue(T value) {
-            for (;;) {
-                SlotPair<T> curr = current.get();
-
-                if (curr == null) {
-                    curr = new SlotPair<>();
-                    if (!current.compareAndSet(null, curr)) {
-                        continue;
-                    }
-                }
-
-                int c = curr.tryAcquireSlot();
-                if (c < 0) {
-                    current.compareAndSet(curr, null);
-                    continue;
-                }
-                if (c == 0) {
-                    curr.first = value;
-                } else {
-                    curr.second = value;
-                }
-
-                if (curr.releaseSlot()) {
-                    current.compareAndSet(curr, null);
-                    return curr;
-                }
-                return null;
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            for (ParallelReduceFullInnerSubscriber<T> inner : subscribers) {
-                inner.cancel();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(Throwable ex) {
-            if (error.compareAndSet(null, ex)) {
-                cancel();
-                actual.onError(ex);
-            } else {
-                if (ex != error.get()) {
-                    FolyamPlugins.onError(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerComplete(T value) {
-            if (value != null) {
-                for (;;) {
-                    SlotPair<T> sp = addValue(value);
-
-                    if (sp != null) {
-
-                        try {
-                            value = Objects.requireNonNull(reducer.apply(sp.first, sp.second), "The reducer returned a null value");
-                        } catch (Throwable ex) {
-                            FolyamPlugins.handleFatal(ex);
-                            innerError(ex);
-                            return;
-                        }
-
-                    } else {
-                        break;
-                    }
-                }
-            }
-
-            if (remaining.decrementAndGet() == 0) {
-                SlotPair<T> sp = current.get();
-                current.lazySet(null);
-
-                if (sp != null) {
-                    complete(sp.first);
-                } else {
-                    actual.onComplete();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class ParallelReduceFullInnerSubscriber<T>
-    extends AtomicReference<Flow.Subscription>
-    implements FolyamSubscriber<T> {
+    static final class ParallelReduceFullInnerSubscriber<T> extends AtomicReference<Flow.Subscription> implements FolyamSubscriber<T> {
 
         private static final long serialVersionUID = -7954444275102466525L;
 
@@ -179,54 +107,26 @@ public final class ParallelReduceFull<T> extends Esetleg<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription s) {
-            if (SubscriptionHelper.replace(this, s)) {
-                s.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            if (!done) {
-                T v = value;
-
-                if (v == null) {
-                    value = t;
-                } else {
-
-                    try {
-                        v = Objects.requireNonNull(reducer.apply(v, t), "The reducer returned a null value");
-                    } catch (Throwable ex) {
-                        FolyamPlugins.handleFatal(ex);
-                        get().cancel();
-                        onError(ex);
-                        return;
-                    }
-
-                    value = v;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (done) {
-                FolyamPlugins.onError(t);
-                return;
-            }
-            done = true;
-            parent.innerError(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!done) {
-                done = true;
-                parent.innerComplete(value);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancel() {
-            SubscriptionHelper.cancel(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -241,20 +141,11 @@ public final class ParallelReduceFull<T> extends Esetleg<T> {
         final AtomicInteger releaseIndex = new AtomicInteger();
 
         int tryAcquireSlot() {
-            for (;;) {
-                int acquired = get();
-                if (acquired >= 2) {
-                    return -1;
-                }
-
-                if (compareAndSet(acquired, acquired + 1)) {
-                    return acquired;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         boolean releaseSlot() {
-            return releaseIndex.incrementAndGet() == 2;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

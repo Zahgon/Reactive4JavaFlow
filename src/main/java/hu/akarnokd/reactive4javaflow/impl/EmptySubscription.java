@@ -13,55 +13,50 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl;
 
 import hu.akarnokd.reactive4javaflow.fused.FusedSubscription;
-
 import java.util.concurrent.Flow;
 
 public enum EmptySubscription implements FusedSubscription<Object> {
-    INSTANCE
-    ;
+
+    INSTANCE;
 
     @Override
     public Object poll() throws Throwable {
-        return null;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        return true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        // deliberately no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
-
 
     @Override
     public int requestFusion(int mode) {
-        return ASYNC;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void request(long n) {
-        // deliberately no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        // deliberately no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void complete(Flow.Subscriber<?> s) {
-        s.onSubscribe(INSTANCE);
-        s.onComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void error(Flow.Subscriber<?> s, Throwable ex) {
-        s.onSubscribe(INSTANCE);
-        s.onError(ex);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

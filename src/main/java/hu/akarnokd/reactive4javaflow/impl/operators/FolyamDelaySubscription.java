@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.concurrent.Flow;
 
@@ -36,14 +34,7 @@ public final class FolyamDelaySubscription<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        AbstractDelaySubscription<T> parent;
-        if (s instanceof ConditionalSubscriber) {
-            parent = new DelaySubscriptionConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, source);
-        } else {
-            parent = new DelaySubscriptionSubscriber<>(s, source);
-        }
-        s.onSubscribe(parent);
-        other.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractDelaySubscription<T> implements FolyamSubscriber<Object>, Flow.Subscription {
@@ -51,12 +42,15 @@ public final class FolyamDelaySubscription<T> extends Folyam<T> {
         FolyamPublisher<T> source;
 
         Flow.Subscription delayer;
+
         static final VarHandle DELAYER = VH.find(MethodHandles.lookup(), AbstractDelaySubscription.class, "delayer", Flow.Subscription.class);
 
         Flow.Subscription upstream;
+
         static final VarHandle UPSTREAM = VH.find(MethodHandles.lookup(), AbstractDelaySubscription.class, "upstream", Flow.Subscription.class);
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), AbstractDelaySubscription.class, "requested", long.class);
 
         boolean done;
@@ -67,57 +61,40 @@ public final class FolyamDelaySubscription<T> extends Folyam<T> {
 
         @Override
         public final void onSubscribe(Flow.Subscription subscription) {
-            if (SubscriptionHelper.replace(this, DELAYER, subscription)) {
-                subscription.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
+
         @Override
         public void onNext(Object item) {
-            if (!done) {
-                done = true;
-                delayer.cancel();
-                subscribeNext();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (done) {
-                FolyamPlugins.onError(throwable);
-                return;
-            }
-            done = true;
-            error(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!done) {
-                done = true;
-                subscribeNext();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.deferredRequest(this, UPSTREAM, REQUESTED, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            SubscriptionHelper.cancel(this, DELAYER);
-            SubscriptionHelper.cancel(this, UPSTREAM);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void subscribeNext() {
-            delayer = SubscriptionHelper.CANCELLED;
-            FolyamPublisher<T> source = this.source;
-            this.source = null;
-            source.subscribe(createInner());
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void subscribeMain(Flow.Subscription s) {
-            SubscriptionHelper.deferredReplace(this, UPSTREAM, REQUESTED, s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract FolyamSubscriber<T> createInner();
@@ -136,12 +113,12 @@ public final class FolyamDelaySubscription<T> extends Folyam<T> {
 
         @Override
         FolyamSubscriber<T> createInner() {
-            return new InnerSubscriber(actual);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void error(Throwable ex) {
-            actual.onError(ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class InnerSubscriber implements FolyamSubscriber<T> {
@@ -154,22 +131,22 @@ public final class FolyamDelaySubscription<T> extends Folyam<T> {
 
             @Override
             public void onSubscribe(Flow.Subscription subscription) {
-                subscribeMain(subscription);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(T item) {
-                actual.onNext(item);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable throwable) {
-                actual.onError(throwable);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                actual.onComplete();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }
@@ -185,12 +162,12 @@ public final class FolyamDelaySubscription<T> extends Folyam<T> {
 
         @Override
         void error(Throwable ex) {
-            actual.onError(ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         FolyamSubscriber<T> createInner() {
-            return new InnerSubscriber(actual);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class InnerSubscriber implements ConditionalSubscriber<T> {
@@ -203,27 +180,27 @@ public final class FolyamDelaySubscription<T> extends Folyam<T> {
 
             @Override
             public void onSubscribe(Flow.Subscription subscription) {
-                subscribeMain(subscription);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(T item) {
-                actual.onNext(item);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public boolean tryOnNext(T item) {
-                return actual.tryOnNext(item);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable throwable) {
-                actual.onError(throwable);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                actual.onComplete();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

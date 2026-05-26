@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.disposables.SequentialAutoDisposable;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.DisposableHelper;
-
 import java.util.concurrent.*;
 import java.util.concurrent.atomic.*;
 import java.util.function.Consumer;
@@ -44,8 +42,7 @@ public final class ConnectableFolyamRefCount<T> extends Folyam<T> {
 
     RefConnection connection;
 
-    public ConnectableFolyamRefCount(ConnectableFolyam<T> source, int n, long timeout, TimeUnit unit,
-                            SchedulerService scheduler) {
+    public ConnectableFolyamRefCount(ConnectableFolyam<T> source, int n, long timeout, TimeUnit unit, SchedulerService scheduler) {
         this.source = source;
         this.n = n;
         this.timeout = timeout;
@@ -55,79 +52,22 @@ public final class ConnectableFolyamRefCount<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        RefConnection conn;
-
-        boolean connect = false;
-        synchronized (this) {
-            conn = connection;
-            if (conn == null) {
-                conn = new RefConnection(this);
-                connection = conn;
-            }
-
-            long c = conn.subscriberCount;
-            if (c == 0L && conn.timer != null) {
-                conn.timer.close();
-            }
-            conn.subscriberCount = c + 1;
-            if (!conn.connected && c + 1 == n) {
-                connect = true;
-                conn.connected = true;
-            }
-        }
-
-        source.subscribe(new RefCountSubscriber<>(s, this, conn));
-
-        if (connect) {
-            source.connect(conn);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void cancel(RefConnection rc) {
-        SequentialAutoDisposable sd;
-        synchronized (this) {
-            if (connection == null || connection != rc) {
-                return;
-            }
-            long c = rc.subscriberCount - 1;
-            rc.subscriberCount = c;
-            if (c != 0L || !rc.connected) {
-                return;
-            }
-            if (timeout == 0L) {
-                timeout(rc);
-                return;
-            }
-            sd = new SequentialAutoDisposable();
-            rc.timer = sd;
-        }
-
-        sd.replace(scheduler.schedule(rc, timeout, unit));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void terminated(RefConnection rc) {
-        synchronized (this) {
-            if (connection != null && connection == rc) {
-                connection = null;
-            }
-            if (--rc.subscriberCount == 0) {
-                source.reset();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void timeout(RefConnection rc) {
-        synchronized (this) {
-            if (rc.subscriberCount == 0 && rc == connection) {
-                connection = null;
-                DisposableHelper.close(rc);
-                source.reset();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class RefConnection extends AtomicReference<AutoDisposable>
-            implements Runnable, Consumer<AutoDisposable> {
+    static final class RefConnection extends AtomicReference<AutoDisposable> implements Runnable, Consumer<AutoDisposable> {
 
         private static final long serialVersionUID = -4552101107598366241L;
 
@@ -145,17 +85,16 @@ public final class ConnectableFolyamRefCount<T> extends Folyam<T> {
 
         @Override
         public void run() {
-            parent.timeout(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void accept(AutoDisposable t) {
-            DisposableHelper.replace(this, t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
-    static final class RefCountSubscriber<T>
-            extends AtomicBoolean implements FolyamSubscriber<T>, Flow.Subscription {
+    static final class RefCountSubscriber<T> extends AtomicBoolean implements FolyamSubscriber<T>, Flow.Subscription {
 
         private static final long serialVersionUID = -7419642935409022375L;
 
@@ -175,43 +114,32 @@ public final class ConnectableFolyamRefCount<T> extends Folyam<T> {
 
         @Override
         public void onNext(T t) {
-            actual.onNext(t);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            actual.onError(t);
-            if (compareAndSet(false, true)) {
-                parent.terminated(connection);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            actual.onComplete();
-            if (compareAndSet(false, true)) {
-                parent.terminated(connection);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
-            if (compareAndSet(false, true)) {
-                parent.cancel(connection);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Flow.Subscription s) {
-            this.upstream = s;
-
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

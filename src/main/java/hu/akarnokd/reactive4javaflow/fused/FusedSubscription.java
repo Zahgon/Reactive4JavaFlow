@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.fused;
 
 import java.util.concurrent.Flow;
@@ -21,13 +20,17 @@ import java.util.concurrent.Flow;
 public interface FusedSubscription<T> extends Flow.Subscription, FusedQueue<T> {
 
     default boolean offer(T item) {
-        throw new UnsupportedOperationException("Should not be called!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     int NONE = 0;
+
     int SYNC = 1;
+
     int ASYNC = 2;
+
     int ANY = SYNC | ASYNC;
+
     int BOUNDARY = 4;
 
     int requestFusion(int mode);

@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.SpscLinkedArrayQueue;
-
 import java.lang.invoke.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -42,13 +40,9 @@ public final class FolyamBufferBoundary<T, C extends Collection<? super T>> exte
         this.maxSize = maxSize;
     }
 
-
     @Override
     protected void subscribeActual(FolyamSubscriber<? super C> s) {
-        BufferBoundarySubscriber<T, C> parent = new BufferBoundarySubscriber<>(s, collectionSupplier, maxSize);
-        s.onSubscribe(parent);
-        boundary.subscribe(parent.boundarySubscriber);
-        source.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class BufferBoundarySubscriber<T, C extends Collection<? super T>> extends AtomicInteger implements FolyamSubscriber<T>, Flow.Subscription {
@@ -64,29 +58,37 @@ public final class FolyamBufferBoundary<T, C extends Collection<? super T>> exte
         final SpscLinkedArrayQueue<T> queue;
 
         Flow.Subscription upstream;
+
         static final VarHandle UPSTREAM = VH.find(MethodHandles.lookup(), BufferBoundarySubscriber.class, "upstream", Flow.Subscription.class);
 
         Flow.Subscription boundary;
+
         static final VarHandle BOUNDARY = VH.find(MethodHandles.lookup(), BufferBoundarySubscriber.class, "boundary", Flow.Subscription.class);
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), BufferBoundarySubscriber.class, "requested", long.class);
 
         long available;
+
         static final VarHandle AVAILABLE = VH.find(MethodHandles.lookup(), BufferBoundarySubscriber.class, "available", long.class);
 
         long signal;
+
         static final VarHandle SIGNAL = VH.find(MethodHandles.lookup(), BufferBoundarySubscriber.class, "signal", long.class);
 
         volatile boolean cancelled;
 
         boolean done;
+
         static final VarHandle DONE = VH.find(MethodHandles.lookup(), BufferBoundarySubscriber.class, "done", boolean.class);
 
         Throwable error;
+
         static final VarHandle ERROR = VH.find(MethodHandles.lookup(), BufferBoundarySubscriber.class, "error", Throwable.class);
 
         int count;
+
         C buffer;
 
         long emitted;
@@ -103,194 +105,52 @@ public final class FolyamBufferBoundary<T, C extends Collection<? super T>> exte
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            if (SubscriptionHelper.replace(this, UPSTREAM, subscription)) {
-                subscription.request(maxSize);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            queue.offer(item);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (ExceptionHelper.addThrowable(this, ERROR, throwable)) {
-                SubscriptionHelper.cancel(this, BOUNDARY);
-                DONE.setRelease(this, true);
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            SubscriptionHelper.cancel(this, BOUNDARY);
-            DONE.setRelease(this, true);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.deferredRequest(this, BOUNDARY, REQUESTED, n);
-            SubscriptionHelper.addRequested(this, AVAILABLE, n);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            cancelled = true;
-            SubscriptionHelper.cancel(this, UPSTREAM);
-            SubscriptionHelper.cancel(this, BOUNDARY);
-            if (getAndIncrement() == 0) {
-                buffer = null;
-                queue.clear();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void boundaryOnSubscribe(Flow.Subscription subscription) {
-            SubscriptionHelper.deferredReplace(this, BOUNDARY, REQUESTED, subscription);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void boundaryNext() {
-            SIGNAL.getAndAdd(this, 1);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void boundaryError(Throwable ex) {
-            if (ExceptionHelper.addThrowable(this, ERROR, ex)) {
-                SubscriptionHelper.cancel(this, UPSTREAM);
-                DONE.setRelease(this, true);
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void boundaryComplete() {
-            SubscriptionHelper.cancel(this, UPSTREAM);
-            DONE.setRelease(this, true);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-            SpscLinkedArrayQueue<T> q = queue;
-            FolyamSubscriber<? super C> a = actual;
-            long e = emitted;
-            int m = maxSize;
-            int lim = m - (m >> 2);
-            int c = consumed;
-
-            for (;;) {
-
-                long r = (long)AVAILABLE.getAcquire(this);
-
-                while (e != r) {
-                    if (cancelled) {
-                        buffer = null;
-                        q.clear();
-                        return;
-                    }
-
-                    if (ERROR.getAcquire(this) != null) {
-                        Throwable ex = ExceptionHelper.terminate(this, ERROR);
-                        buffer = null;
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-
-                    boolean d = (boolean)DONE.getAcquire(this);
-                    boolean empty = q.isEmpty();
-                    C buf = buffer;
-
-                    if (d && empty) {
-                        if (buf != null && count != 0) {
-                            buffer = null;
-                            a.onNext(buf);
-                        }
-                        a.onComplete();
-                        return;
-                    }
-
-                    if (buf == null) {
-                        try {
-                            buf = Objects.requireNonNull(collectionSupplier.call(), "The collectionSupplier returned a null collection");
-                        } catch (Throwable ex) {
-                            ExceptionHelper.addThrowable(this, ERROR, ex);
-                            SubscriptionHelper.cancel(this, UPSTREAM);
-                            SubscriptionHelper.cancel(this, BOUNDARY);
-                            ex = ExceptionHelper.terminate(this, ERROR);
-                            q.clear();
-                            a.onError(ex);
-                            return;
-                        }
-                        buffer = buf;
-                    }
-
-                    int cnt = count;
-
-                    for (int i = cnt; i < m; i++) {
-                        T v = q.poll();
-                        if (v == null) {
-                            break;
-                        }
-                        buf.add(v);
-                        cnt++;
-
-                        if (++c == lim) {
-                            c = 0;
-                            upstream.request(lim);
-                        }
-                    }
-
-                    long sig = (long)SIGNAL.getAcquire(this);
-                    boolean capacityNotReached = cnt < m;
-                    if (capacityNotReached && sig == 0) {
-                        count = cnt;
-                        break;
-                    }
-
-                    a.onNext(buf);
-
-                    buffer = null;
-                    count = 0;
-
-                    e++;
-                    if (capacityNotReached) {
-                        SIGNAL.getAndAdd(this, -1);
-                    }
-                }
-
-                if (cancelled) {
-                    buffer = null;
-                    q.clear();
-                    return;
-                }
-
-                if (ERROR.getAcquire(this) != null) {
-                    Throwable ex = ExceptionHelper.terminate(this, ERROR);
-                    buffer = null;
-                    q.clear();
-                    a.onError(ex);
-                    return;
-                }
-
-                if ((boolean)DONE.getAcquire(this) && q.isEmpty() && buffer == null) {
-                    a.onComplete();
-                    return;
-                }
-
-                emitted = e;
-                consumed = c;
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -304,22 +164,22 @@ public final class FolyamBufferBoundary<T, C extends Collection<? super T>> exte
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            parent.boundaryOnSubscribe(subscription);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object item) {
-            parent.boundaryNext();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            parent.boundaryError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            parent.boundaryComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

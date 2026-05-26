@@ -13,33 +13,24 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.consumers;
 
 import hu.akarnokd.reactive4javaflow.FolyamPlugins;
 
 public final class BlockingFirstConsumer<T> extends AbstractBlockingConsumer<T> {
+
     @Override
     public void onNext(T item) {
-        if (getCount() != 0) {
-            this.item = item;
-            cancel();
-            countDown();
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable throwable) {
-        if (getCount() != 0) {
-            this.error = throwable;
-            countDown();
-        } else {
-            FolyamPlugins.onError(throwable);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        countDown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

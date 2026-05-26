@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.errors.CompositeThrowable;
 import hu.akarnokd.reactive4javaflow.functionals.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.concurrent.Flow;
 import java.util.concurrent.atomic.AtomicReference;
@@ -38,22 +36,23 @@ public final class ParallelSumInt<T> extends Esetleg<Integer> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super Integer> s) {
-        SumIntCoordinator<T> parent = new SumIntCoordinator<>(s, source.parallelism(), valueSelector);
-        s.onSubscribe(parent);
-        source.subscribe(parent.subscribers);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class SumIntCoordinator<T> extends DeferredScalarSubscription<Integer> implements Flow.Subscription {
 
         boolean hasValue;
+
         final int[] partials;
 
         final SumIntInnerSubscriber<T>[] subscribers;
 
         boolean hasError;
+
         final Throwable[] errors;
 
         int n;
+
         static final VarHandle N = VH.find(MethodHandles.lookup(), SumIntCoordinator.class, "n", int.class);
 
         SumIntCoordinator(FolyamSubscriber<? super Integer> actual, int n, CheckedFunction<? super T, ? extends Number> valueSelector) {
@@ -69,55 +68,19 @@ public final class ParallelSumInt<T> extends Esetleg<Integer> {
 
         @Override
         public void cancel() {
-            super.cancel();
-            for (SumIntInnerSubscriber s : subscribers) {
-                s.close();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerValue(int index, int sum, boolean hasValue) {
-            partials[index] = sum;
-            if (hasValue) {
-                this.hasValue = true;
-            }
-            done();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(int index, Throwable throwable) {
-            errors[index] = throwable;
-            hasError = true;
-            done();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void done() {
-            if ((int)N.getAndAdd(this, -1) - 1 == 0) {
-                if (hasError) {
-                    Throwable ex = null;
-                    for (Throwable t : errors) {
-                        if (t != null) {
-                            if (ex instanceof CompositeThrowable) {
-                                ex.addSuppressed(t);
-                            } else if (ex != null && ex != t) {
-                                ex = new CompositeThrowable(ex, t);
-                            } else {
-                                ex = t;
-                            }
-                        }
-                    }
-                    actual.onError(ex);
-                } else {
-                    if (hasValue) {
-                        int s = 0;
-                        for (int i : partials) {
-                            s += i;
-                        }
-                        complete(s);
-                    } else {
-                        complete();
-                    }
-                }
-            }
-
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class SumIntInnerSubscriber<T> extends AtomicReference<Flow.Subscription> implements FolyamSubscriber<T>, AutoDisposable {
@@ -129,6 +92,7 @@ public final class ParallelSumInt<T> extends Esetleg<Integer> {
             final CheckedFunction<? super T, ? extends Number> valueSelector;
 
             int sum;
+
             boolean hasValue;
 
             SumIntInnerSubscriber(int index, SumIntCoordinator<T> parent, CheckedFunction<? super T, ? extends Number> valueSelector) {
@@ -139,45 +103,27 @@ public final class ParallelSumInt<T> extends Esetleg<Integer> {
 
             @Override
             public void close() {
-                SubscriptionHelper.cancel(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onSubscribe(Flow.Subscription subscription) {
-                if (SubscriptionHelper.replace(this, subscription)) {
-                    subscription.request(Long.MAX_VALUE);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(T item) {
-                if (!hasValue) {
-                    hasValue = true;
-                }
-                try {
-                    sum += valueSelector.apply(item).intValue();
-                } catch (Throwable ex) {
-                    getPlain().cancel();
-                    onError(ex);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable throwable) {
-                if (getPlain() != SubscriptionHelper.CANCELLED) {
-                    setPlain(SubscriptionHelper.CANCELLED);
-                    parent.innerError(index, throwable);
-                } else {
-                    FolyamPlugins.onError(throwable);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                if (getPlain() != SubscriptionHelper.CANCELLED) {
-                    setPlain(SubscriptionHelper.CANCELLED);
-                    parent.innerValue(index, sum, hasValue);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

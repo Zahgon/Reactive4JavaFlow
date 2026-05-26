@@ -13,64 +13,58 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.schedulers;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
-
 import java.util.concurrent.TimeUnit;
 
 public enum ImmediateSchedulerService implements SchedulerService, SchedulerService.Worker {
+
     INSTANCE;
 
     static final AutoDisposable DONE = new ImmediatelyDone();
 
     @Override
     public AutoDisposable schedule(Runnable task) {
-        try {
-            task.run();
-        } catch (Throwable ex) {
-            FolyamPlugins.onError(ex);
-        }
-        return DONE;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AutoDisposable schedule(Runnable task, long delay, TimeUnit unit) {
-        throw new UnsupportedOperationException("This SchedulerService doesn't support the timed operations!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public AutoDisposable schedulePeriodically(Runnable task, long initialDelay, long period, TimeUnit unit) {
-        throw new UnsupportedOperationException("This SchedulerService doesn't support the timed operations!");
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Worker worker() {
-        return this;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public long now(TimeUnit unit) {
-        return unit.convert(System.currentTimeMillis(), TimeUnit.MILLISECONDS);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        // deliberately no-op
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ImmediatelyDone implements AutoDisposable {
 
         @Override
         public void close() {
-            // deliberately no-op
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public String toString() {
-            return "ImmediatelyDone";
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

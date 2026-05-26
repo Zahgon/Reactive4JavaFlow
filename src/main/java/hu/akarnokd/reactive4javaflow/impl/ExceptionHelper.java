@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl;
 
 import hu.akarnokd.reactive4javaflow.errors.CompositeThrowable;
-
 import java.lang.invoke.VarHandle;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -37,50 +35,23 @@ public final class ExceptionHelper {
 
         @Override
         public Throwable fillInStackTrace() {
-            return this;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     public static boolean addThrowable(AtomicReference<Throwable> errors, Throwable t) {
-        for (;;) {
-            Throwable a = (Throwable) errors.getAcquire();
-            if (a == TERMINATED) {
-                return false;
-            }
-            Throwable b = CompositeThrowable.combine(a, t);
-            if (errors.compareAndSet(a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static boolean addThrowable(Object target, VarHandle ERRORS, Throwable t) {
-        for (;;) {
-            Throwable a = (Throwable) ERRORS.getAcquire(target);
-            if (a == TERMINATED) {
-                return false;
-            }
-            Throwable b = CompositeThrowable.combine(a, t);
-            if (ERRORS.compareAndSet(target, a, b)) {
-                return true;
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Throwable terminate(Object target, VarHandle ERRORS) {
-        Throwable a = (Throwable)ERRORS.getAcquire(target);
-        if (a != TERMINATED) {
-            a = (Throwable)ERRORS.getAndSet(target, TERMINATED);
-        }
-        return a;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-
     public static Throwable terminate(AtomicReference<Throwable> errors) {
-        Throwable a = (Throwable)errors.getAcquire();
-        if (a != TERMINATED) {
-            a = (Throwable)errors.getAndSet(TERMINATED);
-        }
-        return a;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

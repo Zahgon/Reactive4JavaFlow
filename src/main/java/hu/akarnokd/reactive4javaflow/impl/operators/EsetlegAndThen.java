@@ -13,12 +13,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.concurrent.Flow;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -43,9 +41,7 @@ public final class EsetlegAndThen<T, U> extends Esetleg<U> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super U> s) {
-        AndThenMainSubscriber<U> parent = new AndThenMainSubscriber<>(s, next);
-        s.onSubscribe(parent);
-        parent.drain(source);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class AndThenMainSubscriber<U> extends AtomicInteger implements FolyamSubscriber<Object>, Flow.Subscription {
@@ -53,16 +49,16 @@ public final class EsetlegAndThen<T, U> extends Esetleg<U> {
         final FolyamSubscriber<? super U> actual;
 
         Flow.Subscription mainUpstream;
-        final static VarHandle MAIN_UPSTREAM = VH.find(MethodHandles.lookup(),
-                AndThenMainSubscriber.class, "mainUpstream", Flow.Subscription.class);
+
+        final static VarHandle MAIN_UPSTREAM = VH.find(MethodHandles.lookup(), AndThenMainSubscriber.class, "mainUpstream", Flow.Subscription.class);
 
         Flow.Subscription upstream;
-        final static VarHandle UPSTREAM = VH.find(MethodHandles.lookup(),
-                AndThenMainSubscriber.class, "upstream", Flow.Subscription.class);
+
+        final static VarHandle UPSTREAM = VH.find(MethodHandles.lookup(), AndThenMainSubscriber.class, "upstream", Flow.Subscription.class);
 
         long requested;
-        final static VarHandle REQUESTED = VH.find(MethodHandles.lookup(),
-                AndThenMainSubscriber.class, "requested", long.class);
+
+        final static VarHandle REQUESTED = VH.find(MethodHandles.lookup(), AndThenMainSubscriber.class, "requested", long.class);
 
         Flow.Publisher<U> next;
 
@@ -73,56 +69,40 @@ public final class EsetlegAndThen<T, U> extends Esetleg<U> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            if (SubscriptionHelper.replace(this, MAIN_UPSTREAM, subscription)) {
-                subscription.request(Long.MAX_VALUE);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(Object item) {
-            // ignored
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            actual.onError(throwable);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            drain(null);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain(FolyamPublisher<?> p) {
-            if (getAndIncrement() == 0) {
-                do {
-                    if (p != null) {
-                        p.subscribe(this);
-                        p = null;
-                    } else {
-                        mainUpstream = SubscriptionHelper.CANCELLED;
-                        Flow.Publisher<U> q = next;
-                        next = null;
-                        q.subscribe(new AndThenNextSubscriber<>(actual, this));
-                        break;
-                    }
-                } while (decrementAndGet() != 0);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void nextOnSubscribe(Flow.Subscription s) {
-            SubscriptionHelper.deferredReplace(this, UPSTREAM, REQUESTED, s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.deferredRequest(this, UPSTREAM, REQUESTED, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            SubscriptionHelper.cancel(this, MAIN_UPSTREAM);
-            SubscriptionHelper.cancel(this, UPSTREAM);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class AndThenNextSubscriber<U> implements FolyamSubscriber<U> {
@@ -138,22 +118,22 @@ public final class EsetlegAndThen<T, U> extends Esetleg<U> {
 
             @Override
             public void onSubscribe(Flow.Subscription subscription) {
-                parent.nextOnSubscribe(subscription);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(U item) {
-                actual.onNext(item);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable throwable) {
-                actual.onError(throwable);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                actual.onComplete();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

@@ -13,24 +13,22 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.consumers;
 
 public final class BlockingLastConsumer<T> extends AbstractBlockingConsumer<T> {
+
     @Override
     public void onNext(T item) {
-        this.item = item;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable throwable) {
-        this.item = null;
-        this.error = throwable;
-        countDown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        countDown();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

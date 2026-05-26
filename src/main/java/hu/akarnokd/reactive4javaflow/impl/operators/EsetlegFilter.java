@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedPredicate;
 import hu.akarnokd.reactive4javaflow.fused.*;
-
 import java.util.concurrent.Flow;
 
 public final class EsetlegFilter<T> extends Esetleg<T> {
@@ -35,7 +33,7 @@ public final class EsetlegFilter<T> extends Esetleg<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        source.subscribe(new FilterSubscriber<>(s, predicate));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class FilterSubscriber<T> implements FolyamSubscriber<T>, FusedSubscription<T> {
@@ -55,83 +53,54 @@ public final class EsetlegFilter<T> extends Esetleg<T> {
             this.predicate = predicate;
         }
 
-
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            if (subscription instanceof FusedSubscription) {
-                qs = (FusedSubscription<T>)subscription;
-            }
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            try {
-                if (!predicate.test(item)) {
-                    return;
-                }
-            } catch (Throwable ex) {
-                FolyamPlugins.handleFatal(ex);
-                done = true;
-                actual.onError(ex);
-                return;
-            }
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if (done) {
-                FolyamPlugins.onError(throwable);
-            } else {
-                actual.onError(throwable);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if (!done) {
-                actual.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            upstream.cancel();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public int requestFusion(int mode) {
-            FusedSubscription<T> fs = qs;
-            if (fs != null && (mode & BOUNDARY) == 0) {
-                return fs.requestFusion(mode);
-            }
-            return NONE;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public T poll() throws Throwable {
-            T v = qs.poll();
-            if (v != null && predicate.test(v)) {
-                return v;
-            }
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return qs.isEmpty();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            qs.clear();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

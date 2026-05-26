@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -35,19 +34,6 @@ public final class EsetlegSubscribeOn<T> extends Esetleg<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-
-        SchedulerService.Worker w = executor.worker();
-
-        FolyamSubscribeOn.AbstractSubscribeOn<T> parent;
-
-        if (s instanceof ConditionalSubscriber) {
-            parent = new FolyamSubscribeOn.SubscribeOnConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, w, !requestOn, source);
-        } else {
-            parent = new FolyamSubscribeOn.SubscribeOnSubscriber<>(s, w, !requestOn, source);
-        }
-
-        s.onSubscribe(parent);
-
-        w.schedule(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

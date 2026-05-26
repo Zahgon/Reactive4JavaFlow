@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
-
 import java.util.concurrent.CompletionStage;
 
 public final class EsetlegCompletionStage<T> extends Esetleg<T> {
@@ -30,8 +28,6 @@ public final class EsetlegCompletionStage<T> extends Esetleg<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        FolyamCompletionStage.CompletionStageSubscription<T> parent = new FolyamCompletionStage.CompletionStageSubscription<>(s);
-        s.onSubscribe(parent);
-        stage.whenComplete(parent.consumer);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

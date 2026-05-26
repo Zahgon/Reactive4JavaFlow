@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.*;
 import hu.akarnokd.reactive4javaflow.impl.SubscriptionHelper;
-
 import java.util.concurrent.atomic.AtomicLong;
 
 public final class FolyamArray<T> extends Folyam<T> {
@@ -38,11 +36,7 @@ public final class FolyamArray<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            s.onSubscribe(new ArrayConditionalSubscription<>((ConditionalSubscriber<? super T>)s, array, start, end));
-        } else {
-            s.onSubscribe(new ArraySubscription<>(s, array, start, end));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractArraySubscription<T> extends AtomicLong implements FusedSubscription<T> {
@@ -63,47 +57,32 @@ public final class FolyamArray<T> extends Folyam<T> {
 
         @Override
         public final int requestFusion(int mode) {
-            return mode & SYNC;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final T poll() throws Throwable {
-            int idx = index;
-            if (idx == end) {
-                return null;
-            }
-            index = idx + 1;
-            T v = array[idx];
-            if (v == null) {
-                throw new NullPointerException("Item " + idx + " is null");
-            }
-            return v;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final boolean isEmpty() {
-            return index == end;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void clear() {
-            index = end;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            if (SubscriptionHelper.addRequested(this, n) == 0) {
-                if (n == Long.MAX_VALUE) {
-                    fastPath();
-                } else {
-                    slowPath(n);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            cancelled = true;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void fastPath();
@@ -122,67 +101,12 @@ public final class FolyamArray<T> extends Folyam<T> {
 
         @Override
         void fastPath() {
-            FolyamSubscriber<? super T> a = actual;
-            T[] items = array;
-            int e = end;
-            for (int i = index; i != e; i++) {
-                if (cancelled) {
-                    return;
-                }
-                T v = items[i];
-                if (v == null) {
-                    a.onError(new NullPointerException("Item " + i + " is null"));
-                    return;
-                }
-                a.onNext(v);
-            }
-            if (!cancelled) {
-                a.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void slowPath(long n) {
-            FolyamSubscriber<? super T> a = actual;
-            T[] items = array;
-            int idx = index;
-            long e = 0L;
-            int f = end;
-            for (;;) {
-
-                while (idx != f && e != n) {
-                    if (cancelled) {
-                        return;
-                    }
-
-                    T v = items[idx];
-                    if (v == null) {
-                        a.onError(new NullPointerException("Item " + idx + " is null"));
-                        return;
-                    }
-                    a.onNext(v);
-
-                    idx++;
-                    e++;
-                }
-
-                if (idx == f) {
-                    if (!cancelled) {
-                        a.onComplete();
-                    }
-                    return;
-                }
-
-                n = getAcquire();
-                if (e == n) {
-                    index = idx;
-                    n = addAndGet(-e);
-                    if (n == 0L) {
-                        break;
-                    }
-                    e = 0;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -197,68 +121,12 @@ public final class FolyamArray<T> extends Folyam<T> {
 
         @Override
         void fastPath() {
-            ConditionalSubscriber<? super T> a = actual;
-            T[] items = array;
-            int e = end;
-            for (int i = index; i != e; i++) {
-                if (cancelled) {
-                    return;
-                }
-                T v = items[i];
-                if (v == null) {
-                    a.onError(new NullPointerException("Item " + i + " is null"));
-                    return;
-                }
-                a.tryOnNext(v);
-            }
-            if (!cancelled) {
-                a.onComplete();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void slowPath(long n) {
-            ConditionalSubscriber<? super T> a = actual;
-            T[] items = array;
-            int idx = index;
-            long e = 0L;
-            int f = end;
-            for (; ; ) {
-
-                while (idx != f && e != n) {
-                    if (cancelled) {
-                        return;
-                    }
-
-                    T v = items[idx];
-                    if (v == null) {
-                        a.onError(new NullPointerException("Item " + idx + " is null"));
-                        return;
-                    }
-
-                    if (a.tryOnNext(v)) {
-                        e++;
-                    }
-                    idx++;
-                }
-
-                if (idx == f) {
-                    if (!cancelled) {
-                        a.onComplete();
-                    }
-                    return;
-                }
-
-                n = getAcquire();
-                if (e == n) {
-                    index = idx;
-                    n = addAndGet(-e);
-                    if (n == 0L) {
-                        break;
-                    }
-                    e = 0;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

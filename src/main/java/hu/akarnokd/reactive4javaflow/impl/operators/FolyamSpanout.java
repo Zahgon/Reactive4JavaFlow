@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.impl.PlainQueue;
 import hu.akarnokd.reactive4javaflow.impl.util.SpscLinkedArrayQueue;
-
 import java.util.concurrent.*;
 
 public final class FolyamSpanout<T> extends Folyam<T> {
@@ -36,11 +34,7 @@ public final class FolyamSpanout<T> extends Folyam<T> {
 
     final int bufferSize;
 
-    public FolyamSpanout(Folyam<T> source,
-                         long initialSpan, long betweenSpan, TimeUnit unit,
-                         SchedulerService scheduler,
-                         boolean delayError,
-                         int bufferSize) {
+    public FolyamSpanout(Folyam<T> source, long initialSpan, long betweenSpan, TimeUnit unit, SchedulerService scheduler, boolean delayError, int bufferSize) {
         this.source = source;
         this.initialSpan = unit.toNanos(initialSpan);
         this.betweenSpan = unit.toNanos(betweenSpan);
@@ -51,8 +45,7 @@ public final class FolyamSpanout<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        source.subscribe(new SpanoutSubscriber<>(s, initialSpan, betweenSpan,
-                scheduler.worker(), delayError, bufferSize));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class SpanoutSubscriber<T> implements FolyamSubscriber<T>, Flow.Subscription, Runnable {
@@ -75,8 +68,7 @@ public final class FolyamSpanout<T> extends Folyam<T> {
 
         volatile Object terminalEvent;
 
-        SpanoutSubscriber(FolyamSubscriber<? super T> actual, long initialSpan, long betweenSpan,
-                          SchedulerService.Worker worker, boolean delayError, int bufferSize) {
+        SpanoutSubscriber(FolyamSubscriber<? super T> actual, long initialSpan, long betweenSpan, SchedulerService.Worker worker, boolean delayError, int bufferSize) {
             this.actual = actual;
             this.initialSpan = initialSpan;
             this.betweenSpan = betweenSpan;
@@ -88,90 +80,37 @@ public final class FolyamSpanout<T> extends Folyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription s) {
-            this.s = s;
-
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            queue.offer(t);
-
-            long now = worker.now(TimeUnit.NANOSECONDS);
-            long last = lastEvent;
-            long between = betweenSpan;
-
-            if (last == -1L) {
-                lastEvent = now + between + initialSpan;
-                worker.schedule(this, initialSpan, TimeUnit.NANOSECONDS);
-            } else {
-                if (last < now) {
-                    lastEvent = now + between;
-                    worker.schedule(this);
-                } else {
-                    lastEvent = last + between;
-                    long next = last - now;
-                    worker.schedule(this, next, TimeUnit.NANOSECONDS);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            terminalEvent = t;
-            if (delayError) {
-                long now = worker.now(TimeUnit.NANOSECONDS);
-                worker.schedule(this, lastEvent - now - betweenSpan, TimeUnit.NANOSECONDS);
-            } else {
-                worker.schedule(this);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            terminalEvent = this;
-            long now = worker.now(TimeUnit.NANOSECONDS);
-            worker.schedule(this, lastEvent - now - betweenSpan, TimeUnit.NANOSECONDS);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            s.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            s.cancel();
-            worker.close();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            Object o = terminalEvent;
-            if (o != null && o != this && !delayError) {
-                queue.clear();
-                actual.onError((Throwable)o);
-                worker.close();
-                return;
-            }
-
-            T v = queue.poll();
-
-            boolean empty = v == null;
-
-            if (o != null && empty) {
-                if (o == this) {
-                    actual.onComplete();
-                } else {
-                    actual.onError((Throwable)o);
-                }
-                worker.close();
-                return;
-            }
-
-            if (!empty) {
-                actual.onNext(v);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

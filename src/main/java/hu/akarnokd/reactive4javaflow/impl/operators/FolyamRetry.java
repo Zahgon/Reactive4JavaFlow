@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.errors.CompositeThrowable;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedPredicate;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.concurrent.Flow;
 
@@ -41,15 +39,7 @@ public final class FolyamRetry<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        AbstractRetrySubscriber parent;
-        if (s instanceof ConditionalSubscriber) {
-            parent = new RetryConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, times, condition, source);
-        } else {
-            parent = new RetrySubscriber<>(s, times, condition, source);
-        }
-
-        s.onSubscribe(parent);
-        parent.subscribeNext();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractRetrySubscriber<T> extends SubscriptionArbiter implements FolyamSubscriber<T> {
@@ -61,6 +51,7 @@ public final class FolyamRetry<T> extends Folyam<T> {
         long times;
 
         int wip;
+
         static final VarHandle WIP = VH.find(MethodHandles.lookup(), AbstractRetrySubscriber.class, "wip", Integer.TYPE);
 
         long produced;
@@ -73,49 +64,18 @@ public final class FolyamRetry<T> extends Folyam<T> {
 
         @Override
         public final void onSubscribe(Flow.Subscription subscription) {
-            arbiterReplace(subscription);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void onError(Throwable throwable) {
-            long t = times;
-            if (t != Long.MAX_VALUE) {
-                if (--t <= 0) {
-                    error(throwable);
-                    return;
-                }
-                times = t;
-            }
-            boolean b;
-            try {
-                b = condition.test(throwable);
-            } catch (Throwable ex) {
-                error(new CompositeThrowable(throwable, ex));
-                return;
-            }
-            if (!b) {
-                error(throwable);
-                return;
-            }
-            subscribeNext();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         abstract void error(Throwable ex);
 
         void subscribeNext() {
-            if ((int)WIP.getAndAdd(this, 1) == 0) {
-                do {
-                    if (arbiterIsCancelled()) {
-                        return;
-                    }
-                    long p = produced;
-                    if (p != 0L) {
-                        produced = 0L;
-                        arbiterProduced(p);
-                    }
-                    source.subscribe(this);
-                } while ((int)WIP.getAndAdd(this, -1) - 1 != 0);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -130,18 +90,17 @@ public final class FolyamRetry<T> extends Folyam<T> {
 
         @Override
         public void onNext(T item) {
-            produced++;
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void error(Throwable ex) {
-            actual.onError(ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -156,28 +115,22 @@ public final class FolyamRetry<T> extends Folyam<T> {
 
         @Override
         public void onNext(T item) {
-            produced++;
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            if (actual.tryOnNext(item)) {
-                produced++;
-                return true;
-            }
-            return false;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         void error(Throwable ex) {
-            actual.onError(ex);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            actual.onComplete();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
-
     }
 }

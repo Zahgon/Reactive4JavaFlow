@@ -13,28 +13,25 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.lang.invoke.MethodHandles.Lookup;
 import java.util.Objects;
 import java.util.concurrent.Flow;
 import java.util.concurrent.atomic.*;
-
 import static java.lang.invoke.MethodHandles.lookup;
 
 public final class FolyamZipLatestArray<T, R> extends Folyam<R> {
+
     final Flow.Publisher<? extends T>[] sources;
 
     final CheckedFunction<? super Object[], ? extends R> zipper;
 
-    public FolyamZipLatestArray(Flow.Publisher<? extends T>[] sources,
-                                CheckedFunction<? super Object[], ? extends R> zipper) {
+    public FolyamZipLatestArray(Flow.Publisher<? extends T>[] sources, CheckedFunction<? super Object[], ? extends R> zipper) {
         this.sources = sources;
         this.zipper = zipper;
     }
@@ -42,20 +39,11 @@ public final class FolyamZipLatestArray<T, R> extends Folyam<R> {
     @SuppressWarnings("unchecked")
     @Override
     protected void subscribeActual(FolyamSubscriber<? super R> s) {
-        Flow.Publisher<? extends T>[] srcs = sources;
-        int n = srcs.length;
-        subscribe(s, srcs, n, zipper);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T, R> void subscribe(FolyamSubscriber<? super R> s, Flow.Publisher<? extends T>[] srcs, int n, CheckedFunction<? super Object[], ? extends R> zipper) {
-        if (n == 0) {
-            EmptySubscription.complete(s);
-        } else {
-            ZipLatestCoordinator<T, R> zc = new ZipLatestCoordinator<>(s, n, zipper);
-            s.onSubscribe(zc);
-
-            zc.subscribe(srcs, n);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class ZipLatestCoordinator<T, R> extends AtomicReferenceArray<T> implements Flow.Subscription, Runnable {
@@ -69,12 +57,15 @@ public final class FolyamZipLatestArray<T, R> extends Folyam<R> {
         final CheckedFunction<? super Object[], ? extends R> zipper;
 
         int wip;
+
         static final VarHandle WIP = VH.find(MethodHandles.lookup(), ZipLatestCoordinator.class, "wip", int.class);
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), ZipLatestCoordinator.class, "requested", long.class);
 
         Throwable error;
+
         static final VarHandle ERROR = VH.find(MethodHandles.lookup(), ZipLatestCoordinator.class, "error", Throwable.class);
 
         volatile boolean cancelled;
@@ -94,149 +85,37 @@ public final class FolyamZipLatestArray<T, R> extends Folyam<R> {
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.addRequested(this, REQUESTED, n);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            cancelled = true;
-            cancelAll();
-            if ((int)WIP.getAndAdd(this, 1) == 0) {
-                clear();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void cancelAll() {
-            for (InnerSubscriber<?> inner : subscribers) {
-                inner.cancel();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void clear() {
-            int n = length();
-            for (int i = 0; i < n; i++) {
-                lazySet(i, null);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if ((int)WIP.getAndAdd(this, 1) == 0) {
-                run();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            int missed = 1;
-            long e = emitted;
-            InnerSubscriber<T>[] subs = subscribers;
-            int n = subs.length;
-            FolyamSubscriber<? super R> a = actual;
-
-            for (;;) {
-
-                long r = (long)REQUESTED.getAcquire(this);
-
-                while (e != r) {
-                    if (cancelled) {
-                        clear();
-                        return;
-                    }
-                    boolean someEmpty = false;
-                    for (int i = 0; i < n; i++) {
-                        boolean d = subs[i].isDone();
-                        Object o = get(i);
-                        if (d && o == null) {
-                            cancelled = true;
-                            cancelAll();
-                            clear();
-                            Throwable ex = ExceptionHelper.terminate(this, ERROR);
-                            if (ex == null) {
-                                a.onComplete();
-                            } else {
-                                a.onError(ex);
-                            }
-                            return;
-                        }
-                        if (o == null) {
-                            someEmpty = true;
-                        }
-                    }
-
-                    if (someEmpty) {
-                        break;
-                    }
-                    Object[] array = new Object[n];
-                    for (int i = 0; i < n; i++) {
-                        array[i] = getAndSet(i, null);
-                    }
-
-                    R v;
-
-                    try {
-                        v = Objects.requireNonNull(zipper.apply(array), "The zipper returned a null value");
-                    } catch (Throwable ex) {
-                        FolyamPlugins.handleFatal(ex);
-                        ExceptionHelper.addThrowable(this, ERROR, ex);
-                        cancelled = true;
-                        cancelAll();
-                        clear();
-                        a.onError(ExceptionHelper.terminate(this, ERROR));
-                        return;
-                    }
-
-                    a.onNext(v);
-
-                    e++;
-                }
-
-                if (e == r) {
-                    if (cancelled) {
-                        clear();
-                        return;
-                    }
-
-                    for (int i = 0; i < n; i++) {
-                        if (subs[i].isDone() && get(i) == null) {
-                            cancelled = true;
-                            cancelAll();
-                            clear();
-                            Throwable ex = ExceptionHelper.terminate(this, ERROR);
-                            if (ex == null) {
-                                a.onComplete();
-                            } else {
-                                a.onError(ex);
-                            }
-                            return;
-                        }
-                    }
-                }
-
-                emitted = e;
-                missed = (int)WIP.getAndAdd(this, -missed) - missed;
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void subscribe(Flow.Publisher<? extends T>[] sources, int n) {
-            for (int i = 0; i < n; i++) {
-                if (cancelled) {
-                    return;
-                }
-                sources[i].subscribe(subscribers[i]);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(InnerSubscriber<T> inner, Throwable ex) {
-            if (ExceptionHelper.addThrowable(this, ERROR, ex)) {
-                inner.setDone();
-                drain();
-            } else {
-                FolyamPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class InnerSubscriber<T> extends AtomicReference<Flow.Subscription> implements FolyamSubscriber<T> {
@@ -248,6 +127,7 @@ public final class FolyamZipLatestArray<T, R> extends Folyam<R> {
             final int index;
 
             boolean done;
+
             static final VarHandle DONE = VH.find(MethodHandles.lookup(), InnerSubscriber.class, "done", boolean.class);
 
             InnerSubscriber(ZipLatestCoordinator<T, ?> parent, int index) {
@@ -257,40 +137,34 @@ public final class FolyamZipLatestArray<T, R> extends Folyam<R> {
 
             @Override
             public void onSubscribe(Flow.Subscription s) {
-                if (SubscriptionHelper.replace(this, s)) {
-                    s.request(Long.MAX_VALUE);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(T t) {
-                ZipLatestCoordinator<T, ?> p = parent;
-                p.lazySet(index, t);
-                p.drain();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable t) {
-                parent.innerError(this, t);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                lazySet(SubscriptionHelper.CANCELLED);
-                setDone();
-                parent.drain();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             void cancel() {
-                SubscriptionHelper.cancel(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             boolean isDone() {
-                return (boolean)DONE.getAcquire(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             void setDone() {
-                DONE.setRelease(this, true);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

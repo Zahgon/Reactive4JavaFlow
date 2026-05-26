@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
-
 import java.util.concurrent.Flow;
 
 public final class FolyamMergePublisher<T> extends Folyam<T> {
@@ -36,6 +34,6 @@ public final class FolyamMergePublisher<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        sources.subscribe(FolyamFlatMap.createSubscriber(s, v -> v, Integer.MAX_VALUE, prefetch, delayError));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

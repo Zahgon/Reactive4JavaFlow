@@ -17,7 +17,6 @@ package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.*;
-
 import java.util.concurrent.atomic.AtomicInteger;
 
 public final class FolyamJust<T> extends Folyam<T> implements FusedStaticSource<T> {
@@ -30,12 +29,12 @@ public final class FolyamJust<T> extends Folyam<T> implements FusedStaticSource<
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        s.onSubscribe(new JustSubscription<>(s, value));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T value() {
-        return value;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class JustSubscription<T> extends AtomicInteger implements FusedSubscription<T> {
@@ -51,42 +50,32 @@ public final class FolyamJust<T> extends Folyam<T> implements FusedStaticSource<
 
         @Override
         public int requestFusion(int mode) {
-            return mode & SYNC;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public T poll() throws Throwable {
-            if (getAcquire() == 0) {
-                setRelease(2);
-                return value;
-            }
-            return null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean isEmpty() {
-            return getAcquire() != 0;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void clear() {
-            setRelease(2);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            if (compareAndSet(0, 1)) {
-                actual.onNext(value);
-                if (get() != 2) {
-                    setRelease(2);
-                    actual.onComplete();
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            setRelease(2);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

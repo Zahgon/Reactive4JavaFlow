@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -32,14 +31,6 @@ public final class EsetlegSwitchIfEmptyMany<T> extends Esetleg<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        if (s instanceof ConditionalSubscriber) {
-            FolyamSwitchIfEmptyMany.SwitchIfEmptyManyConditionalSubscriber<T> parent = new FolyamSwitchIfEmptyMany.SwitchIfEmptyManyConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, others);
-            s.onSubscribe(parent);
-            parent.subscribeNext(source);
-        } else {
-            FolyamSwitchIfEmptyMany.SwitchIfEmptyManySubscriber<T> parent = new FolyamSwitchIfEmptyMany.SwitchIfEmptyManySubscriber<>(s, others);
-            s.onSubscribe(parent);
-            parent.subscribeNext(source);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

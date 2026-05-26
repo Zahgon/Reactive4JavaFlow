@@ -13,17 +13,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.disposables;
 
 import hu.akarnokd.reactive4javaflow.functionals.AutoDisposable;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 
 public final class SequentialAutoDisposable implements AutoDisposable {
 
     AutoDisposable d;
+
     static final VarHandle D = VH.find(MethodHandles.lookup(), SequentialAutoDisposable.class, "d", AutoDisposable.class);
 
     public SequentialAutoDisposable() {
@@ -34,27 +33,27 @@ public final class SequentialAutoDisposable implements AutoDisposable {
     }
 
     public boolean replace(AutoDisposable next) {
-        return DisposableHelper.replace(this, D, next);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean update(AutoDisposable next) {
-        return DisposableHelper.update(this, D, next);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AutoDisposable get() {
-        return (AutoDisposable)D.getAcquire(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public AutoDisposable getPlain() {
-        return d;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isClosed() {
-        return D.getAcquire(this) == DisposableHelper.CLOSED;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        DisposableHelper.close(this, D);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

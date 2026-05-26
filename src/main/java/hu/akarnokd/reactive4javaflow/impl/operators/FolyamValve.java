@@ -13,18 +13,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.SpscLinkedArrayQueue;
-
 import java.lang.invoke.*;
 import java.lang.invoke.MethodHandles.Lookup;
 import java.util.concurrent.Flow;
 import java.util.concurrent.atomic.*;
-
 import static java.lang.invoke.MethodHandles.lookup;
 
 public final class FolyamValve<T> extends Folyam<T> {
@@ -46,15 +43,10 @@ public final class FolyamValve<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        ValveMainSubscriber<T> parent = new ValveMainSubscriber<>(s, bufferSize, defaultOpen);
-        s.onSubscribe(parent);
-        other.subscribe(parent.other);
-        source.subscribe(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class ValveMainSubscriber<T>
-            extends AtomicInteger
-            implements FolyamSubscriber<T>, Flow.Subscription {
+    static final class ValveMainSubscriber<T> extends AtomicInteger implements FolyamSubscriber<T>, Flow.Subscription {
 
         private static final long serialVersionUID = -2233734924340471378L;
 
@@ -65,15 +57,19 @@ public final class FolyamValve<T> extends Folyam<T> {
         final OtherSubscriber other;
 
         Flow.Subscription upstream;
+
         static final VarHandle UPSTREAM = VH.find(MethodHandles.lookup(), ValveMainSubscriber.class, "upstream", Flow.Subscription.class);
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), ValveMainSubscriber.class, "requested", long.class);
 
         Throwable error;
+
         static final VarHandle ERROR = VH.find(MethodHandles.lookup(), ValveMainSubscriber.class, "error", Throwable.class);
 
         boolean done;
+
         static final VarHandle DONE = VH.find(MethodHandles.lookup(), ValveMainSubscriber.class, "done", boolean.class);
 
         volatile boolean gate;
@@ -89,113 +85,48 @@ public final class FolyamValve<T> extends Folyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription s) {
-            SubscriptionHelper.deferredReplace(this, UPSTREAM, REQUESTED, s);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T t) {
-            queue.offer(t);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            if (ExceptionHelper.addThrowable(this, ERROR, t)) {
-                SubscriptionHelper.cancel(other);
-                drain();
-            } else {
-                FolyamPlugins.onError(t);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.deferredRequest(this, UPSTREAM, REQUESTED, n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            cancelled = true;
-            SubscriptionHelper.cancel(this, UPSTREAM);
-            SubscriptionHelper.cancel(other);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-
-            PlainQueue<T> q = queue;
-            FolyamSubscriber<? super T> a = actual;
-
-            for (;;) {
-                for (;;) {
-                    if (cancelled) {
-                        q.clear();
-                        return;
-                    }
-
-                    if (ERROR.getAcquire(this) != null) {
-                        Throwable ex = ExceptionHelper.terminate(this, ERROR);
-                        q.clear();
-                        a.onError(ex);
-                        return;
-                    }
-
-                    if (!gate) {
-                        break;
-                    }
-
-                    boolean d = done;
-                    T v = q.poll();
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        SubscriptionHelper.cancel(other);
-                        a.onComplete();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    a.onNext(v);
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void change(boolean state) {
-            gate = state;
-            if (state) {
-                drain();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerError(Throwable ex) {
-            if (ExceptionHelper.addThrowable(this, ERROR, ex)) {
-                SubscriptionHelper.cancel(this, UPSTREAM);
-                drain();
-            } else {
-                FolyamPlugins.onError(ex);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void innerComplete() {
-            innerError(new IllegalStateException("The valve source completed unexpectedly."));
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final class OtherSubscriber extends AtomicReference<Flow.Subscription> implements FolyamSubscriber<Boolean> {
@@ -204,24 +135,22 @@ public final class FolyamValve<T> extends Folyam<T> {
 
             @Override
             public void onSubscribe(Flow.Subscription s) {
-                if (SubscriptionHelper.replace(this, s)) {
-                    s.request(Long.MAX_VALUE);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(Boolean t) {
-                change(t);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable t) {
-                innerError(t);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                innerComplete();
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

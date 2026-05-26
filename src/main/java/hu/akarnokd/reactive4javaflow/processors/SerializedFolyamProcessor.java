@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.processors;
 
 import hu.akarnokd.reactive4javaflow.FolyamSubscriber;
-
 import java.util.*;
 import java.util.concurrent.Flow;
 
@@ -28,10 +26,13 @@ final class SerializedFolyamProcessor<T> extends FolyamProcessor<T> implements F
     Flow.Subscription upstream;
 
     boolean emitting;
+
     boolean missed;
+
     boolean done;
 
     List<T> queue;
+
     Throwable error;
 
     public SerializedFolyamProcessor(FolyamProcessor<T> actual) {
@@ -40,132 +41,56 @@ final class SerializedFolyamProcessor<T> extends FolyamProcessor<T> implements F
 
     @Override
     public boolean hasThrowable() {
-        return actual.hasThrowable();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public Throwable getThrowable() {
-        return actual.getThrowable();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasComplete() {
-        return actual.hasComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean hasSubscribers() {
-        return actual.hasSubscribers();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        actual.subscribe(s);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Flow.Subscription subscription) {
-        upstream = subscription;
-        actual.onSubscribe(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T item) {
-        Objects.requireNonNull(item, "item == null");
-        synchronized (this) {
-            if (emitting) {
-                if (!done) {
-                    List<T> q = queue;
-                    if (q == null) {
-                        q = new ArrayList<>();
-                        queue = q;
-                    }
-                    q.add(item);
-                    missed = true;
-                }
-                return;
-            }
-            emitting = true;
-        }
-
-        actual.onNext(item);
-
-        for (;;) {
-            List<T> q;
-            boolean d;
-            Throwable ex;
-            synchronized (this) {
-                if (!missed) {
-                    missed = false;
-                    emitting = false;
-                    return;
-                }
-                missed = false;
-                q = queue;
-                queue = null;
-                d = done;
-                ex = error;
-            }
-
-            if (q != null) {
-                for (T v : q) {
-                    actual.onNext(v);
-                }
-            }
-
-            if (d) {
-                if (ex == null) {
-                    actual.onComplete();
-                } else {
-                    actual.onError(ex);
-                }
-                return;
-            }
-        }
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable throwable) {
-        Objects.requireNonNull(throwable, "throwable == null");
-        synchronized (this) {
-            if (emitting) {
-                if (!done && error == null) {
-                    error = throwable;
-                    done = true;
-                    missed = true;
-                }
-                return;
-            }
-            emitting = true;
-            done = true;
-        }
-
-        actual.onError(throwable);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        synchronized (this) {
-            if (emitting) {
-                done = true;
-                missed = true;
-                return;
-            }
-            emitting = true;
-            done = true;
-        }
-
-        actual.onComplete();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void request(long n) {
-        upstream.request(n);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        upstream.cancel();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

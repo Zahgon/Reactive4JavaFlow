@@ -16,84 +16,48 @@
 package hu.akarnokd.reactive4javaflow.impl.util;
 
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.Objects;
 
 public final class SpscArrayQueue<T> implements PlainQueue<T> {
 
     final T[] array;
+
     static final VarHandle ARRAY = MethodHandles.arrayElementVarHandle(Object[].class);
 
     final int mask;
 
     long producerIndex;
+
     static final VarHandle PRODUCER_INDEX = VH.find(MethodHandles.lookup(), SpscArrayQueue.class, "producerIndex", Long.TYPE);
 
     long consumerIndex;
+
     static final VarHandle CONSUMER_INDEX = VH.find(MethodHandles.lookup(), SpscArrayQueue.class, "consumerIndex", Long.TYPE);
 
     public SpscArrayQueue(int capacity) {
         int c = QueueHelper.pow2(capacity);
-        this.array = (T[])new Object[c];
+        this.array = (T[]) new Object[c];
         this.mask = c - 1;
     }
 
     @Override
     public boolean offer(T item) {
-        Objects.requireNonNull(item, "item == null");
-        T[] a = array;
-        int m = mask;
-        long pi = producerIndex;
-        int offset = (int)pi & m;
-
-        if (ARRAY.getAcquire(a, offset) == null) {
-            ARRAY.setRelease(a, offset, item);
-            PRODUCER_INDEX.setRelease(this, pi + 1);
-            return true;
-        }
-
-        return false;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public T poll() {
-        T[] a = array;
-        int m = mask;
-        long ci = consumerIndex;
-        int offset = (int)ci & m;
-        T v = (T)ARRAY.getAcquire(a, offset);
-        if (v != null) {
-            ARRAY.setRelease(a, offset, null);
-            CONSUMER_INDEX.setRelease(this, ci + 1);
-        }
-
-        return v;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public boolean isEmpty() {
-        return (long)PRODUCER_INDEX.getAcquire(this) == (long)CONSUMER_INDEX.getAcquire(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void clear() {
-        T[] a = array;
-        int m = mask;
-        long ci = consumerIndex;
-        int offset = (int)ci & m;
-
-        if (ARRAY.getAcquire(a, offset) != null) {
-            for (;;) {
-                ARRAY.setRelease(a, offset, null);
-                offset = (offset + 1) & m;
-                ci++;
-                if (ARRAY.getAcquire(a, offset) == null) {
-                    break;
-                }
-            }
-            CONSUMER_INDEX.setRelease(this, ci);
-        }
-
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

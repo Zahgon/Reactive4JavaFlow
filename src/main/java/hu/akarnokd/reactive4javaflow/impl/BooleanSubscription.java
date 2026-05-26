@@ -23,15 +23,15 @@ public final class BooleanSubscription implements Flow.Subscription {
 
     @Override
     public void request(long n) {
-        // deliberately ignored
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void cancel() {
-        cancelled = true;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public boolean isCancelled() {
-        return cancelled;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

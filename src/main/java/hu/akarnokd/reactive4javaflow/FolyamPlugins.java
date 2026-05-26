@@ -57,235 +57,177 @@ public final class FolyamPlugins {
     }
 
     public static int defaultBufferSize() {
-        return 128; // TODO make customizable
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     public static <T> FolyamSubscriber<? super T> onSubscribe(Folyam<T> parent, FolyamSubscriber<? super T> s) {
-        BiFunction<? super Folyam, ? super FolyamSubscriber, ? extends FolyamSubscriber> h = folyamOnSubscribe;
-        if (h != null) {
-            return h.apply(parent, s);
-        }
-        return s;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     public static <T> FolyamSubscriber<? super T> onSubscribe(Esetleg<T> parent, FolyamSubscriber<? super T> s) {
-        BiFunction<? super Esetleg, ? super FolyamSubscriber, ? extends FolyamSubscriber> h = esetlegOnSubscribe;
-        if (h != null) {
-            return h.apply(parent, s);
-        }
-        return s;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @SuppressWarnings("unchecked")
     public static <T> FolyamSubscriber<? super T> onSubscribe(ParallelFolyam<T> parent, FolyamSubscriber<? super T> s) {
-        BiFunction<? super ParallelFolyam, ? super FolyamSubscriber, ? extends FolyamSubscriber> h = parallelOnSubscribe;
-        if (h != null) {
-            return h.apply(parent, s);
-        }
-        return s;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void reset() {
-        setOnError(null);
-
-        setConnectableOnAssembly(null);
-        setEsetlegOnAssembly(null);
-        setFolyamOnAssembly(null);
-        setParallelOnAssembly(null);
-
-        setFolyamOnSubscribe(null);
-        setEsetlegOnSubscribe(null);
-        setParallelOnSubscribe(null);
-
-        setOnComputationSchedulerService(null);
-        setOnSingleSchedulerService(null);
-        setOnIOSchedulerService(null);
-        setOnNewThreadSchedulerService(null);
-
-        setOnInitComputationSchedulerService(null);
-        setOnInitSingleSchedulerService(null);
-        setOnInitIOSchedulerService(null);
-        setOnInitNewThreadSchedulerService(null);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Folyam<T> onAssembly(Folyam<T> upstream) {
-        Function<? super Folyam, ? extends Folyam> h = folyamOnAssembly;
-        if (h != null) {
-            return h.apply(upstream);
-        }
-        return upstream;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> Esetleg<T> onAssembly(Esetleg<T> upstream) {
-        Function<? super Esetleg, ? extends Esetleg> h = esetlegOnAssembly;
-        if (h != null) {
-            return h.apply(upstream);
-        }
-        return upstream;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> ParallelFolyam<T> onAssembly(ParallelFolyam<T> upstream) {
-        Function<? super ParallelFolyam, ? extends ParallelFolyam> h = parallelOnAssembly;
-        if (h != null) {
-            return h.apply(upstream);
-        }
-        return upstream;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static <T> ConnectableFolyam<T> onAssembly(ConnectableFolyam<T> upstream) {
-        Function<? super ConnectableFolyam, ? extends ConnectableFolyam> h = connectableOnAssembly;
-        if (h != null) {
-            return h.apply(upstream);
-        }
-        return upstream;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void onError(Throwable ex) {
-        Consumer<? super Throwable> h = onError;
-        if (h != null) {
-            try {
-                h.accept(ex);
-                return;
-            } catch (Throwable exc) {
-                exc.printStackTrace();
-            }
-        }
-        ex.printStackTrace();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setOnError(Consumer<? super Throwable> handler) {
-        FolyamPlugins.onError = handler;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Consumer<? super Throwable> getOnError() {
-        return onError;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void handleFatal(Throwable ex) {
-        if (ex instanceof Error) {
-            throw (Error)ex;
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static BiFunction<? super Folyam, ? super FolyamSubscriber, ? extends FolyamSubscriber> getFolyamOnSubscribe() {
-        return folyamOnSubscribe;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setFolyamOnSubscribe(BiFunction<? super Folyam, ? super FolyamSubscriber, ? extends FolyamSubscriber> folyamOnSubscribe) {
-        FolyamPlugins.folyamOnSubscribe = folyamOnSubscribe;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static BiFunction<? super Esetleg, ? super FolyamSubscriber, ? extends FolyamSubscriber> getEsetlegOnSubscribe() {
-        return esetlegOnSubscribe;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setEsetlegOnSubscribe(BiFunction<? super Esetleg, ? super FolyamSubscriber, ? extends FolyamSubscriber> esetlegOnSubscribe) {
-        FolyamPlugins.esetlegOnSubscribe = esetlegOnSubscribe;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static BiFunction<? super ParallelFolyam, ? super FolyamSubscriber, ? extends FolyamSubscriber> getParallelOnSubscribe() {
-        return parallelOnSubscribe;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setParallelOnSubscribe(BiFunction<? super ParallelFolyam, ? super FolyamSubscriber, ? extends FolyamSubscriber> parallelOnSubscribe) {
-        FolyamPlugins.parallelOnSubscribe = parallelOnSubscribe;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Function<? super Folyam, ? extends Folyam> getFolyamOnAssembly() {
-        return folyamOnAssembly;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setFolyamOnAssembly(Function<? super Folyam, ? extends Folyam> folyamOnAssembly) {
-        FolyamPlugins.folyamOnAssembly = folyamOnAssembly;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Function<? super Esetleg, ? extends Esetleg> getEsetlegOnAssembly() {
-        return esetlegOnAssembly;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setEsetlegOnAssembly(Function<? super Esetleg, ? extends Esetleg> esetlegOnAssembly) {
-        FolyamPlugins.esetlegOnAssembly = esetlegOnAssembly;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Function<? super ParallelFolyam, ? extends ParallelFolyam> getParallelOnAssembly() {
-        return parallelOnAssembly;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setParallelOnAssembly(Function<? super ParallelFolyam, ? extends ParallelFolyam> parallelOnAssembly) {
-        FolyamPlugins.parallelOnAssembly = parallelOnAssembly;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Function<? super ConnectableFolyam, ? extends ConnectableFolyam> getConnectableOnAssembly() {
-        return connectableOnAssembly;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setConnectableOnAssembly(Function<? super ConnectableFolyam, ? extends ConnectableFolyam> connectableOnAssembly) {
-        FolyamPlugins.connectableOnAssembly = connectableOnAssembly;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Function<Supplier<SchedulerService>, SchedulerService> getOnInitSingleSchedulerService() {
-        return onInitSingleSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setOnInitSingleSchedulerService(Function<Supplier<SchedulerService>, SchedulerService> onInitSingleSchedulerService) {
-        FolyamPlugins.onInitSingleSchedulerService = onInitSingleSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Function<Supplier<SchedulerService>, SchedulerService> getOnInitComputationSchedulerService() {
-        return onInitComputationSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setOnInitComputationSchedulerService(Function<Supplier<SchedulerService>, SchedulerService> onInitComputationSchedulerService) {
-        FolyamPlugins.onInitComputationSchedulerService = onInitComputationSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Function<Supplier<SchedulerService>, SchedulerService> getOnInitIOSchedulerService() {
-        return onInitIOSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setOnInitIOSchedulerService(Function<Supplier<SchedulerService>, SchedulerService> onInitIOSchedulerService) {
-        FolyamPlugins.onInitIOSchedulerService = onInitIOSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Function<Supplier<SchedulerService>, SchedulerService> getOnInitNewThreadSchedulerService() {
-        return onInitNewThreadSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setOnInitNewThreadSchedulerService(Function<Supplier<SchedulerService>, SchedulerService> onInitNewThreadSchedulerService) {
-        FolyamPlugins.onInitNewThreadSchedulerService = onInitNewThreadSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Function<SchedulerService, SchedulerService> getOnSingleSchedulerService() {
-        return onSingleSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setOnSingleSchedulerService(Function<SchedulerService, SchedulerService> onSingleSchedulerService) {
-        FolyamPlugins.onSingleSchedulerService = onSingleSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Function<SchedulerService, SchedulerService> getOnComputationSchedulerService() {
-        return onComputationSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setOnComputationSchedulerService(Function<SchedulerService, SchedulerService> onComputationSchedulerService) {
-        FolyamPlugins.onComputationSchedulerService = onComputationSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Function<SchedulerService, SchedulerService> getOnIOSchedulerService() {
-        return onIOSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setOnIOSchedulerService(Function<SchedulerService, SchedulerService> onIOSchedulerService) {
-        FolyamPlugins.onIOSchedulerService = onIOSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static Function<SchedulerService, SchedulerService> getOnNewThreadSchedulerService() {
-        return onNewThreadSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public static void setOnNewThreadSchedulerService(Function<SchedulerService, SchedulerService> onNewThreadSchedulerService) {
-        FolyamPlugins.onNewThreadSchedulerService = onNewThreadSchedulerService;
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

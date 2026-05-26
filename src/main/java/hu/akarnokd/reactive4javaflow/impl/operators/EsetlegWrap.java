@@ -13,11 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
-
 import java.util.concurrent.Flow;
 
 public final class EsetlegWrap<T> extends Esetleg<T> {
@@ -30,6 +28,6 @@ public final class EsetlegWrap<T> extends Esetleg<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        source.subscribe(new FolyamSingle.SingleSubscriber<>(s, true));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

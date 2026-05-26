@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedConsumer;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.ArrayDeque;
 import java.util.concurrent.*;
@@ -39,8 +37,7 @@ public final class FolyamOnBackpressureTimeout<T> extends Folyam<T> {
 
     final CheckedConsumer<? super T> onEvict;
 
-    public FolyamOnBackpressureTimeout(Folyam<T> source, int maxSize, long timeout, TimeUnit unit,
-                                  SchedulerService scheduler, CheckedConsumer<? super T> onEvict) {
+    public FolyamOnBackpressureTimeout(Folyam<T> source, int maxSize, long timeout, TimeUnit unit, SchedulerService scheduler, CheckedConsumer<? super T> onEvict) {
         this.source = source;
         this.maxSize = maxSize;
         this.timeout = timeout;
@@ -51,12 +48,10 @@ public final class FolyamOnBackpressureTimeout<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        source.subscribe(new OnBackpressureTimeoutSubscriber<>(s, maxSize, timeout, unit, scheduler.worker(), onEvict));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
-    static final class OnBackpressureTimeoutSubscriber<T>
-            extends AtomicInteger
-            implements FolyamSubscriber<T>, Flow.Subscription, Runnable {
+    static final class OnBackpressureTimeoutSubscriber<T> extends AtomicInteger implements FolyamSubscriber<T>, Flow.Subscription, Runnable {
 
         private static final long serialVersionUID = 2264324530873250941L;
 
@@ -75,17 +70,18 @@ public final class FolyamOnBackpressureTimeout<T> extends Folyam<T> {
         Flow.Subscription s;
 
         long requested;
+
         static final VarHandle REQUESTED = VH.find(MethodHandles.lookup(), OnBackpressureTimeoutSubscriber.class, "requested", long.class);
 
         final ArrayDeque<Object> queue;
 
         volatile boolean done;
+
         Throwable error;
 
         volatile boolean cancelled;
 
-        OnBackpressureTimeoutSubscriber(FolyamSubscriber<? super T> actual, int maxSize, long timeout, TimeUnit unit,
-                                        SchedulerService.Worker worker, CheckedConsumer<? super T> onEvict) {
+        OnBackpressureTimeoutSubscriber(FolyamSubscriber<? super T> actual, int maxSize, long timeout, TimeUnit unit, SchedulerService.Worker worker, CheckedConsumer<? super T> onEvict) {
             this.actual = actual;
             this.maxSizeDouble = maxSize < Integer.MAX_VALUE / 2 ? maxSize << 1 : Integer.MAX_VALUE;
             this.timeout = timeout;
@@ -97,206 +93,53 @@ public final class FolyamOnBackpressureTimeout<T> extends Folyam<T> {
 
         @Override
         public void request(long n) {
-            SubscriptionHelper.addRequested(this, REQUESTED, n);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            cancelled = true;
-            s.cancel();
-            worker.close();
-
-            if (getAndIncrement() == 0) {
-                clearQueue();
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SuppressWarnings("unchecked")
         void clearQueue() {
-            for (;;) {
-                T evicted;
-                synchronized (this) {
-                    if (queue.isEmpty()) {
-                        break;
-                    }
-
-                    queue.poll();
-                    evicted = (T)queue.poll();
-                }
-
-                evict(evicted);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onSubscribe(Flow.Subscription s) {
-            this.s = s;
-
-            actual.onSubscribe(this);
-
-            s.request(Long.MAX_VALUE);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SuppressWarnings("unchecked")
         @Override
         public void onNext(T t) {
-            T evicted = null;
-            synchronized (this) {
-                if (queue.size() == maxSizeDouble) {
-                    queue.poll();
-                    evicted = (T)queue.poll();
-                }
-                queue.offer(worker.now(unit));
-                queue.offer(t);
-            }
-            evict(evicted);
-            worker.schedule(this, timeout, unit);
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable t) {
-            error = t;
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            done = true;
-            drain();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SuppressWarnings("unchecked")
         @Override
         public void run() {
-            for (;;) {
-                if (cancelled) {
-                    break;
-                }
-
-                boolean d = done;
-                boolean empty;
-                T evicted = null;
-
-                synchronized (this) {
-                    Long ts = (Long)queue.peek();
-                    empty = ts == null;
-                    if (!empty) {
-                        if (ts <= worker.now(unit) - timeout) {
-                            queue.poll();
-                            evicted = (T)queue.poll();
-                        } else {
-                            break;
-                        }
-                    }
-                }
-
-                evict(evicted);
-
-                if (empty) {
-                    if (d) {
-                        drain();
-                    }
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void evict(T evicted) {
-            if (evicted != null) {
-                try {
-                    onEvict.accept(evicted);
-                } catch (Throwable ex) {
-                    FolyamPlugins.handleFatal(ex);
-                    FolyamPlugins.onError(ex);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @SuppressWarnings("unchecked")
         void drain() {
-            if (getAndIncrement() != 0) {
-                return;
-            }
-
-            int missed = 1;
-
-            for (;;) {
-                long r = (long)REQUESTED.getAcquire(this);
-                long e = 0;
-
-                while (e != r) {
-                    if (cancelled) {
-                        clearQueue();
-                        return;
-                    }
-
-                    boolean d = done;
-                    T v;
-
-                    synchronized (this) {
-                        if (queue.poll() != null) {
-                            v = (T)queue.poll();
-                        } else {
-                            v = null;
-                        }
-                    }
-
-                    boolean empty = v == null;
-
-                    if (d && empty) {
-                        Throwable ex = error;
-                        if (ex != null) {
-                            actual.onError(ex);
-                        } else {
-                            actual.onComplete();
-                        }
-
-                        worker.close();
-                        return;
-                    }
-
-                    if (empty) {
-                        break;
-                    }
-
-                    actual.onNext(v);
-
-                    e++;
-                }
-
-                if (e == r) {
-                    if (cancelled) {
-                        clearQueue();
-                        return;
-                    }
-
-                    boolean d = done;
-                    boolean empty;
-                    synchronized (this) {
-                        empty = queue.isEmpty();
-                    }
-
-                    if (d && empty) {
-                        Throwable ex = error;
-                        if (ex != null) {
-                            actual.onError(ex);
-                        } else {
-                            actual.onComplete();
-                        }
-
-                        worker.close();
-                        return;
-                    }
-                }
-
-                missed = addAndGet(-missed);
-                if (missed == 0) {
-                    break;
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

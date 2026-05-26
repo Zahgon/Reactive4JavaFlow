@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.*;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.Objects;
 import java.util.concurrent.Flow;
@@ -39,7 +37,7 @@ public final class FolyamDebounce<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-        source.subscribe(new DebounceSubscriber<>(s, itemDebouncer));
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static final class DebounceSubscriber<T> implements ConditionalSubscriber<T>, Flow.Subscription {
@@ -51,15 +49,19 @@ public final class FolyamDebounce<T> extends Folyam<T> {
         Flow.Subscription upstream;
 
         long index;
+
         static final VarHandle INDEX = VH.find(MethodHandles.lookup(), DebounceSubscriber.class, "index", long.class);
 
         AutoDisposable task;
+
         static final VarHandle TASK = VH.find(MethodHandles.lookup(), DebounceSubscriber.class, "task", AutoDisposable.class);
 
         int wip;
+
         static final VarHandle WIP = VH.find(MethodHandles.lookup(), DebounceSubscriber.class, "wip", int.class);
 
         Throwable error;
+
         static final VarHandle ERROR = VH.find(MethodHandles.lookup(), DebounceSubscriber.class, "error", Throwable.class);
 
         DebounceSubscriber(FolyamSubscriber<? super T> actual, CheckedFunction<? super T, ? extends Flow.Publisher<?>> itemDebouncer) {
@@ -69,99 +71,49 @@ public final class FolyamDebounce<T> extends Folyam<T> {
 
         @Override
         public void onSubscribe(Flow.Subscription subscription) {
-            upstream = subscription;
-            actual.onSubscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onNext(T item) {
-            if (!tryOnNext(item)) {
-                upstream.request(1L);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-
-            boolean b = false;
-
-            long idx = (long)INDEX.getAcquire(this);
-
-            if (idx != Long.MAX_VALUE && INDEX.compareAndSet(this, idx, idx + 1)) {
-                AutoDisposable d = task;
-                if (d != null && d != DisposableHelper.CLOSED) {
-                    task = null;
-                    b = !SubscriptionHelper.cancel((ItemSubscriber<?>)d);
-                }
-
-                Flow.Publisher<?> p;
-                try {
-                    p = Objects.requireNonNull(itemDebouncer.apply(item), "The itemDebouncer returned a null Flow.Publisher");
-                } catch (Throwable ex) {
-                    upstream.cancel();
-                    onError(ex);
-                    return false;
-                }
-
-                ItemSubscriber<T> inner = new ItemSubscriber<>(idx + 1, item, this);
-                if (DisposableHelper.replace(this, TASK, inner)) {
-                    p.subscribe(inner);
-                }
-            }
-
-            return b;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            if ((long)INDEX.getAndSet(this, Long.MAX_VALUE) != Long.MAX_VALUE) {
-                AutoDisposable d = task;
-                if (d != null) {
-                    d.close();
-                }
-                HalfSerializer.onError(actual, this, WIP, ERROR, throwable);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            if ((long)INDEX.getAndSet(this, Long.MAX_VALUE) != Long.MAX_VALUE) {
-                AutoDisposable d = task;
-                if (d == null || d == DisposableHelper.CLOSED || !((ItemSubscriber<?>) d).emitLast()) {
-                    HalfSerializer.onComplete(actual, this, WIP, ERROR);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void request(long n) {
-            upstream.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void cancel() {
-            if ((long)INDEX.getAndSet(this, Long.MAX_VALUE) != Long.MAX_VALUE) {
-                upstream.cancel();
-                DisposableHelper.close(this, TASK);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void itemSignal(long index, T item) {
-            if ((long)INDEX.getAcquire(this) == index) {
-                HalfSerializer.onNext(actual, this, WIP, ERROR, item);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void itemError(long index, Throwable throwable) {
-            if ((long)INDEX.getAndSet(this, Long.MAX_VALUE) != Long.MAX_VALUE) {
-                upstream.cancel();
-                HalfSerializer.onError(actual, this, WIP, ERROR, throwable);
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         void itemSignalLast(T item) {
-            HalfSerializer.onNext(actual, this, WIP, ERROR, item);
-            HalfSerializer.onComplete(actual, this, WIP, ERROR);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         static final class ItemSubscriber<T> extends AtomicReference<Flow.Subscription> implements FolyamSubscriber<Object>, AutoDisposable {
@@ -180,46 +132,31 @@ public final class FolyamDebounce<T> extends Folyam<T> {
 
             @Override
             public void close() {
-                SubscriptionHelper.cancel(this);
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onSubscribe(Flow.Subscription subscription) {
-                if (SubscriptionHelper.replace(this, subscription)) {
-                    subscription.request(Long.MAX_VALUE);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onNext(Object item) {
-                if (SubscriptionHelper.cancel(this)) {
-                    parent.itemSignal(index, this.item);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onError(Throwable throwable) {
-                Flow.Subscription s = getAcquire();
-                if (s != SubscriptionHelper.CANCELLED && compareAndSet(s, SubscriptionHelper.CANCELLED)) {
-                    parent.itemError(index, throwable);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             @Override
             public void onComplete() {
-                Flow.Subscription s = getAcquire();
-                if (s != SubscriptionHelper.CANCELLED && compareAndSet(s, SubscriptionHelper.CANCELLED)) {
-                    parent.itemSignal(index, this.item);
-                }
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
 
             boolean emitLast() {
-                Flow.Subscription s = getAcquire();
-                if (s != SubscriptionHelper.CANCELLED && compareAndSet(s, SubscriptionHelper.CANCELLED)) {
-                    parent.itemSignalLast(this.item);
-                    return true;
-                }
-                return false;
+                throw new UnsupportedOperationException("STUB: not implemented");
             }
         }
     }

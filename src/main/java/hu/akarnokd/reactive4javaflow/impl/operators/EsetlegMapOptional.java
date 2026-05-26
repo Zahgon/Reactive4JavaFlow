@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.functionals.CheckedFunction;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
-
 import java.util.Optional;
 
 public final class EsetlegMapOptional<T, R> extends Esetleg<R> {
@@ -35,10 +33,6 @@ public final class EsetlegMapOptional<T, R> extends Esetleg<R> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super R> s) {
-        if (s instanceof ConditionalSubscriber) {
-            source.subscribe(new FolyamMapOptional.MapConditionalSubscriber<>((ConditionalSubscriber<? super R>) s, mapper));
-        } else {
-            source.subscribe(new FolyamMapOptional.MapSubscriber<>(s, mapper));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

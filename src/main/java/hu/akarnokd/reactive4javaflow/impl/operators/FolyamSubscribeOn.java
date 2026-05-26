@@ -13,13 +13,11 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.operators;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.fused.ConditionalSubscriber;
 import hu.akarnokd.reactive4javaflow.impl.*;
-
 import java.lang.invoke.*;
 import java.util.concurrent.Flow;
 import java.util.concurrent.atomic.AtomicLong;
@@ -40,20 +38,7 @@ public final class FolyamSubscribeOn<T> extends Folyam<T> {
 
     @Override
     protected void subscribeActual(FolyamSubscriber<? super T> s) {
-
-        SchedulerService.Worker w = executor.worker();
-
-        AbstractSubscribeOn<T> parent;
-
-        if (s instanceof ConditionalSubscriber) {
-            parent = new SubscribeOnConditionalSubscriber<>((ConditionalSubscriber<? super T>)s, w, !requestOn, source);
-        } else {
-            parent = new SubscribeOnSubscriber<>(s, w, !requestOn, source);
-        }
-
-        s.onSubscribe(parent);
-
-        w.schedule(parent);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     static abstract class AbstractSubscribeOn<T> extends AtomicLong implements Flow.Subscription, Runnable {
@@ -67,6 +52,7 @@ public final class FolyamSubscribeOn<T> extends Folyam<T> {
         FolyamPublisher<T> source;
 
         Flow.Subscription upstream;
+
         static final VarHandle UPSTREAM = VH.find(MethodHandles.lookup(), AbstractSubscribeOn.class, "upstream", Flow.Subscription.class);
 
         AbstractSubscribeOn(SchedulerService.Worker worker, boolean dontRequestOn, FolyamPublisher<T> source) {
@@ -76,43 +62,21 @@ public final class FolyamSubscribeOn<T> extends Folyam<T> {
         }
 
         public final void onSubscribe(Flow.Subscription subscription) {
-            if (SubscriptionHelper.replace(this, UPSTREAM, subscription)) {
-                long n = getAndSet(0L);
-                if (n != 0L) {
-                    requestUpstream(n, subscription);
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void request(long n) {
-            Flow.Subscription s = (Flow.Subscription)UPSTREAM.getAcquire(this);
-            if (s != null) {
-                requestUpstream(n, s);
-            } else {
-                SubscriptionHelper.addRequested(this, n);
-                s = (Flow.Subscription)UPSTREAM.getAcquire(this);
-                if (s != null) {
-                    n = getAndSet(0L);
-                    if (n != 0L) {
-                        requestUpstream(n, s);
-                    }
-                }
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public final void cancel() {
-            SubscriptionHelper.cancel(this, UPSTREAM);
-            worker.close();
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         final void requestUpstream(long n, Flow.Subscription s) {
-            if (dontRequestOn || thread == Thread.currentThread()) {
-                s.request(n);
-            } else {
-                worker.schedule(new Request(s, n));
-            }
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -127,29 +91,22 @@ public final class FolyamSubscribeOn<T> extends Folyam<T> {
 
         @Override
         public void onNext(T item) {
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            actual.onError(throwable);
-            worker.close();
-            thread = null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            actual.onComplete();
-            worker.close();
-            thread = null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            FolyamPublisher<T> src = source;
-            source = null;
-            thread = Thread.currentThread();
-            src.subscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
@@ -164,39 +121,34 @@ public final class FolyamSubscribeOn<T> extends Folyam<T> {
 
         @Override
         public void onNext(T item) {
-            actual.onNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public boolean tryOnNext(T item) {
-            return actual.tryOnNext(item);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onError(Throwable throwable) {
-            actual.onError(throwable);
-            worker.close();
-            thread = null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void onComplete() {
-            actual.onComplete();
-            worker.close();
-            thread = null;
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
 
         @Override
         public void run() {
-            FolyamPublisher<T> src = source;
-            source = null;
-            thread = Thread.currentThread();
-            src.subscribe(this);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 
     static final class Request implements Runnable {
+
         final Flow.Subscription s;
+
         final long n;
 
         Request(Flow.Subscription s, long n) {
@@ -206,7 +158,7 @@ public final class FolyamSubscribeOn<T> extends Folyam<T> {
 
         @Override
         public void run() {
-            s.request(n);
+            throw new UnsupportedOperationException("STUB: not implemented");
         }
     }
 }

@@ -13,14 +13,12 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.consumers;
 
 import hu.akarnokd.reactive4javaflow.*;
 import hu.akarnokd.reactive4javaflow.errors.CompositeThrowable;
 import hu.akarnokd.reactive4javaflow.functionals.*;
 import hu.akarnokd.reactive4javaflow.impl.SubscriptionHelper;
-
 import java.util.concurrent.Flow;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -45,63 +43,26 @@ public final class LambdaConsumer<T> extends AtomicReference<Flow.Subscription> 
 
     @Override
     public void onSubscribe(Flow.Subscription subscription) {
-        if (SubscriptionHelper.replace(this, subscription)) {
-            try {
-                onSubscribe.accept(subscription);
-            } catch (Throwable ex) {
-                FolyamPlugins.handleFatal(ex);
-                subscription.cancel();
-                onError(ex);
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T item) {
-        if (done) {
-            return;
-        }
-
-        try {
-            onNext.accept(item);
-        } catch (Throwable ex) {
-            FolyamPlugins.handleFatal(ex);
-            getPlain().cancel();
-            onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable throwable) {
-        if (done) {
-            FolyamPlugins.onError(throwable);
-            return;
-        }
-        done = true;
-        try {
-            onError.accept(throwable);
-        } catch (Throwable ex) {
-            FolyamPlugins.handleFatal(ex);
-            FolyamPlugins.onError(new CompositeThrowable(throwable, ex));
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        if (done) {
-            return;
-        }
-        done = true;
-        try {
-            onComplete.run();
-        } catch (Throwable ex) {
-            FolyamPlugins.handleFatal(ex);
-            FolyamPlugins.onError(ex);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void close() {
-        SubscriptionHelper.cancel(this);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }

@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 package hu.akarnokd.reactive4javaflow.impl.consumers;
 
 import hu.akarnokd.reactive4javaflow.*;
@@ -21,7 +20,6 @@ import hu.akarnokd.reactive4javaflow.functionals.*;
 import hu.akarnokd.reactive4javaflow.fused.*;
 import hu.akarnokd.reactive4javaflow.impl.*;
 import hu.akarnokd.reactive4javaflow.impl.util.SpscArrayQueue;
-
 import java.lang.invoke.*;
 import java.util.concurrent.Flow;
 import java.util.concurrent.locks.*;
@@ -39,17 +37,21 @@ public final class BlockingLambdaConsumer<T> extends ReentrantLock implements Fo
     final Condition condition;
 
     FusedQueue<T> queue;
+
     static final VarHandle QUEUE = VH.find(MethodHandles.lookup(), BlockingLambdaConsumer.class, "queue", FusedQueue.class);
 
     boolean done;
+
     static final VarHandle DONE = VH.find(MethodHandles.lookup(), BlockingLambdaConsumer.class, "done", Boolean.TYPE);
 
     Throwable error;
 
     Flow.Subscription upstream;
+
     static final VarHandle UPSTREAM = VH.find(MethodHandles.lookup(), BlockingLambdaConsumer.class, "upstream", Flow.Subscription.class);
 
     long wip;
+
     static final VarHandle WIP = VH.find(MethodHandles.lookup(), BlockingLambdaConsumer.class, "wip", Long.TYPE);
 
     int sourceFused;
@@ -65,149 +67,38 @@ public final class BlockingLambdaConsumer<T> extends ReentrantLock implements Fo
 
     @Override
     public void close() {
-        SubscriptionHelper.cancel(this, UPSTREAM);
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onSubscribe(Flow.Subscription subscription) {
-        if (SubscriptionHelper.replace(this, UPSTREAM, subscription)) {
-            if (subscription instanceof FusedSubscription) {
-                FusedSubscription<T> fs = (FusedSubscription<T>) subscription;
-                int m = fs.requestFusion(FusedSubscription.ANY | FusedSubscription.BOUNDARY);
-                if (m == FusedSubscription.SYNC) {
-                    sourceFused = m;
-                    QUEUE.setRelease(this, fs);
-                    DONE.setRelease(this, true);
-                    signal();
-                    return;
-                }
-                if (m == FusedSubscription.ASYNC) {
-                    sourceFused = m;
-                    QUEUE.setRelease(this, fs);
-                    subscription.request(prefetch);
-                    return;
-                }
-            }
-
-            int p = prefetch;
-            QUEUE.setRelease(this, new SpscArrayQueue<>(p));
-            subscription.request(p);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void signal() {
-        if ((long)WIP.getAndAdd(this, 1) == 0) {
-            lock();
-            try {
-                condition.signal();
-            } finally {
-                unlock();
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onNext(T item) {
-        if (item != null) {
-            queue.offer(item);
-        }
-        signal();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onError(Throwable throwable) {
-        this.error = throwable;
-        DONE.setRelease(this, true);
-        signal();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     @Override
     public void onComplete() {
-        DONE.setRelease(this, true);
-        signal();
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     void error(Throwable ex) {
-        try {
-            onError.accept(ex);
-        } catch (Throwable exc) {
-            FolyamPlugins.onError(exc);
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 
     public void run() {
-        FusedQueue<T> q = queue;
-        CheckedConsumer<? super T> next = onNext;
-        int c = 0;
-        int lim = prefetch - (prefetch >> 2);
-        long missed = 1;
-        for (;;) {
-
-            for (;;) {
-                boolean d = (boolean)DONE.getAcquire(this);
-                T v;
-
-                try {
-                    v = q.poll();
-                } catch (Throwable ex) {
-                    close();
-                    q.clear();
-                    error(ex);
-                    return;
-                }
-
-                boolean empty = v == null;
-
-                if (d && empty) {
-                    Throwable ex = error;
-                    if (ex == null) {
-                        try {
-                            onComplete.run();
-                        } catch (Throwable exc) {
-                            FolyamPlugins.onError(exc);
-                        }
-                    } else {
-                        error(ex);
-                    }
-                    return;
-                }
-
-                if (empty) {
-                    break;
-                }
-
-                try {
-                    next.accept(v);
-                } catch (Throwable ex) {
-                    close();
-                    q.clear();
-                    error(ex);
-                    return;
-                }
-
-                if (++c == lim) {
-                    if (sourceFused != FusedSubscription.SYNC) {
-                        c = 0;
-                        upstream.request(lim);
-                    }
-                }
-            }
-
-            missed = (long)WIP.getAndAdd(this, -missed) - missed;
-            if (missed == 0L) {
-                lock();
-                try {
-                    while ((long)WIP.getAcquire(this) == 0L && !(boolean)DONE.getAcquire(this)) {
-                        condition.await();
-                    }
-                } catch (InterruptedException ex) {
-                    close();
-                    error(ex);
-                    return;
-                } finally {
-                    unlock();
-                }
-            }
-        }
+        throw new UnsupportedOperationException("STUB: not implemented");
     }
 }
